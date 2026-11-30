@@ -64,11 +64,12 @@ class WarehouseValueAddScanService(models.AbstractModel):
         transport_pallets = {}
         assigned_quantity = 0.0
         for package in palletization.transport_pallet_ids.sorted('id'):
-            transport_pallets[package.id] = {'id': package.id, 'name': package.display_name, 'barcode': package.barcode, 'is_transport_pallet': True, 'product_lines': {}}
+            transport_pallets[package.id] = {'id': package.id, 'name': package.display_name, 'barcode': package.barcode, 'is_transport_pallet': True, 'source_pallets': {}}
         for allocation in palletization.palletization_lines.sorted('id'):
             destination = allocation.destination_package_id
-            pallet_data = transport_pallets.setdefault(destination.id, {'id': destination.id, 'name': destination.display_name, 'barcode': destination.barcode, 'is_transport_pallet': destination.vas_outbound_palletization_id == palletization, 'product_lines': {}})
-            product_data = pallet_data['product_lines'].setdefault(allocation.product_id.id, {'product_id': allocation.product_id.id, 'product_name': allocation.product_id.display_name, 'product_barcode': allocation.product_id.barcode, 'tracking': allocation.product_id.tracking, 'quantity': 0.0, 'source_allocation_lines': [], 'tracking_lines': []})
+            pallet_data = transport_pallets.setdefault(destination.id, {'id': destination.id, 'name': destination.display_name, 'barcode': destination.barcode, 'is_transport_pallet': destination.vas_outbound_palletization_id == palletization, 'source_pallets': {}})
+            source_pallet_data = pallet_data['source_pallets'].setdefault(allocation.source_package_id.id or 0, {'id': allocation.source_package_id.id or False, 'source_package_id': allocation.source_package_id.id or False, 'source_pallet_name': allocation.source_package_id.display_name or _('Loose Goods'), 'source_barcode': allocation.source_package_id.barcode or False, 'product_lines': {}})
+            product_data = source_pallet_data['product_lines'].setdefault(allocation.product_id.id, {'product_id': allocation.product_id.id, 'product_name': allocation.product_id.display_name, 'product_barcode': allocation.product_id.barcode, 'tracking': allocation.product_id.tracking, 'quantity': 0.0, 'source_allocation_lines': [], 'tracking_lines': []})
             allocation_data = {'id': allocation.id, 'source_package_id': allocation.source_package_id.id, 'source_pallet_name': allocation.source_package_id.display_name, 'source_barcode': allocation.source_package_id.barcode, 'lot_id': allocation.lot_id.id, 'lot_name': allocation.lot_id.name or '', 'quantity': allocation.quantity, 'handling_type': allocation.handling_type}
             product_data['quantity'] += allocation.quantity
             product_data['source_allocation_lines'].append(allocation_data)
@@ -77,15 +78,25 @@ class WarehouseValueAddScanService(models.AbstractModel):
             assigned_quantity += allocation.quantity
         transport_pallet_data = []
         for pallet_data in transport_pallets.values():
-            pallet_data['product_lines'] = list(pallet_data['product_lines'].values())
+            for source_pallet_data in pallet_data['source_pallets'].values():
+                source_pallet_data['product_lines'] = list(source_pallet_data['product_lines'].values())
+            pallet_data['source_pallets'] = list(pallet_data['source_pallets'].values())
             transport_pallet_data.append(pallet_data)
         move_lines = palletization.get_picking_move_lines() if palletization else self.env['stock.move.line']
         total_quantity = sum(move_lines.mapped('quantity'))
-        unassigned_lines = []
+        unassigned_pallets = {}
         for move_line in move_lines:
             remaining_quantity = self.get_vas_outbound_palletization_remaining_quantity(palletization, move_line)
             if remaining_quantity > 0:
-                unassigned_lines.append({'id': move_line.id, 'source_package_id': move_line.package_id.id, 'source_barcode': move_line.package_id.barcode, 'product_id': move_line.product_id.id, 'product_name': move_line.product_id.display_name, 'lot': move_line.lot_id.name or '', 'quantity': remaining_quantity})
+                pallet_data = unassigned_pallets.setdefault(move_line.package_id.id or 0, {'id': move_line.package_id.id or False, 'source_package_id': move_line.package_id.id or False, 'source_pallet_name': move_line.package_id.display_name or _('Loose Goods'), 'source_barcode': move_line.package_id.barcode or False, 'product_lines': {}})
+                product_data = pallet_data['product_lines'].setdefault(move_line.product_id.id, {'product_id': move_line.product_id.id, 'product_name': move_line.product_id.display_name, 'product_barcode': move_line.product_id.barcode, 'tracking': move_line.product_id.tracking, 'quantity': 0.0, 'tracking_lines': []})
+                product_data['quantity'] += remaining_quantity
+                if move_line.product_id.tracking in ('lot', 'serial'):
+                    product_data['tracking_lines'].append({'id': move_line.id, 'lot_id': move_line.lot_id.id or False, 'lot_name': move_line.lot_id.name or '', 'quantity': remaining_quantity})
+        unassigned_lines = []
+        for pallet_data in unassigned_pallets.values():
+            pallet_data['product_lines'] = list(pallet_data['product_lines'].values())
+            unassigned_lines.append(pallet_data)
         return {'palletization': {'id': palletization.id, 'name': palletization.name, 'state': palletization.state} if palletization else False, 'current_destination_pallet': {'id': destination_package.id, 'name': destination_package.display_name, 'barcode': destination_package.barcode} if destination_package else False, 'current_source_pallet': {'id': source_package.id, 'name': source_package.display_name, 'barcode': source_package.barcode} if source_package else False, 'current_product': {'id': product.id, 'name': product.display_name, 'barcode': product.barcode, 'tracking': product.tracking} if product else False, 'current_lot': {'id': lot.id, 'name': lot.name} if lot else False, 'transport_pallets': transport_pallet_data, 'unassigned_lines': unassigned_lines, 'summary': {'total_quantity': total_quantity, 'assigned_quantity': assigned_quantity, 'unassigned_quantity': total_quantity - assigned_quantity}, 'last_scan': {'barcode': current.get('barcode', False), 'message': message}}
 
     @api.model
