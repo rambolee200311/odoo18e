@@ -37,17 +37,20 @@
                                 <t t-esc="palletizationScanState.palletization.name"/>
                                 · <t t-esc="palletizationScanState.palletization.state"/>
                             </small>
-                            <small t-if="palletizationCurrent.destination_package_id || palletizationCurrent.source_package_id"
-                                   class="o_wd_vas_palletization-current-context">
-                                <span t-if="palletizationCurrent.destination_package_id">
-                                    Destination:
-                                    <t t-esc="palletizationScanState.current_destination_pallet?.name || palletizationCurrent.destination_package_id"/>
-                                </span>
-                                <span t-if="palletizationCurrent.destination_package_id &amp;&amp; palletizationCurrent.source_package_id"> · </span>
-                                <span t-if="palletizationCurrent.source_package_id">
-                                    Source: <t t-esc="palletizationScanState.current_source_pallet?.name || palletizationCurrent.source_package_id"/>
-                                </span>
-                            </small>
+
+                            <div t-if="palletizationCurrent.destination_package_id || palletizationCurrent.source_package_id"
+                                 class="o_wd_vas_palletization-current-context">
+                                <div t-if="palletizationCurrent.destination_package_id"
+                                     class="o_wd_vas_palletization-context-row">
+                                    <span class="o_wd_vas_palletization-context-label">Destination：</span>
+                                    <span t-esc="palletizationScanState.current_destination_pallet?.name || palletizationCurrent.destination_package_id"/>
+                                </div>
+                                <div t-if="palletizationCurrent.source_package_id"
+                                     class="o_wd_vas_palletization-context-row">
+                                    <span class="o_wd_vas_palletization-context-label">Source：</span>
+                                    <span t-esc="palletizationScanState.current_source_pallet?.name || palletizationCurrent.source_package_id"/>
+                                </div>
+                            </div>
                         </div>
                         <button class="btn btn-link" type="button"
                                 t-att-disabled="state.busy" t-on-click="closeDialog">×</button>
@@ -129,93 +132,134 @@
                                     <div t-if="(palletizationScanState.unassigned_lines || []).length"
                                          id="vas-pda-unassigned-details"
                                          t-att-class="state.unassignedExpanded ? '' : 'd-none'">
-                                        <div t-foreach="palletizationScanState.unassigned_lines || []" t-as="unassigned"
-                                             t-key="unassigned.id" class="o_wd_vas_palletization-unassigned">
-                                            <strong t-esc="unassigned.product_name"/>
-                                            <span>Source: <t t-esc="unassigned.source_barcode || '-'"/></span>
-                                            <span>Lot/SN: <t t-esc="unassigned.lot || '-'"/></span>
-                                            <span>Remaining: <t t-esc="unassigned.quantity"/></span>
+                                        <div t-foreach="palletizationScanState.unassigned_lines || []" t-as="unassignedSource"
+                                             t-key="'unassigned-source-' + (unassignedSource.source_package_id || 'loose')"
+                                             class="o_wd_vas_palletization-unassigned">
+                                            <div class="o_wd_vas_palletization-unassigned-source-heading">
+                                                <strong t-esc="unassignedSource.source_pallet_name || 'Loose Goods'"/>
+                                                <span t-if="unassignedSource.source_barcode">
+                                                    Barcode: <t t-esc="unassignedSource.source_barcode"/>
+                                                </span>
+                                            </div>
+                                            <div t-foreach="unassignedSource.product_lines || []" t-as="unassignedProduct"
+                                                 t-key="'unassigned-product-' + (unassignedSource.source_package_id || 'loose') + '-' + unassignedProduct.product_id"
+                                                 class="o_wd_vas_palletization-unassigned-product">
+                                                <div class="o_wd_vas_palletization-unassigned-product-heading">
+                                                    <strong t-esc="unassignedProduct.product_name"/>
+                                                    <span>Remaining: <t t-esc="unassignedProduct.quantity"/></span>
+                                                </div>
+                                                <div t-foreach="unassignedProduct.tracking_lines || []" t-as="trackingLine"
+                                                     t-key="trackingLine.id"
+                                                     class="o_wd_vas_palletization-unassigned-tracking-line">
+                                                    <span>Lot/SN: <t t-esc="trackingLine.lot_name || '-'"/></span>
+                                                    <span>Remaining: <t t-esc="trackingLine.quantity"/></span>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </section>
                             </div>
                             <section class="o_wd_vas_palletization-allocations">
                                 <h3>Current Allocations</h3>
-                                <div t-if="destinationTransportPallets.length" class="o_wd_vas_destination-pallet-reference">
-                                    <div class="o_wd_vas_destination-pallet-reference-heading">
-                                        <strong>Created Destination Transport Pallets</strong>
-                                        <span t-esc="destinationTransportPallets.length"/>
-                                    </div>
-                                    <div class="o_wd_vas_destination-pallet-reference-list">
-                                        <div t-foreach="destinationTransportPallets" t-as="pallet"
-                                             t-key="'destination-reference-' + pallet.id"
-                                             class="o_wd_vas_destination-pallet-reference-item">
-                                            <strong t-esc="pallet.name"/>
-                                            <span>Barcode: <t t-esc="pallet.barcode || '-'"/></span>
-                                        </div>
-                                    </div>
+                                <div t-if="!currentAllocationPallets.length" class="o_wd_vas_palletization-empty">
+                                    No destination transport pallets have been created yet.
                                 </div>
-                                <div t-if="!hasPalletizationAllocations" class="o_wd_vas_palletization-empty">
-                                    No goods have been assigned yet.
-                                </div>
-                                <article t-foreach="allocatedTransportPallets" t-as="pallet"
-                                         t-key="'alloc-' + pallet.id" class="o_wd_vas_pallet-card">
+                                <article t-foreach="currentAllocationPallets" t-as="pallet"
+                                         t-key="'alloc-' + pallet.id"
+                                         t-att-class="'o_wd_vas_pallet-card' + (pallet.id === palletizationCurrent.destination_package_id ? ' is-selected' : '')">
                                     <div class="o_wd_vas_pallet-card-heading">
                                         <div class="o_wd_vas_pallet-card-heading-main">
                                             <strong t-esc="pallet.name"/>
                                             <span t-if="pallet.is_transport_pallet" class="o_wd_vas_pallet-type-badge">New destination pallet</span>
                                             <span t-else="" class="o_wd_vas_pallet-type-badge is-direct-outbound">Whole pallet direct outbound</span>
                                         </div>
-                                        <button class="btn btn-sm o_wd_vas_pallet-details-toggle" type="button"
+                                        <span t-if="pallet.id === palletizationCurrent.destination_package_id"
+                                              class="o_wd_vas_pallet-selected-badge">Selected destination</span>
+                                        <button t-if="getPalletProductLineCount(pallet)"
+                                                class="btn btn-sm o_wd_vas_pallet-details-toggle" type="button"
                                                 t-att-disabled="state.busy"
                                                 t-att-aria-expanded="isAllocationPalletExpanded(pallet.id)"
                                                 t-att-aria-controls="'vas-pallet-allocation-' + pallet.id"
                                                 t-on-click="toggleAllocationPallet.bind(this, pallet.id)">
                                             <span t-if="isAllocationPalletExpanded(pallet.id)">Collapse</span>
                                             <span t-else="">Expand</span>
-                                            <span class="o_wd_vas_pallet-details-count">· <t t-esc="(pallet.product_lines || []).length"/> product lines</span>
+                                            <span class="o_wd_vas_pallet-details-count">· <t t-esc="getPalletProductLineCount(pallet)"/> product lines</span>
                                         </button>
                                     </div>
-                                    <div t-att-id="'vas-pallet-allocation-' + pallet.id"
-                                         t-att-class="isAllocationPalletExpanded(pallet.id) ? '' : 'd-none'">
-                                        <div t-foreach="pallet.product_lines || []" t-as="productLine"
-                                             t-key="pallet.id + '-' + productLine.product_id" class="o_wd_vas_pallet-product">
-                                            <div class="o_wd_vas_pallet-product-heading">
-                                                <strong t-esc="productLine.product_name"/>
-                                                <span>Qty: <t t-esc="productLine.quantity"/></span>
+                                    <div class="o_wd_vas_pallet-card-barcode">
+                                        Barcode: <t t-esc="pallet.barcode || '-'"/>
+                                    </div>
+                                    <div t-if="pallet.pending_scan" class="o_wd_vas_pallet-pending-scan">
+                                        <div class="o_wd_vas_pallet-pending-heading">
+                                            <strong t-esc="pallet.pending_scan.source_pallet_name"/>
+                                            <span>Pending allocation · not yet bound</span>
+                                        </div>
+                                        <div t-if="pallet.pending_scan.source_barcode" class="o_wd_vas_pallet-pending-detail">
+                                            Source barcode: <t t-esc="pallet.pending_scan.source_barcode"/>
+                                        </div>
+                                        <div t-if="pallet.pending_scan.product_name" class="o_wd_vas_pallet-pending-detail">
+                                            Product: <t t-esc="pallet.pending_scan.product_name"/>
+                                        </div>
+                                        <div t-if="pallet.pending_scan.lot_name" class="o_wd_vas_pallet-pending-detail">
+                                            Lot/SN: <t t-esc="pallet.pending_scan.lot_name"/>
+                                        </div>
+                                    </div>
+                                    <div t-if="!getPalletProductLineCount(pallet) &amp;&amp; !pallet.pending_scan"
+                                         class="o_wd_vas_palletization-empty o_wd_vas_pallet-empty">
+                                        No goods have been assigned to this pallet yet.
+                                    </div>
+                                    <div t-if="getPalletProductLineCount(pallet)"
+                                         t-att-id="'vas-pallet-allocation-' + pallet.id"
+                                         t-att-class="isAllocationPalletExpanded(pallet.id) ? 'o_wd_vas_pallet-details' : 'o_wd_vas_pallet-details d-none'">
+                                        <div t-foreach="pallet.source_pallets || []" t-as="sourcePallet"
+                                             t-key="pallet.id + '-source-' + (sourcePallet.source_package_id || 'loose')"
+                                             class="o_wd_vas_pallet-source-group">
+                                            <div t-if="(sourcePallet.product_lines || []).length"
+                                                 class="o_wd_vas_pallet-source-heading">
+                                                <strong t-esc="sourcePallet.source_pallet_name || 'Loose Goods'"/>
+                                                <span t-if="sourcePallet.source_barcode">
+                                                    Barcode: <t t-esc="sourcePallet.source_barcode"/>
+                                                </span>
                                             </div>
-                                            <div t-foreach="productLine.source_allocation_lines || []" t-as="allocation"
-                                                 t-key="allocation.id"
-                                                 t-att-class="'o_wd_vas_pallet-allocation' + (productLine.tracking === 'serial' ? ' is-serial' : '')">
-                                                <div class="o_wd_vas_pallet-allocation-row">
-                                                    <div class="o_wd_vas_pallet-allocation-details">
-                                                        <span>Source: <t t-esc="allocation.source_pallet_name || allocation.source_barcode || '-'"/></span>
-                                                        <span>Lot/SN: <t t-esc="allocation.lot_name || '-'"/></span>
-                                                        <span>Qty: <t t-esc="allocation.quantity"/></span>
+                                            <div t-foreach="sourcePallet.product_lines || []" t-as="productLine"
+                                                 t-key="pallet.id + '-' + (sourcePallet.source_package_id || 'loose') + '-' + productLine.product_id"
+                                                 class="o_wd_vas_pallet-product">
+                                                <div class="o_wd_vas_pallet-product-heading">
+                                                    <strong t-esc="productLine.product_name"/>
+                                                    <span>Qty: <t t-esc="productLine.quantity"/></span>
+                                                </div>
+                                                <div t-foreach="productLine.source_allocation_lines || []" t-as="allocation"
+                                                     t-key="allocation.id"
+                                                     t-att-class="'o_wd_vas_pallet-allocation' + (productLine.tracking === 'serial' ? ' is-serial' : '')">
+                                                    <div class="o_wd_vas_pallet-allocation-row">
+                                                        <div class="o_wd_vas_pallet-allocation-details">
+                                                            <span>Lot/SN: <t t-esc="allocation.lot_name || '-'"/></span>
+                                                            <span>Qty: <t t-esc="allocation.quantity"/></span>
+                                                        </div>
+                                                        <button t-if="allocation.handling_type !== 'direct_outbound' &amp;&amp; state.palletizationEditLineId !== allocation.id"
+                                                                class="btn btn-sm o_wd_vas_delete" type="button"
+                                                                t-att-disabled="state.busy || palletizationIsValidated"
+                                                                t-on-click="removeAllocation.bind(this, pallet, allocation)">Remove</button>
                                                     </div>
-                                                    <button t-if="allocation.handling_type !== 'direct_outbound' &amp;&amp; state.palletizationEditLineId !== allocation.id"
-                                                            class="btn btn-sm o_wd_vas_delete" type="button"
-                                                            t-att-disabled="state.busy || palletizationIsValidated"
-                                                            t-on-click="removeAllocation.bind(this, pallet, allocation)">Remove</button>
+                                                    <div t-if="allocation.handling_type !== 'direct_outbound' &amp;&amp; productLine.tracking !== 'serial' &amp;&amp; state.palletizationEditLineId === allocation.id" class="o_wd_vas_pallet-allocation-edit">
+                                                        <input class="form-control o_wd_vas_pallet-allocation-edit-input" type="number" min="0.000001" step="any"
+                                                               t-model.number="state.palletizationEditQuantity"
+                                                               t-att-disabled="state.busy"/>
+                                                        <button class="btn btn-sm o_wd_vas_primary-btn" type="button"
+                                                                t-att-disabled="state.busy"
+                                                                t-on-click="saveAllocationEdit.bind(this, pallet, allocation, productLine.tracking)">Save</button>
+                                                        <button class="btn btn-sm o_wd_vas_outline-btn" type="button"
+                                                                t-att-disabled="state.busy" t-on-click="cancelAllocationEdit">Cancel</button>
+                                                    </div>
+                                                    <div t-elif="allocation.handling_type !== 'direct_outbound' &amp;&amp; productLine.tracking !== 'serial'" class="o_wd_vas_pallet-allocation-actions">
+                                                        <button class="btn btn-sm o_wd_vas_outline-btn" type="button"
+                                                                t-att-disabled="state.busy || palletizationIsValidated"
+                                                                t-on-click="startAllocationEdit.bind(this, allocation, productLine.tracking)">Edit Quantity</button>
+                                                    </div>
+                                                    <small t-if="allocation.handling_type === 'direct_outbound'" class="text-muted">
+                                                        Direct outbound pallets are kept whole; quantity changes and removal are not available here.
+                                                    </small>
                                                 </div>
-                                                <div t-if="allocation.handling_type !== 'direct_outbound' &amp;&amp; productLine.tracking !== 'serial' &amp;&amp; state.palletizationEditLineId === allocation.id" class="o_wd_vas_pallet-allocation-edit">
-                                                    <input class="form-control o_wd_vas_pallet-allocation-edit-input" type="number" min="0.000001" step="any"
-                                                           t-model.number="state.palletizationEditQuantity"
-                                                           t-att-disabled="state.busy"/>
-                                                    <button class="btn btn-sm o_wd_vas_primary-btn" type="button"
-                                                            t-att-disabled="state.busy"
-                                                            t-on-click="saveAllocationEdit.bind(this, pallet, allocation, productLine.tracking)">Save</button>
-                                                    <button class="btn btn-sm o_wd_vas_outline-btn" type="button"
-                                                            t-att-disabled="state.busy" t-on-click="cancelAllocationEdit">Cancel</button>
-                                                </div>
-                                                <div t-elif="allocation.handling_type !== 'direct_outbound' &amp;&amp; productLine.tracking !== 'serial'" class="o_wd_vas_pallet-allocation-actions">
-                                                    <button class="btn btn-sm o_wd_vas_outline-btn" type="button"
-                                                            t-att-disabled="state.busy || palletizationIsValidated"
-                                                            t-on-click="startAllocationEdit.bind(this, allocation, productLine.tracking)">Edit Quantity</button>
-                                                </div>
-                                                <small t-if="allocation.handling_type === 'direct_outbound'" class="text-muted">
-                                                    Direct outbound pallets are kept whole; quantity changes and removal are not available here.
-                                                </small>
                                             </div>
                                         </div>
                                     </div>
