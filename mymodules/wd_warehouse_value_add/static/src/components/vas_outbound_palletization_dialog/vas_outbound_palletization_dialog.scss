@@ -168,6 +168,34 @@
         }
     }
 
+    .o_wd_vas_palletization-unassigned-source-heading,
+    .o_wd_vas_palletization-unassigned-product-heading {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 8px;
+    }
+
+    .o_wd_vas_palletization-unassigned-product {
+        min-width: 0;
+        padding-top: 6px;
+        margin-top: 5px;
+        border-top: 1px solid #eee;
+    }
+
+    .o_wd_vas_palletization-unassigned-tracking-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 8px;
+        padding: 4px 0 0 8px;
+        margin-top: 4px;
+        border-top: 1px solid #f0f0f0;
+    }
+
     .o_wd_vas_palletization-empty {
         padding: 12px 6px;
         color: #888;

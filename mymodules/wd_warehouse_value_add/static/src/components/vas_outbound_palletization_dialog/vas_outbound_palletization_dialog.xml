@@ -37,17 +37,20 @@
                                 <t t-esc="palletizationScanState.palletization.name"/>
                                 · <t t-esc="palletizationScanState.palletization.state"/>
                             </small>
-                            <small t-if="palletizationCurrent.destination_package_id || palletizationCurrent.source_package_id"
-                                   class="o_wd_vas_palletization-current-context">
-                                <span t-if="palletizationCurrent.destination_package_id">
-                                    Destination:
-                                    <t t-esc="palletizationScanState.current_destination_pallet?.name || palletizationCurrent.destination_package_id"/>
-                                </span>
-                                <span t-if="palletizationCurrent.destination_package_id &amp;&amp; palletizationCurrent.source_package_id"> · </span>
-                                <span t-if="palletizationCurrent.source_package_id">
-                                    Source: <t t-esc="palletizationScanState.current_source_pallet?.name || palletizationCurrent.source_package_id"/>
-                                </span>
-                            </small>
+
+                            <div t-if="palletizationCurrent.destination_package_id || palletizationCurrent.source_package_id"
+                                 class="o_wd_vas_palletization-current-context">
+                                <div t-if="palletizationCurrent.destination_package_id"
+                                     class="o_wd_vas_palletization-context-row">
+                                    <span class="o_wd_vas_palletization-context-label">Destination:</span>
+                                    <span t-esc="palletizationScanState.current_destination_pallet?.name || palletizationCurrent.destination_package_id"/>
+                                </div>
+                                <div t-if="palletizationCurrent.source_package_id"
+                                     class="o_wd_vas_palletization-context-row">
+                                    <span class="o_wd_vas_palletization-context-label">Source:</span>
+                                    <span t-esc="palletizationScanState.current_source_pallet?.name || palletizationCurrent.source_package_id"/>
+                                </div>
+                            </div>
                         </div>
                         <button class="btn btn-link" type="button"
                                 t-att-disabled="state.busy" t-on-click="closeDialog">×</button>
@@ -129,12 +132,29 @@
                                     <div t-if="(palletizationScanState.unassigned_lines || []).length"
                                          id="vas-pda-unassigned-details"
                                          t-att-class="state.unassignedExpanded ? '' : 'd-none'">
-                                        <div t-foreach="palletizationScanState.unassigned_lines || []" t-as="unassigned"
-                                             t-key="unassigned.id" class="o_wd_vas_palletization-unassigned">
-                                            <strong t-esc="unassigned.product_name"/>
-                                            <span>Source: <t t-esc="unassigned.source_barcode || '-'"/></span>
-                                            <span>Lot/SN: <t t-esc="unassigned.lot || '-'"/></span>
-                                            <span>Remaining: <t t-esc="unassigned.quantity"/></span>
+                                        <div t-foreach="palletizationScanState.unassigned_lines || []" t-as="unassignedSource"
+                                             t-key="'unassigned-source-' + (unassignedSource.source_package_id || 'loose')"
+                                             class="o_wd_vas_palletization-unassigned">
+                                            <div class="o_wd_vas_palletization-unassigned-source-heading">
+                                                <strong t-esc="unassignedSource.source_pallet_name || 'Loose Goods'"/>
+                                                <span t-if="unassignedSource.source_barcode">
+                                                    Barcode: <t t-esc="unassignedSource.source_barcode"/>
+                                                </span>
+                                            </div>
+                                            <div t-foreach="unassignedSource.product_lines || []" t-as="unassignedProduct"
+                                                 t-key="'unassigned-product-' + (unassignedSource.source_package_id || 'loose') + '-' + unassignedProduct.product_id"
+                                                 class="o_wd_vas_palletization-unassigned-product">
+                                                <div class="o_wd_vas_palletization-unassigned-product-heading">
+                                                    <strong t-esc="unassignedProduct.product_name"/>
+                                                    <span>Remaining: <t t-esc="unassignedProduct.quantity"/></span>
+                                                </div>
+                                                <div t-foreach="unassignedProduct.tracking_lines || []" t-as="trackingLine"
+                                                     t-key="trackingLine.id"
+                                                     class="o_wd_vas_palletization-unassigned-tracking-line">
+                                                    <span>Lot/SN: <t t-esc="trackingLine.lot_name || '-'"/></span>
+                                                    <span>Remaining: <t t-esc="trackingLine.quantity"/></span>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </section>
