@@ -667,7 +667,7 @@ class InboundOrderProduct(models.Model):
             else:
                 record.product_description = ''
 
-    @api.depends('inbound_order_product_pallet_ids')
+    @api.depends('pallets', 'inbound_order_product_pallet_ids.quantity', 'inbound_order_product_pallet_ids.weight')
     def _compute_quantity(self):
         """Compute the total quantity based on pallets and quantity."""
         for record in self:
