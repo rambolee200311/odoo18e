@@ -53,3 +53,9 @@ class AccountMoveLine(models.Model):
     project_id = fields.Many2one(related="move_id.project_id", string="Project", store=True, readonly=True, index=True)
     invoice_no = fields.Char(related="move_id.invoice_no", string="Invoice No", store=True, readonly=True, index=True)
     eta = fields.Date(related="move_id.eta", string="ETA", store=True, readonly=True, index=True)
+
+    def get_formview_action(self, access_uid=None):
+        for rec in self:
+            if self.env.context.get("open_vendor_bill") and rec.move_id:
+                return rec.move_id.get_formview_action(access_uid=access_uid)
+        return super().get_formview_action(access_uid=access_uid)
