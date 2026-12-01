@@ -121,19 +121,56 @@ export class VasOutboundPalletizationDialog extends Component {
         return this.palletizationScanState.palletization?.state === "validated";
     }
 
-    get hasPalletizationAllocations() {
-        return this.allocatedTransportPallets.length > 0;
-    }
+    get currentAllocationPallets() {
+        const scanState = this.palletizationScanState;
+        const pallets = (scanState.transport_pallets || []).map((pallet) => ({ ...pallet }));
+        const current = this.palletizationCurrent;
+        const pendingSteps = ["choose_whole_handling", "scan_product", "scan_lot", "scan_serial", "input_quantity"];
+        const sourcePackageId = current.source_package_id || false;
+        const currentProduct = scanState.current_product;
 
-    get destinationTransportPallets() {
-        return (this.palletizationScanState.transport_pallets || []).filter(
-            (pallet) => pallet.is_transport_pallet
+        if (
+            !pendingSteps.includes(this.palletizationNextStep) ||
+            !current.destination_package_id ||
+            (!sourcePackageId && !currentProduct?.id)
+        ) {
+            return pallets;
+        }
+
+        const destinationPallet = pallets.find(
+            (pallet) => String(pallet.id) === String(current.destination_package_id)
         );
+        if (!destinationPallet) {
+            return pallets;
+        }
+
+        const actualSourceGroup = (destinationPallet.source_pallets || []).find(
+            (sourcePallet) => String(sourcePallet.source_package_id || false) === String(sourcePackageId)
+        );
+        const actualProductLines = actualSourceGroup?.product_lines || [];
+        const hasActualCurrentProduct = currentProduct?.id
+            ? actualProductLines.some(
+                  (productLine) => String(productLine.product_id) === String(currentProduct.id)
+              )
+            : actualProductLines.length > 0;
+        if (hasActualCurrentProduct) {
+            return pallets;
+        }
+
+        const currentSource = scanState.current_source_pallet;
+        destinationPallet.pending_scan = {
+            source_pallet_name: currentSource?.name || (sourcePackageId ? String(sourcePackageId) : "Loose Goods"),
+            source_barcode: currentSource?.barcode || false,
+            product_name: currentProduct?.name || false,
+            lot_name: scanState.current_lot?.name || false,
+        };
+        return pallets;
     }
 
-    get allocatedTransportPallets() {
-        return (this.palletizationScanState.transport_pallets || []).filter(
-            (pallet) => (pallet.product_lines || []).length > 0
+    getPalletProductLineCount(pallet) {
+        return (pallet?.source_pallets || []).reduce(
+            (count, sourcePallet) => count + (sourcePallet.product_lines || []).length,
+            0
         );
     }
 
