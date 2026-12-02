@@ -68,13 +68,14 @@
                                 <button class="btn btn-link" type="button" aria-label="Dismiss warning"
                                         t-on-click="dismissScanError">×</button>
                             </div>
-                            <div t-elif="showPalletizationResultMessage" class="o_wd_vas_palletization-message">
+                            <div t-elif="showPalletizationResultMessage" class="o_wd_vas_palletization-message is-success"
+                                 role="status" aria-live="polite">
                                 <t t-esc="state.palletizationResult.message"/>
                             </div>
                             <div class="o_wd_vas_palletization-summary">
-                                <div><span>Total</span><strong t-esc="palletizationScanState.summary?.total_quantity || 0"/></div>
-                                <div><span>Assigned</span><strong t-esc="palletizationScanState.summary?.assigned_quantity || 0"/></div>
-                                <div><span>Unassigned</span><strong t-esc="palletizationScanState.summary?.unassigned_quantity || 0"/></div>
+                                <div class="o_wd_vas_palletization-summary-total"><span>Total</span><strong t-esc="palletizationScanState.summary?.total_quantity || 0"/></div>
+<!--                                <div class="o_wd_vas_palletization-summary-assigned"><span>Assigned</span><strong t-esc="palletizationScanState.summary?.assigned_quantity || 0"/></div>-->
+                                <div class="o_wd_vas_palletization-summary-unassigned"><span>Unassigned</span><strong t-esc="palletizationScanState.summary?.unassigned_quantity || 0"/></div>
                             </div>
                             <section class="o_wd_vas_palletization-scan">
                                 <strong class="o_wd_vas_palletization-step-prompt" t-esc="palletizationPrompt"/>
@@ -110,7 +111,7 @@
                                         <div>
                                             <h3>Unassigned Picked Goods</h3>
                                             <div class="o_wd_vas_palletization-unassigned-progress">
-                                                Unassigned quantity:
+                                                Remaining:
                                                 <strong t-esc="palletizationScanState.summary?.unassigned_quantity || 0"/>
                                                 /
                                                 <strong t-esc="palletizationScanState.summary?.total_quantity || 0"/>
@@ -234,7 +235,9 @@
                                                     <div class="o_wd_vas_pallet-allocation-row">
                                                         <div class="o_wd_vas_pallet-allocation-details">
                                                             <span>Lot/SN: <t t-esc="allocation.lot_name || '-'"/></span>
-                                                            <span>Qty: <t t-esc="allocation.quantity"/></span>
+                                                            <span t-if="productLine.tracking !== 'serial'">
+                                                                Qty: <t t-esc="allocation.quantity"/>
+                                                            </span>
                                                         </div>
                                                         <button t-if="allocation.handling_type !== 'direct_outbound' &amp;&amp; state.palletizationEditLineId !== allocation.id"
                                                                 class="btn btn-sm o_wd_vas_delete" type="button"
@@ -256,9 +259,6 @@
                                                                 t-att-disabled="state.busy || palletizationIsValidated"
                                                                 t-on-click="startAllocationEdit.bind(this, allocation, productLine.tracking)">Edit Quantity</button>
                                                     </div>
-                                                    <small t-if="allocation.handling_type === 'direct_outbound'" class="text-muted">
-                                                        Direct outbound pallets are kept whole; quantity changes and removal are not available here.
-                                                    </small>
                                                 </div>
                                             </div>
                                         </div>
