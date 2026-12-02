@@ -17,7 +17,8 @@ class OperationWorkbenchDashboardData(models.Model):
     @api.model
     def get_dashboard_counts(self, filters=None):
         filters = filters or {}
-        waybill_all_count = self.env["world.depot.waybill"].sudo().search_count([("state", "!=", "cancel")])
+        waybill_domain = [("state", "!=", "cancel")] + self.get_waybill_filter_domain(filters)
+        waybill_all_count = self.env["world.depot.waybill"].sudo().search_count(waybill_domain)
 
         waybill_near = self.get_lane_record_ids("waybill", "near", filters).get("filtered_count", 0)
         handover_near = self.get_lane_record_ids("handover", "near", filters).get("filtered_count", 0)
@@ -37,6 +38,34 @@ class OperationWorkbenchDashboardData(models.Model):
                 "overdue_count": waybill_overdue + handover_overdue + clearance_overdue,
             },
         }
+
+    @api.model
+    def get_filter_options(self):
+        waybills = self.env["world.depot.waybill"].sudo().search([("state", "!=", "cancel")], order="id desc")
+        projects = waybills.mapped("project").sorted("display_name")
+        shipping_companies = waybills.mapped("shipping").sorted("display_name")
+        return {
+            "project_options": [{"id": rec.id, "name": rec.display_name} for rec in projects],
+            "shipping_company_options": [{"id": rec.id, "name": rec.display_name} for rec in shipping_companies],
+        }
+
+    @api.model
+    def get_waybill_filter_domain(self, filters):
+        filters = filters or {}
+        domain = []
+        project_id = filters.get("project_id")
+        shipping_company_id = filters.get("shipping_company_id")
+        eta_date_from = filters.get("eta_date_from")
+        eta_date_to = filters.get("eta_date_to")
+        if project_id:
+            domain.append(("project", "=", int(project_id)))
+        if shipping_company_id:
+            domain.append(("shipping", "=", int(shipping_company_id)))
+        if eta_date_from:
+            domain.append(("eta", ">=", eta_date_from))
+        if eta_date_to:
+            domain.append(("eta", "<=", eta_date_to))
+        return domain
 
     @api.model
     def get_lane_record_ids(self, lane_code, alert_type="overdue", filters=None):
@@ -66,32 +95,13 @@ class OperationWorkbenchDashboardData(models.Model):
         else:
             candidate_ids = list(set(near_ids + overdue_ids))
 
-        domain = [("id", "in", candidate_ids)]
-        ata_date_from = filters.get("ata_date_from")
-        ata_date_to = filters.get("ata_date_to")
-        shipping_line_id = filters.get("shipping_line_id")
-        project_id = filters.get("project_id")
-
         if lane_code == "waybill":
-            if ata_date_from:
-                domain.append(("ata", ">=", ata_date_from))
-            if ata_date_to:
-                domain.append(("ata", "<=", ata_date_to))
-            if shipping_line_id:
-                domain.append(("shipping", "=", int(shipping_line_id)))
-            if project_id:
-                domain.append(("project", "=", int(project_id)))
+            filter_domain = self.get_waybill_filter_domain(filters)
         else:
-            if ata_date_from:
-                domain.append(("waybill_id.ata", ">=", ata_date_from))
-            if ata_date_to:
-                domain.append(("waybill_id.ata", "<=", ata_date_to))
-            if shipping_line_id:
-                domain.append(("waybill_id.shipping", "=", int(shipping_line_id)))
-            if project_id:
-                domain.append(("waybill_id.project", "=", int(project_id)))
+            filter_domain = [("waybill_id.%s" % field_name, operator, value) for field_name, operator, value in self.get_waybill_filter_domain(filters)]
 
         env_model = self.env[model_name]
+        domain = [("id", "in", candidate_ids)] + filter_domain
         final_ids = env_model.sudo().search(domain, order="id desc").ids
 
         return {
