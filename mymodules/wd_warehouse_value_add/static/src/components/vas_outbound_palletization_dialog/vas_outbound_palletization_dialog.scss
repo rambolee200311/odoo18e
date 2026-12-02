@@ -1,6 +1,11 @@
 .o_wd_vas_palletization-dialog-host {
     display: contents;
 
+    > .o_hidden_barcode_input {
+        // Keep the off-screen scanner field above the custom modal backdrop on PDA browsers.
+        z-index: 11;
+    }
+
     .o_wd_vas_palletization-modal {
         display: flex;
         flex-direction: column;
@@ -46,7 +51,7 @@
         background: #f4f2f8;
         border-left: 3px solid #71639e;
         font-size: 12px;
-        line-height: 3;
+        line-height: 1.5;
 
         &.is-success {
             color: #245b34;

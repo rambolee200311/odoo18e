@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
@@ -42,10 +42,11 @@ export class VasOutboundPalletizationDialog extends Component {
             errorMessage: "",
             scanErrorMessage: "",
         });
+        this._lastRenderedPalletizationStep = this.palletizationNextStep;
+        this._lastRenderedMessageVisibility = this.state.palletizationResultMessageVisible;
 
         this._boundBarcodeInput = this._onBarcodeInput.bind(this);
         this._boundBarcodeKeydown = this._onBarcodeKeydown.bind(this);
-        this._boundBarcodeBlur = this._onBarcodeBlur.bind(this);
         this._boundWindowFocus = this._onWindowFocus.bind(this);
         this._boundVisibilityChange = this._onDocumentVisibilityChange.bind(this);
 
@@ -54,13 +55,24 @@ export class VasOutboundPalletizationDialog extends Component {
             if (input) {
                 input.addEventListener("input", this._boundBarcodeInput);
                 input.addEventListener("keydown", this._boundBarcodeKeydown);
-                input.addEventListener("blur", this._boundBarcodeBlur);
             }
             window.addEventListener("focus", this._boundWindowFocus);
             document.addEventListener("visibilitychange", this._boundVisibilityChange);
             this._reconcileFocus();
             if (this.props.mode === "manage") {
                 this.startOutboundPalletization();
+            }
+        });
+
+        onPatched(() => {
+            const step = this.palletizationNextStep;
+            const messageVisible = this.state.palletizationResultMessageVisible;
+            const needsFocusCheck = step !== this._lastRenderedPalletizationStep ||
+                messageVisible !== this._lastRenderedMessageVisibility;
+            this._lastRenderedPalletizationStep = step;
+            this._lastRenderedMessageVisibility = messageVisible;
+            if (needsFocusCheck && this.state.palletizationModalOpen && this.isPalletizationBarcodeStep) {
+                this._reconcileFocus();
             }
         });
 
@@ -71,7 +83,6 @@ export class VasOutboundPalletizationDialog extends Component {
             if (input) {
                 input.removeEventListener("input", this._boundBarcodeInput);
                 input.removeEventListener("keydown", this._boundBarcodeKeydown);
-                input.removeEventListener("blur", this._boundBarcodeBlur);
             }
             window.removeEventListener("focus", this._boundWindowFocus);
             document.removeEventListener("visibilitychange", this._boundVisibilityChange);
@@ -185,13 +196,18 @@ export class VasOutboundPalletizationDialog extends Component {
             return;
         }
         const value = input.value || "";
-        if (event.inputType === "insertLineFeed" || value.includes("\n") || value.includes("\r")) {
+        if (
+            event.inputType === "insertLineFeed" ||
+            event.inputType === "insertLineBreak" ||
+            value.includes("\n") ||
+            value.includes("\r")
+        ) {
             this._consumeBarcode(input);
         }
     }
 
     _onBarcodeKeydown(event) {
-        if (event.key !== "Enter") {
+        if (event.key !== "Enter" && event.code !== "NumpadEnter" && event.keyCode !== 13) {
             return;
         }
         event.preventDefault();
@@ -200,15 +216,6 @@ export class VasOutboundPalletizationDialog extends Component {
             this._consumeBarcode(input);
         } else if (input) {
             input.value = "";
-        }
-    }
-
-    _onBarcodeBlur() {
-        if (this.state.palletizationModalOpen && this.isPalletizationBarcodeStep) {
-            if (this.state.palletizationEditLineId) {
-                return;
-            }
-            this._reconcileFocus();
         }
     }
 
@@ -261,9 +268,9 @@ export class VasOutboundPalletizationDialog extends Component {
                 }
             } else if (this.isPalletizationBarcodeStep) {
                 const input = this.barcodeInputRef.el;
-                if (input) {
+                if (input && !input.disabled) {
                     if (document.activeElement !== input) {
-                        input.focus();
+                        input.focus({ preventScroll: true });
                     }
                 }
             } else {
