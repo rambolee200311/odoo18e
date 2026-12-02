@@ -102,7 +102,8 @@ class OperationWorkbenchDashboardData(models.Model):
 
         env_model = self.env[model_name]
         domain = [("id", "in", candidate_ids)] + filter_domain
-        final_ids = env_model.sudo().search(domain, order="id desc").ids
+        records = env_model.sudo().search(domain, order="id desc")
+        final_ids = records.mapped("waybill_id").ids if lane_code in ("handover", "clearance") else records.ids
 
         return {
             "lane_code": lane_code,
