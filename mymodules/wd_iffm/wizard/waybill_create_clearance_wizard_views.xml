@@ -10,6 +10,7 @@
                     <field name="container_ids"
                            domain="[('id', 'in', available_container_ids)]"
                            widget="many2many_tags"
+                           readonly="1"
                            options="{'no_create': True, 'no_open': True}"/>
                 </group>
                 <footer>
