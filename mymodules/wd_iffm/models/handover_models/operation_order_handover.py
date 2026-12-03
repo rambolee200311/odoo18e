@@ -53,6 +53,7 @@ class OperationOrderHandover(models.Model):
     state = fields.Selection(
         HANDOVER_STATE,
         string="Status", default="open", required=True, tracking=True, index=True)
+    active = fields.Boolean(string="Active", default=True, index=True)
     receivable_state = fields.Selection([("draft", "Charge Unconfirmed"), ("confirmed", "Charge Confirmed")], string="Receivable Status", default="draft", required=True, tracking=True, index=True, copy=False)
     receivable_confirm_user_id = fields.Many2one("res.users", string="Receivable Confirmed By", readonly=True, copy=False, index=True)
     receivable_confirm_time = fields.Datetime(string="Receivable Confirmed On", readonly=True, copy=False, index=True)
@@ -686,8 +687,10 @@ class OperationOrderHandoverInvoiceLine(models.Model):
                 "currency_id": rec.currency_id.id,
                 "journal_id": journal.id,
                 "ref": f"{rec.handover_id.name}/{rec.id}",
-                "payment_reference": rec.vendor_invoice_num,
                 "waybill_bill_number": waybill_bill_number,
+                "project_id": rec.handover_id.project_id.id,
+                "invoice_no": rec.vendor_invoice_num,
+                "eta": rec.handover_id.eta,
                 "handover_id": rec.handover_id.id,
                 "invoice_request_user_id": self.env.user.id,
                 "invoice_line_ids": invoice_lines,
