@@ -1,10 +1,11 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 const MAX_QUEUED_BARCODES = 20;
+const PALLETIZATION_RESULT_MESSAGE_DURATION_MS = 4000;
 
 export class VasOutboundPalletizationDialog extends Component {
     static template = "wd_warehouse_value_add.VasOutboundPalletizationDialog";
@@ -22,10 +23,12 @@ export class VasOutboundPalletizationDialog extends Component {
         this._isDestroyed = false;
         this._pendingBarcodes = [];
         this._isDrainingBarcodeQueue = false;
+        this._palletizationResultMessageTimer = null;
         this.state = useState({
             palletizationId: null,
             palletizationResult: null,
             palletizationLastActionMethod: "",
+            palletizationResultMessageVisible: false,
             palletizationModalOpen: this.props.mode === "manage",
             createPalletModalOpen: this.props.mode === "create",
             palletCount: 1,
@@ -39,10 +42,11 @@ export class VasOutboundPalletizationDialog extends Component {
             errorMessage: "",
             scanErrorMessage: "",
         });
+        this._lastRenderedPalletizationStep = this.palletizationNextStep;
+        this._lastRenderedMessageVisibility = this.state.palletizationResultMessageVisible;
 
         this._boundBarcodeInput = this._onBarcodeInput.bind(this);
         this._boundBarcodeKeydown = this._onBarcodeKeydown.bind(this);
-        this._boundBarcodeBlur = this._onBarcodeBlur.bind(this);
         this._boundWindowFocus = this._onWindowFocus.bind(this);
         this._boundVisibilityChange = this._onDocumentVisibilityChange.bind(this);
 
@@ -51,7 +55,6 @@ export class VasOutboundPalletizationDialog extends Component {
             if (input) {
                 input.addEventListener("input", this._boundBarcodeInput);
                 input.addEventListener("keydown", this._boundBarcodeKeydown);
-                input.addEventListener("blur", this._boundBarcodeBlur);
             }
             window.addEventListener("focus", this._boundWindowFocus);
             document.addEventListener("visibilitychange", this._boundVisibilityChange);
@@ -61,13 +64,25 @@ export class VasOutboundPalletizationDialog extends Component {
             }
         });
 
+        onPatched(() => {
+            const step = this.palletizationNextStep;
+            const messageVisible = this.state.palletizationResultMessageVisible;
+            const needsFocusCheck = step !== this._lastRenderedPalletizationStep ||
+                messageVisible !== this._lastRenderedMessageVisibility;
+            this._lastRenderedPalletizationStep = step;
+            this._lastRenderedMessageVisibility = messageVisible;
+            if (needsFocusCheck && this.state.palletizationModalOpen && this.isPalletizationBarcodeStep) {
+                this._reconcileFocus();
+            }
+        });
+
         onWillUnmount(() => {
             this._isDestroyed = true;
+            this._clearPalletizationResultMessageTimer();
             const input = this.barcodeInputRef.el;
             if (input) {
                 input.removeEventListener("input", this._boundBarcodeInput);
                 input.removeEventListener("keydown", this._boundBarcodeKeydown);
-                input.removeEventListener("blur", this._boundBarcodeBlur);
             }
             window.removeEventListener("focus", this._boundWindowFocus);
             document.removeEventListener("visibilitychange", this._boundVisibilityChange);
@@ -98,11 +113,11 @@ export class VasOutboundPalletizationDialog extends Component {
 
     get palletizationPrompt() {
         return {
-            scan_destination: _t("Scan a destination transport pallet with the PDA trigger."),
-            scan_source: _t("Scan a source pallet or loose product with the PDA trigger."),
-            scan_product: _t("Scan a product from the selected source with the PDA trigger."),
-            scan_lot: _t("Scan a lot number with the PDA trigger."),
-            scan_serial: _t("Scan a serial number with the PDA trigger."),
+            scan_destination: _t("Scan a destination transport pallet."),
+            scan_source: _t("Scan a source pallet or loose product."),
+            scan_product: _t("Scan a product from the selected source."),
+            scan_lot: _t("Scan a lot number."),
+            scan_serial: _t("Scan a serial number."),
             input_quantity: _t("Enter the quantity to assign."),
             choose_whole_handling: _t("Choose how to handle this whole pallet."),
             validated: _t("Palletization is validated."),
@@ -112,6 +127,7 @@ export class VasOutboundPalletizationDialog extends Component {
     get showPalletizationResultMessage() {
         return Boolean(
             this.state.palletizationLastActionMethod &&
+            this.state.palletizationResultMessageVisible &&
             this.state.palletizationResult?.success &&
             this.state.palletizationResult?.message
         );
@@ -121,19 +137,56 @@ export class VasOutboundPalletizationDialog extends Component {
         return this.palletizationScanState.palletization?.state === "validated";
     }
 
-    get hasPalletizationAllocations() {
-        return this.allocatedTransportPallets.length > 0;
-    }
+    get currentAllocationPallets() {
+        const scanState = this.palletizationScanState;
+        const pallets = (scanState.transport_pallets || []).map((pallet) => ({ ...pallet }));
+        const current = this.palletizationCurrent;
+        const pendingSteps = ["choose_whole_handling", "scan_product", "scan_lot", "scan_serial", "input_quantity"];
+        const sourcePackageId = current.source_package_id || false;
+        const currentProduct = scanState.current_product;
 
-    get destinationTransportPallets() {
-        return (this.palletizationScanState.transport_pallets || []).filter(
-            (pallet) => pallet.is_transport_pallet
+        if (
+            !pendingSteps.includes(this.palletizationNextStep) ||
+            !current.destination_package_id ||
+            (!sourcePackageId && !currentProduct?.id)
+        ) {
+            return pallets;
+        }
+
+        const destinationPallet = pallets.find(
+            (pallet) => String(pallet.id) === String(current.destination_package_id)
         );
+        if (!destinationPallet) {
+            return pallets;
+        }
+
+        const actualSourceGroup = (destinationPallet.source_pallets || []).find(
+            (sourcePallet) => String(sourcePallet.source_package_id || false) === String(sourcePackageId)
+        );
+        const actualProductLines = actualSourceGroup?.product_lines || [];
+        const hasActualCurrentProduct = currentProduct?.id
+            ? actualProductLines.some(
+                  (productLine) => String(productLine.product_id) === String(currentProduct.id)
+              )
+            : actualProductLines.length > 0;
+        if (hasActualCurrentProduct) {
+            return pallets;
+        }
+
+        const currentSource = scanState.current_source_pallet;
+        destinationPallet.pending_scan = {
+            source_pallet_name: currentSource?.name || (sourcePackageId ? String(sourcePackageId) : "Loose Goods"),
+            source_barcode: currentSource?.barcode || false,
+            product_name: currentProduct?.name || false,
+            lot_name: scanState.current_lot?.name || false,
+        };
+        return pallets;
     }
 
-    get allocatedTransportPallets() {
-        return (this.palletizationScanState.transport_pallets || []).filter(
-            (pallet) => (pallet.product_lines || []).length > 0
+    getPalletProductLineCount(pallet) {
+        return (pallet?.source_pallets || []).reduce(
+            (count, sourcePallet) => count + (sourcePallet.product_lines || []).length,
+            0
         );
     }
 
@@ -143,13 +196,18 @@ export class VasOutboundPalletizationDialog extends Component {
             return;
         }
         const value = input.value || "";
-        if (event.inputType === "insertLineFeed" || value.includes("\n") || value.includes("\r")) {
+        if (
+            event.inputType === "insertLineFeed" ||
+            event.inputType === "insertLineBreak" ||
+            value.includes("\n") ||
+            value.includes("\r")
+        ) {
             this._consumeBarcode(input);
         }
     }
 
     _onBarcodeKeydown(event) {
-        if (event.key !== "Enter") {
+        if (event.key !== "Enter" && event.code !== "NumpadEnter" && event.keyCode !== 13) {
             return;
         }
         event.preventDefault();
@@ -158,15 +216,6 @@ export class VasOutboundPalletizationDialog extends Component {
             this._consumeBarcode(input);
         } else if (input) {
             input.value = "";
-        }
-    }
-
-    _onBarcodeBlur() {
-        if (this.state.palletizationModalOpen && this.isPalletizationBarcodeStep) {
-            if (this.state.palletizationEditLineId) {
-                return;
-            }
-            this._reconcileFocus();
         }
     }
 
@@ -219,9 +268,9 @@ export class VasOutboundPalletizationDialog extends Component {
                 }
             } else if (this.isPalletizationBarcodeStep) {
                 const input = this.barcodeInputRef.el;
-                if (input) {
+                if (input && !input.disabled) {
                     if (document.activeElement !== input) {
-                        input.focus();
+                        input.focus({ preventScroll: true });
                     }
                 }
             } else {
@@ -389,9 +438,11 @@ export class VasOutboundPalletizationDialog extends Component {
             "get_vas_outbound_palletization_scan_state",
             [palletizationId]
         );
+        this._clearPalletizationResultMessageTimer();
         this.state.palletizationId = palletizationId;
         this.state.palletizationResult = result;
         this.state.palletizationLastActionMethod = "";
+        this.state.palletizationResultMessageVisible = false;
         this.state.palletizationInput = "";
         this.state.palletizationEditLineId = null;
         return result;
@@ -399,15 +450,36 @@ export class VasOutboundPalletizationDialog extends Component {
 
     async callPalletizationService(method, args) {
         const result = await this.orm.call("stock.barcode.lite.scan.service", method, args);
+        if (this._isDestroyed) {
+            return result;
+        }
+        this._clearPalletizationResultMessageTimer();
         this.state.palletizationResult = result;
         this.state.palletizationLastActionMethod = method;
+        this.state.palletizationResultMessageVisible = Boolean(result.success && result.message);
         this.state.palletizationInput = "";
         if (!result.success) {
             this.state.scanErrorMessage = result.message || _t("Palletization action failed.");
         } else {
             this.state.scanErrorMessage = "";
+            if (this.state.palletizationResultMessageVisible) {
+                const message = result.message;
+                this._palletizationResultMessageTimer = window.setTimeout(() => {
+                    this._palletizationResultMessageTimer = null;
+                    if (!this._isDestroyed && this.state.palletizationResult?.message === message) {
+                        this.state.palletizationResultMessageVisible = false;
+                    }
+                }, PALLETIZATION_RESULT_MESSAGE_DURATION_MS);
+            }
         }
         return result;
+    }
+
+    _clearPalletizationResultMessageTimer() {
+        if (this._palletizationResultMessageTimer !== null) {
+            window.clearTimeout(this._palletizationResultMessageTimer);
+            this._palletizationResultMessageTimer = null;
+        }
     }
 
     onPalletizationInputKeydown(event) {

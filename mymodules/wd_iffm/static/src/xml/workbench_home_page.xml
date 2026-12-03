@@ -172,11 +172,13 @@
                             <strong class="me-1">ETA: </strong>
                             <input type="date" class="form-control form-control-sm" style="width: 130px;"
                                    t-on-change="(e) => onFilterChange('eta_date_from', e.target.value)"
+                                   t-att-value="state.filters.eta_date_from"
                                    placeholder="Start"/>
 <!--                                   t-model="state.filters.eta_date_from"-->
                             <span class="text-muted">to</span>
                             <input type="date" class="form-control form-control-sm" style="width: 130px;"
                                    t-on-change="(e) => onFilterChange('eta_date_to', e.target.value)"
+                                   t-att-value="state.filters.eta_date_to"
                                    placeholder="End"/>
 <!--                                   t-model="state.filters.eta_date_to"-->
                         </div>

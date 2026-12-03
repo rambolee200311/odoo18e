@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import _, models
-from odoo.exceptions import UserError
+from odoo import models
 
 
 class ReportInboundArrivalNote(models.AbstractModel):
@@ -13,8 +12,6 @@ class ReportInboundArrivalNote(models.AbstractModel):
         docs = order_model.sudo().browse(docids).exists()
         summary_by_order = {}
         for rec in docs:
-            if rec.state != "confirm":
-                raise UserError(_("Only confirmed inbound orders can print \"Inbound Arrival Note\"."))
             pallet_lines = rec.inbound_order_product_ids
             summary_by_order[rec.id] = {
                 "pallet_total": sum(pallet_lines.mapped("pallets")),
