@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_blind_stock_count_transport_pallet_batch_list" model="ir.ui.view">
+        <field name="name">blind.stock.count.transport.pallet.batch.list</field>
+        <field name="model">blind.stock.count.transport.pallet.batch</field>
+        <field name="arch" type="xml">
+            <list create="true" edit="false" delete="false">
+                <field name="name"/>
+                <field name="project_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="pallet_quantity"/>
+                <field name="state" widget="badge"/>
+                <field name="printed_by_id" optional="hide" options="{'no_create': True, 'no_open': True}"/>
+                <field name="printed_at" optional="hide"/>
+                <field name="create_uid" optional="hide" options="{'no_create': True, 'no_open': True}"/>
+                <field name="create_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_blind_stock_count_transport_pallet_batch_form" model="ir.ui.view">
+        <field name="name">blind.stock.count.transport.pallet.batch.form</field>
+        <field name="model">blind.stock.count.transport.pallet.batch</field>
+        <field name="arch" type="xml">
+            <form string="Transport Pallet Batch" duplicate="false">
+                <header>
+                    <button name="action_print_transport_pallet_labels" type="object" string="Print Transport Pallet Labels" class="btn-primary" invisible="not id"/>
+                    <field name="state" required="1" readonly="1" widget="statusbar" statusbar_visible="created,printed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" required="1" readonly="1"/>
+                            <field name="project_id" required="1" readonly="id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="pallet_quantity" required="1" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="printed_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="printed_at" readonly="1"/>
+                            <field name="create_uid" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="create_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="pallet_lines" readonly="1">
+                        <list create="false" edit="false" delete="false" editable="bottom">
+                            <field name="name" readonly="1"/>
+                            <field name="barcode" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_blind_stock_count_transport_pallet_batch" model="ir.actions.act_window">
+        <field name="name">Transport Pallet Batches</field>
+        <field name="res_model">blind.stock.count.transport.pallet.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_blind_stock_count_transport_pallet_batch" name="Transport Pallet Batches" parent="menu_blind_stock_count_root" action="action_blind_stock_count_transport_pallet_batch" sequence="11" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+</odoo>
