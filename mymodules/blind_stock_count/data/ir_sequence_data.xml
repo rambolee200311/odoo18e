@@ -64,5 +64,23 @@
             <field name="number_increment">1</field>
             <field name="implementation">standard</field>
         </record>
+        <record id="sequence_blind_stock_count_transport_pallet_batch" model="ir.sequence">
+            <field name="name">盘库运输托盘批次</field>
+            <field name="code">blind.stock.count.transport.pallet.batch</field>
+            <field name="prefix">BSC-TPB-</field>
+            <field name="padding">6</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+        </record>
+        <record id="sequence_blind_stock_count_transport_pallet" model="ir.sequence">
+            <field name="name">盘库运输托盘号</field>
+            <field name="code">blind.stock.count.transport.pallet</field>
+            <field name="prefix"></field>
+            <field name="padding">6</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+        </record>
     </data>
 </odoo>

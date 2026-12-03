@@ -85,4 +85,20 @@
             </t>
         </t>
     </template>
+
+    <record id="action_report_blind_stock_count_transport_pallet_batch_label" model="ir.actions.report">
+        <field name="name">Print Transport Pallet Labels</field>
+        <field name="model">blind.stock.count.transport.pallet.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">blind_stock_count.report_blind_stock_count_transport_pallet_batch_label</field>
+        <field name="report_file">blind_stock_count.report_blind_stock_count_transport_pallet_batch_label</field>
+        <field name="print_report_name">'Blind Stock Count Label - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_blind_stock_count_pallet_label"/>
+    </record>
+
+    <template id="report_blind_stock_count_transport_pallet_batch_label">
+        <t t-call="blind_stock_count.report_blind_stock_count_pallet_label">
+            <t t-set="docs" t-value="docs.mapped('pallet_lines')"/>
+        </t>
+    </template>
 </odoo>

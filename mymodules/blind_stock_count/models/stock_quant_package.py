@@ -7,6 +7,7 @@ class StockQuantPackage(models.Model):
     _inherit = "stock.quant.package"
 
     blind_stock_count_generation_type = fields.Selection([("normal", "Normal"), ("batch_generated", "Batch Generated")], string="Blind Stock Count Generation Type", default="normal", readonly=True, copy=False, index=True)
+    blind_stock_count_transport_pallet_batch_id = fields.Many2one("blind.stock.count.transport.pallet.batch", string="Transport Pallet Batch", readonly=True, copy=False, ondelete="restrict", index=True)
 
     def action_open_blind_stock_count_print_pallet_labels(self):
         for rec in self:
