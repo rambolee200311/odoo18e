@@ -144,6 +144,54 @@
     height: 100%;
 }
 
+/* 工作台中的非看板视图仍由外层内容区滚动。 */
+.wd_iffm_workbench_home .content-area {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* 工作台内嵌 Kanban 建立完整高度链，让状态列成为纵向滚动容器。 */
+@media (min-width: 768px) {
+    .wd_iffm_workbench_home .content-area.wd_iffm_workbench_kanban_area {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .wd_iffm_workbench_home .wd_iffm_workbench_kanban_wrapper {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .wd_iffm_workbench_home .wd_iffm_workbench_kanban_wrapper > .o_view_controller {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        position: relative;
+    }
+
+    .wd_iffm_workbench_home .wd_iffm_workbench_kanban_wrapper .o_content {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .wd_iffm_workbench_home .wd_iffm_workbench_kanban_wrapper .o_kanban_renderer {
+        flex: 1 1 auto;
+        height: 100%;
+        min-height: 0;
+    }
+}
+
 /* 加载状态 */
 .o_wd_loading {
     display: flex;
@@ -353,4 +401,161 @@
     border: 2px dashed #ccc;
     border-radius: 8px;
     padding: 16px;
+}
+
+/* Workbench sizing tiers: full size above 1600px, compact below it, denser below 1280px. */
+@media (min-width: 769px) and (max-width: 1600px) {
+    .wd_iffm_workbench_home {
+        padding: 14px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-cards-container {
+        gap: 12px !important;
+    }
+
+    .wd_iffm_workbench_home .cards-section > h4 {
+        margin-bottom: 8px !important;
+        font-size: 1.15rem;
+        line-height: 1.1;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card {
+        padding: 12px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-count {
+        font-size: 1.5rem !important;
+        line-height: 1.05;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-label,
+    .wd_iffm_workbench_home .dashboard-card .card-hint {
+        margin-top: 4px !important;
+    }
+
+    .wd_iffm_workbench_home .view-switcher {
+        gap: 8px;
+        margin-bottom: 8px !important;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_group,
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_column {
+        min-width: 320px;
+        max-width: 360px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_header {
+        padding: 8px 10px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_header_title {
+        font-size: 12px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_content {
+        margin-bottom: 8px;
+        padding: 8px 10px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_content_row {
+        font-size: 12px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_footer {
+        gap: 6px;
+        padding: 6px 10px 8px;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+    .wd_iffm_workbench_home {
+        padding: 10px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-cards-container {
+        gap: 8px !important;
+    }
+
+    .wd_iffm_workbench_home .cards-section > h4 {
+        margin-bottom: 6px !important;
+        font-size: 1rem;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card {
+        padding: 9px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-count {
+        font-size: 1.25rem !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-hint {
+        display: none;
+    }
+
+    .wd_iffm_workbench_home .view-switcher {
+        gap: 6px;
+        margin-bottom: 6px !important;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_group,
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_column {
+        min-width: 290px;
+        max-width: 320px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_header {
+        padding: 7px 8px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_header_title {
+        font-size: 11.5px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_content {
+        margin-bottom: 6px;
+        padding: 7px 8px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_content_row {
+        font-size: 11.5px;
+    }
+
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_footer {
+        gap: 4px;
+        padding: 5px 8px 7px;
+    }
+}
+
+/* Short laptop viewports need less dashboard chrome to leave room for the board. */
+@media (min-width: 769px) and (max-height: 800px) {
+    .wd_iffm_workbench_home {
+        padding: 10px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-cards-container {
+        gap: 8px !important;
+    }
+
+    .wd_iffm_workbench_home .cards-section > h4 {
+        margin-bottom: 6px !important;
+        font-size: 1rem;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card {
+        padding: 9px !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-count {
+        font-size: 1.25rem !important;
+    }
+
+    .wd_iffm_workbench_home .dashboard-card .card-hint {
+        display: none;
+    }
+
+    .wd_iffm_workbench_home .view-switcher {
+        gap: 6px;
+        margin-bottom: 6px !important;
+    }
 }
