@@ -3,7 +3,7 @@
 <templates id="template" xml:space="preserve">
     <t t-name="wd_iffm.wd_iffm_workbench_template" owl="1">
         <div class="o_web_client" style="height: 100%;">
-            <div class="content-wrapper" style="height: 100%; min-height: 80vh; padding: 20px; display: flex; flex-direction: column;">
+            <div class="content-wrapper wd_iffm_workbench_home" style="height: 100%; min-height: 0; padding: 20px; display: flex; flex-direction: column;">
 
                 <!-- 头部区域 -->
 <!--                <div class="dashboard-header mb-4">-->
@@ -221,9 +221,11 @@
                 </div>
 
                 <!-- 下边内容区域：强制占满剩余高度 -->
-                <div class="content-area border rounded" style="flex: 1; height: 0; overflow-y: auto;">
+                <div t-att-class="'content-area border rounded' + (state.activeView === 'kanban' ? ' wd_iffm_workbench_kanban_area' : '')"
+                     style="flex: 1; height: 0;">
                     <t t-if="state.viewProps">
-                        <div style="width:100%;height:100%;min-height:100%;">
+                        <div t-att-class="'wd_iffm_workbench_view_wrapper' + (state.activeView === 'kanban' ? ' wd_iffm_workbench_kanban_wrapper' : '')"
+                             t-att-style="state.activeView === 'kanban' ? 'width:100%;height:100%;min-height:0;' : 'width:100%;height:100%;min-height:100%;'">
                             <View t-props="state.viewProps"/>
                         </div>
                     </t>

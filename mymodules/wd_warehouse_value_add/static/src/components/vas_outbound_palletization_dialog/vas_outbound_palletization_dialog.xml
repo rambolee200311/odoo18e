@@ -73,9 +73,9 @@
                                 <t t-esc="state.palletizationResult.message"/>
                             </div>
                             <div class="o_wd_vas_palletization-summary">
+                                <div class="o_wd_vas_palletization-summary-assigned"><span>Assigned</span><strong t-esc="palletizationScanState.summary?.assigned_quantity || 0"/></div>
                                 <div class="o_wd_vas_palletization-summary-total"><span>Total</span><strong t-esc="palletizationScanState.summary?.total_quantity || 0"/></div>
-<!--                                <div class="o_wd_vas_palletization-summary-assigned"><span>Assigned</span><strong t-esc="palletizationScanState.summary?.assigned_quantity || 0"/></div>-->
-                                <div class="o_wd_vas_palletization-summary-unassigned"><span>Unassigned</span><strong t-esc="palletizationScanState.summary?.unassigned_quantity || 0"/></div>
+<!--                                <div class="o_wd_vas_palletization-summary-unassigned"><span>Unassigned</span><strong t-esc="palletizationScanState.summary?.unassigned_quantity || 0"/></div>-->
                             </div>
                             <section class="o_wd_vas_palletization-scan">
                                 <strong class="o_wd_vas_palletization-step-prompt" t-esc="palletizationPrompt"/>
