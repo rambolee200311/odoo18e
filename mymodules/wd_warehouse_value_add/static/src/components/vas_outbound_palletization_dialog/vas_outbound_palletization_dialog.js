@@ -102,7 +102,7 @@ export class VasOutboundPalletizationDialog extends Component {
     }
 
     get isPalletizationBarcodeStep() {
-        return ["scan_destination", "scan_source", "scan_product", "scan_lot", "scan_serial"].includes(
+        return ["scan_destination_or_direct_outbound", "scan_destination", "scan_source", "scan_product", "scan_lot", "scan_serial"].includes(
             this.palletizationNextStep
         );
     }
@@ -113,6 +113,7 @@ export class VasOutboundPalletizationDialog extends Component {
 
     get palletizationPrompt() {
         return {
+            scan_destination_or_direct_outbound: _t("Scan a destination pallet, source pallet, or loose product."),
             scan_destination: _t("Scan a destination transport pallet."),
             scan_source: _t("Scan a source pallet or loose product."),
             scan_product: _t("Scan a product from the selected source."),
@@ -120,6 +121,7 @@ export class VasOutboundPalletizationDialog extends Component {
             scan_serial: _t("Scan a serial number."),
             input_quantity: _t("Enter the quantity to assign."),
             choose_whole_handling: _t("Choose how to handle this whole pallet."),
+            validate: _t("All picked goods are assigned. Validate palletization."),
             validated: _t("Palletization is validated."),
         }[this.palletizationNextStep] || _t("Continue palletization.");
     }
@@ -450,6 +452,10 @@ export class VasOutboundPalletizationDialog extends Component {
 
     async callPalletizationService(method, args) {
         const result = await this.orm.call("stock.barcode.lite.scan.service", method, args);
+        return this.applyPalletizationResult(result, method);
+    }
+
+    applyPalletizationResult(result, method) {
         if (this._isDestroyed) {
             return result;
         }
@@ -489,6 +495,54 @@ export class VasOutboundPalletizationDialog extends Component {
         }
     }
 
+    async scanPendingDestination(code, palletizationId, current) {
+        const sourcePackageId = current.source_package_id || false;
+        if (sourcePackageId && this.state.palletizationLastActionMethod === "action_vas_outbound_palletization_group_whole") {
+            return this.callPalletizationService(
+                "action_vas_outbound_palletization_group_whole",
+                [palletizationId, sourcePackageId, code, false]
+            );
+        }
+
+        const pendingResult = this.state.palletizationResult;
+        const pendingBarcode = pendingResult?.barcode || (sourcePackageId
+            ? pendingResult?.scan_state?.current_source_pallet?.barcode
+            : pendingResult?.scan_state?.current_product?.barcode);
+        // Wait for destination validation before showing the next source or product step.
+        const destinationResult = await this.orm.call(
+            "stock.barcode.lite.scan.service",
+            "process_vas_outbound_palletization_destination_scan",
+            [code, palletizationId]
+        );
+        if (this._isDestroyed) {
+            return destinationResult;
+        }
+        if (!destinationResult.success) {
+            // Destination validation changes no allocations; keep the pending source for another scan.
+            this._clearPalletizationResultMessageTimer();
+            this.state.palletizationResultMessageVisible = false;
+            this.state.scanErrorMessage = destinationResult.message || _t("Destination pallet was not found.");
+            return destinationResult;
+        }
+
+        const destinationPackageId = destinationResult.current?.destination_package_id;
+        if (!destinationPackageId || !pendingBarcode) {
+            this.applyPalletizationResult(destinationResult, "process_vas_outbound_palletization_destination_scan");
+            this.notification.add(_t("Destination selected. Scan the source or product again to continue."), { type: "warning" });
+            return destinationResult;
+        }
+        if (sourcePackageId) {
+            return this.callPalletizationService(
+                "process_vas_outbound_palletization_source_scan",
+                [pendingBarcode, palletizationId, destinationPackageId]
+            );
+        }
+        return this.callPalletizationService(
+            "process_vas_outbound_palletization_product_scan",
+            [pendingBarcode, palletizationId, false, destinationPackageId]
+        );
+    }
+
     async submitPalletizationInput(rawValue) {
         const value = typeof rawValue === "string" || typeof rawValue === "number"
             ? rawValue
@@ -506,6 +560,10 @@ export class VasOutboundPalletizationDialog extends Component {
         let method;
         let args;
         switch (this.palletizationNextStep) {
+            case "scan_destination_or_direct_outbound":
+                method = "process_vas_outbound_palletization_source_scan";
+                args = [code, palletizationId, false];
+                break;
             case "scan_destination":
                 method = "process_vas_outbound_palletization_destination_scan";
                 args = [code, palletizationId];
@@ -539,7 +597,11 @@ export class VasOutboundPalletizationDialog extends Component {
 
         this.state.busy = true;
         try {
-            await this.callPalletizationService(method, args);
+            if (this.palletizationNextStep === "scan_destination" && (current.source_package_id || current.product_id)) {
+                await this.scanPendingDestination(code, palletizationId, current);
+            } else {
+                await this.callPalletizationService(method, args);
+            }
         } catch (error) {
             const message = error.data?.arguments?.[0] || error.message || _t("Palletization scan failed.");
             this.state.scanErrorMessage = message;
