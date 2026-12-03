@@ -201,6 +201,8 @@ class StockMoveLineHistorySummary(models.Model):
             inbound_order = picking.inbound_order_id
             outbound_product = outbound_product_model.browse(move_line.move_id.outbound_order_product_id)
             outbound_order = picking.outbound_order_id or outbound_product.outbound_order_id
+            if outbound_order and outbound_order.state == "cancel":
+                continue
             event_datetime = move_line.date
             event_date = fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), move_line.date).date()
             is_actual_inbound = move_line.location_id.usage != "internal" and move_line.location_dest_id.usage == "internal"
@@ -467,6 +469,8 @@ class StockMoveLineHistorySummary(models.Model):
             inbound_order = picking.inbound_order_id
             outbound_product = outbound_product_model.browse(move_line.move_id.outbound_order_product_id)
             outbound_order = picking.outbound_order_id or outbound_product.outbound_order_id
+            if outbound_order and outbound_order.state == "cancel":
+                continue
             use_business_date = inbound_order.project.stock_report_date_mode == "business" if inbound_order else outbound_order.project.stock_report_date_mode == "business" if outbound_order else False
             event_datetime = move_line.date
             event_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), move_line.date).date()

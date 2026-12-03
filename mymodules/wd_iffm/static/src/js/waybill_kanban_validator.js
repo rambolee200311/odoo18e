@@ -2,6 +2,7 @@
 
 import { KanbanRenderer } from '@web/views/kanban/kanban_renderer';
 import { useService } from '@web/core/utils/hooks';
+import { browser } from '@web/core/browser/browser';
 
 /**
  * 提单看板：跨泳道拖拽前置校验。
@@ -26,6 +27,33 @@ export class WaybillKanbanValidator extends KanbanRenderer {
         super.setup();
         this.orm = useService('orm');
         this.notification = useService('notification');
+    }
+
+    async loadMore(group) {
+        const groupId = group.id;
+        const groupElement = this._getGroupElement(groupId);
+        const scrollTop = groupElement?.scrollTop || 0;
+
+        try {
+            return await super.loadMore(group);
+        } finally {
+            // 等记录渲染完再还原列位置，避免新按钮出现时浏览器自动滚到列底部。
+            await new Promise((resolve) => browser.requestAnimationFrame(resolve));
+            const updatedGroupElement = this._getGroupElement(groupId);
+            if (updatedGroupElement) {
+                updatedGroupElement.scrollTop = scrollTop;
+            }
+        }
+    }
+
+    _getGroupElement(groupId) {
+        const groupElements = this.rootRef.el?.querySelectorAll('.o_kanban_group') || [];
+        for (const element of groupElements) {
+            if (String(element.dataset.id) === String(groupId)) {
+                return element;
+            }
+        }
+        return null;
     }
 
     // ── 拖拽放置：前置校验 ────────────────────────────────────────
