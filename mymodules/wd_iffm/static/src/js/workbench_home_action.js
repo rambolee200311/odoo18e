@@ -20,18 +20,8 @@ export class WdIffmWorkbench extends Component {
                 eta_date_from: "",
                 eta_date_to: ""
             },
-            // 下拉选项（静态数据，用于UI展示）
-            projectOptions: [
-                { id: 1, name: "项目A" },
-                { id: 2, name: "项目B" },
-                { id: 3, name: "项目C" }
-            ],
-            shippingCompanyOptions: [
-                { id: 1, name: "马士基航运" },
-                { id: 2, name: "地中海航运" },
-                { id: 3, name: "中远海运" },
-                { id: 4, name: "达飞轮船" }
-            ],
+            projectOptions: [],
+            shippingCompanyOptions: [],
             dashboardData: {
                 waybill: { near_due_count: 0, overdue_count: 0 },
                 handover: { near_due_count: 0, overdue_count: 0 },
@@ -43,41 +33,53 @@ export class WdIffmWorkbench extends Component {
             currentDomain: []
         });
 
-        // 所有卡片都跳转到提单看板视图，只是 domain 不同
+        // 预警卡片使用接口返回的提单 ID；全部提单卡片直接按筛选条件过滤。
         this.cardConfigs = {
             // 临期提单
             waybill_near_due: {
                 res_model: "world.depot.waybill",
+                laneCode: "waybill",
+                alertType: "near",
                 domain: [],
                 label: "Near Due Waybills"
             },
             // 逾期提单
             waybill_overdue: {
                 res_model: "world.depot.waybill",
+                laneCode: "waybill",
+                alertType: "overdue",
                 domain: [],
                 label: "Overdue Waybills"
             },
             // 临期换单
             handover_near_due: {
                 res_model: "world.depot.waybill",
+                laneCode: "handover",
+                alertType: "near",
                 domain: [],
                 label: "Near Due Handover"
             },
             // 逾期换单
             handover_overdue: {
                 res_model: "world.depot.waybill",
+                laneCode: "handover",
+                alertType: "overdue",
                 domain: [],
                 label: "Overdue Handover"
             },
             // 临期清关
             clearance_near_due: {
                 res_model: "world.depot.waybill",
+                laneCode: "clearance",
+                alertType: "near",
                 domain: [],
                 label: "Near Due Clearance"
             },
             // 逾期清关
             clearance_overdue: {
                 res_model: "world.depot.waybill",
+                laneCode: "clearance",
+                alertType: "overdue",
                 domain: [],
                 label: "Overdue Clearance"
             },
@@ -85,9 +87,13 @@ export class WdIffmWorkbench extends Component {
             waybill_all: {
                 res_model: "world.depot.waybill",
                 domain: [],
-                label: "All Waybills"
+                label: "All Waybills",
+                isAllWaybills: true
             }
         };
+
+        this.dashboardRequestId = 0;
+        this.viewRequestId = 0;
 
         this.onCardClick = this.onCardClick.bind(this);
         this.onViewTypeClick = this.onViewTypeClick.bind(this);
@@ -96,7 +102,10 @@ export class WdIffmWorkbench extends Component {
         this.onViewRecordClicked = this.onViewRecordClicked.bind(this);
 
         onWillStart(async () => {
-            await this.loadDashboardData();
+            await Promise.all([
+                this.loadFilterOptions(),
+                this.loadDashboardData(),
+            ]);
             await this.loadView(this.state.activeTab);
         });
     }
@@ -115,39 +124,84 @@ export class WdIffmWorkbench extends Component {
         });
     }
 
-    onFilterChange(field, value) {
+    async onFilterChange(field, value) {
         this.state.filters[field] = value;
-        // 后端支持 filters 参数后启用
-        // this.applyFilters();
+        await this.applyFilters();
     }
 
-    clearFilters() {
+    async clearFilters() {
         this.state.filters = {
             project_id: "",
             shipping_company_id: "",
             eta_date_from: "",
             eta_date_to: ""
         };
-        // 后端支持 filters 参数后启用
-        // this.applyFilters();
+        await this.applyFilters();
     }
 
     async applyFilters() {
-        // 重新加载 dashboard 数据和视图，带上 filters 作为 domain
-//        console.log("应用筛选条件:", this.state.filters);
-        // await this.loadDashboardData();  // 后端需要支持 filters 参数
-        // await this.loadView(this.state.activeTab);
+        await Promise.all([
+            this.loadDashboardData(),
+            this.loadView(this.state.activeTab),
+        ]);
+    }
+
+    getFiltersForRpc() {
+        const { project_id, shipping_company_id, eta_date_from, eta_date_to } = this.state.filters;
+        return {
+            project_id: project_id ? Number(project_id) : false,
+            shipping_company_id: shipping_company_id ? Number(shipping_company_id) : false,
+            eta_date_from: eta_date_from || false,
+            eta_date_to: eta_date_to || false,
+        };
+    }
+
+    getWaybillFilterDomain(filters = this.getFiltersForRpc()) {
+        const domain = [];
+        if (filters.project_id) {
+            domain.push(["project", "=", filters.project_id]);
+        }
+        if (filters.shipping_company_id) {
+            domain.push(["shipping", "=", filters.shipping_company_id]);
+        }
+        if (filters.eta_date_from) {
+            domain.push(["eta", ">=", filters.eta_date_from]);
+        }
+        if (filters.eta_date_to) {
+            domain.push(["eta", "<=", filters.eta_date_to]);
+        }
+        return domain;
+    }
+
+    async loadFilterOptions() {
+        const orm = this.env.services.orm;
+        try {
+            const result = await orm.call(
+                "operation.workbench.dashboard.data",
+                "get_filter_options",
+                []
+            );
+            this.state.projectOptions = result?.project_options || [];
+            this.state.shippingCompanyOptions = result?.shipping_company_options || [];
+        } catch (error) {
+            console.error("加载工作台筛选选项失败:", error);
+            this.state.projectOptions = [];
+            this.state.shippingCompanyOptions = [];
+        }
     }
 
     async loadDashboardData() {
         const orm = this.env.services.orm;
+        const requestId = ++this.dashboardRequestId;
         try {
             const data = await orm.call(
                 "operation.workbench.dashboard.data",
                 "get_dashboard_counts",
-                []
+                [this.getFiltersForRpc()]
             );
-            this.state.dashboardData = data;
+            if (requestId === this.dashboardRequestId) {
+                this.state.dashboardData = data;
+            }
         } catch (err) {
 //            console.error("加载仪表盘数据失败:", error);
             const msg =
@@ -162,30 +216,30 @@ export class WdIffmWorkbench extends Component {
 //            });
 //            console.error("加载仪表盘数据失败:", msg);
 
-            this.state.dashboardData = {
-                waybill: { near_due_count: 0, overdue_count: 0 },
-                handover: { near_due_count: 0, overdue_count: 0 },
-                clearance: { near_due_count: 0, overdue_count: 0 },
-                total: { waybill_all_count: 0, near_due_count: 0, overdue_count: 0 }
-            };
+            if (requestId === this.dashboardRequestId) {
+                this.state.dashboardData = {
+                    waybill: { near_due_count: 0, overdue_count: 0 },
+                    handover: { near_due_count: 0, overdue_count: 0 },
+                    clearance: { near_due_count: 0, overdue_count: 0 },
+                    total: { waybill_all_count: 0, near_due_count: 0, overdue_count: 0 }
+                };
+            }
         }
     }
 
-    async loadLaneRecordIds(laneCode) {
+    async loadLaneRecordIds(laneCode, alertType, filters) {
         const orm = this.env.services.orm;
         try {
             const data = await orm.call(
                 "operation.workbench.dashboard.data",
                 "get_lane_record_ids",
-                [laneCode]
+                [laneCode, alertType, filters]
             );
-            if (data && data.ids && data.ids.length > 0) {
-                return data.ids;
-            }
+            return data?.ids || [];
         } catch (error) {
-            console.error(`加载车道 ${laneCode} 记录ID失败:`, error);
+            console.error(`加载${laneCode} ${alertType}记录ID失败:`, error);
+            return [];
         }
-        return [];
     }
 
     async onCardClick(lane, type) {
@@ -212,21 +266,27 @@ export class WdIffmWorkbench extends Component {
             return;
         }
 
+        const requestId = ++this.viewRequestId;
+        const filters = this.getFiltersForRpc();
         this.state.viewProps = null;
         this.state.currentResModel = config.res_model;
 
         try {
             let domain = [];
 
-            // 全部提单不需要额外 domain，显示所有记录
-            if (tabId !== 'waybill_all') {
-                // 获取记录ID列表
-                const laneCode = tabId.split("_")[0];
-                const recordIds = await this.loadLaneRecordIds(laneCode);
-
-                if (recordIds.length > 0) {
-                    domain = [["id", "in", recordIds]];
+            if (config.isAllWaybills) {
+                domain = this.getWaybillFilterDomain(filters);
+            } else {
+                const recordIds = await this.loadLaneRecordIds(
+                    config.laneCode,
+                    config.alertType,
+                    filters
+                );
+                if (requestId !== this.viewRequestId) {
+                    return;
                 }
+                // 空结果必须保留空 ID 域，避免误显示全部记录。
+                domain = [["id", "in", recordIds]];
             }
 
             this.state.currentDomain = domain;
@@ -236,6 +296,9 @@ export class WdIffmWorkbench extends Component {
                 resModel: config.res_model,
                 views: [[false, this.state.activeView]],
             });
+            if (requestId !== this.viewRequestId) {
+                return;
+            }
 
             let finalViewType = this.state.activeView;
 
@@ -294,6 +357,9 @@ export class WdIffmWorkbench extends Component {
 //            console.log("viewProps after load:", JSON.stringify(this.state.viewProps, null, 2));
 
         } catch (error) {
+            if (requestId !== this.viewRequestId) {
+                return;
+            }
             console.error("Failed to load view:", error);
             this.state.viewProps = null;
         }
