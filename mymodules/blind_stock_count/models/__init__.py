@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from . import stock_quant_package
+from . import blind_stock_count_transport_pallet_batch
 from . import blind_stock_count_work_package
 from . import blind_stock_count_cancelled_picking_log
 from . import blind_stock_count_cancel_picking_batch

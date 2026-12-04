@@ -6,7 +6,7 @@
         <field name="model">world.depot.waybill</field>
         <field name="arch" type="xml">
 <!--            can_open_records="True"-->
-            <kanban default_group_by="state" js_class="waybill_kanban_validator" can_open_records="True" class="wd_iffm_kanban wd_iffm_waybill_kanban wd_iffm_waybill_kanban_lane" default_order="id desc">
+            <kanban default_group_by="state" js_class="waybill_kanban_validator" can_open_records="True" class="wd_iffm_kanban wd_iffm_waybill_kanban wd_iffm_waybill_kanban_lane" default_order="id desc" limit="20">
                 <field name="billno"/>
                 <field name="project"/>
                 <field name="state"/>
@@ -26,7 +26,8 @@
                             <div t-attf-class="oe_kanban_card wd_iffm_card_{{ record.state.raw_value }}">
                                 <!-- 卡片头部 -->
                                 <div class="o_kanban_card_header d-flex align-items-start gap-1">
-                                    <div class="o_kanban_card_header_title flex-grow-1 min-w-0">
+                                    <div class="o_kanban_card_header_title flex-grow-1 min-w-0"
+                                         t-att-title="record.bl_number.raw_value or record.hbl_number.raw_value or record.obl_number.raw_value or record.id.value">
                                         <t t-esc="record.bl_number.raw_value or record.hbl_number.raw_value or record.obl_number.raw_value or record.id.value"/>
                                     </div>
                                     <div class="o_kanban_card_content_row">
