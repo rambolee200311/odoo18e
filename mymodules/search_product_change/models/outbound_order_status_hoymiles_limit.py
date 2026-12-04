@@ -53,11 +53,20 @@ class OutboundOrderStatusHoymilesLimit(models.Model):
     def check_hoymiles_outbound_pack_sn(self):
         for order in self:
             order_sudo = order.sudo()
-            outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
+            if order.project.outbound_palletization_enabled:
+                outbound_picking_list = (order.whole_pallet_picking_id | order.partial_pallet_picking_id).exists()
+                if outbound_picking_list:
+                    pending_picking_list = outbound_picking_list.filtered(lambda picking: picking.outbound_preparation_state != 'prepared')
+                    if pending_picking_list:
+                        raise UserError("All whole-pallet and partial-pallet pickings must be prepared before syncing Outbound Pack: %s" % ', '.join(pending_picking_list.mapped('name')))
+                elif not order_sudo.picking_PICK or order_sudo.picking_PICK.outbound_preparation_state != 'prepared':
+                    raise UserError("Outbound picking must be prepared before syncing Outbound Pack.")
+            else:
+                outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
             if not outbound_picking_list:
                 if not order_sudo.picking_PICK:
                     raise UserError("请先生成拣货出库单。")
-                if order_sudo.picking_PICK.state != 'done':
+                if not order.project.outbound_palletization_enabled and order_sudo.picking_PICK.state != 'done':
                     raise UserError("拣货出库单未验证，不能回传 SN。")
 
             serial_line_list = order_sudo.outbound_order_product_ids.filtered(
@@ -68,6 +77,8 @@ class OutboundOrderStatusHoymilesLimit(models.Model):
             move_env = order.env['stock.move'].sudo()
             if outbound_picking_list:
                 move_list = move_env.search([('picking_id', 'in', outbound_picking_list.ids), ('product_id.tracking', '=', 'serial')])
+            elif order.project.outbound_palletization_enabled:
+                move_list = move_env.search([('picking_id', '=', order_sudo.picking_PICK.id), ('product_id.tracking', '=', 'serial')])
             else:
                 move_list = move_env.search(
                     [('picking_id.outbound_order_id', '=', order.id), ('picking_id.state', '=', 'done'),
@@ -174,7 +185,16 @@ class OutboundOrderStatusHoymilesLimit(models.Model):
             if order.project and (order.project.name or '').lower() == 'hoymiles':
                 if order.set_status_to_pick_finished:
                     return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {'title': '提示', 'message': 'Pick Finished 已回传成功，请勿重复回传。', 'type': 'warning', 'sticky': False}}
-                outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
+                if order.project.outbound_palletization_enabled:
+                    outbound_picking_list = (order.whole_pallet_picking_id | order.partial_pallet_picking_id).exists()
+                    if outbound_picking_list:
+                        pending_picking_list = outbound_picking_list.filtered(lambda picking: picking.outbound_preparation_state != 'prepared')
+                        if pending_picking_list:
+                            raise UserError("All whole-pallet and partial-pallet pickings must be prepared before syncing Pick Finished: %s" % ', '.join(pending_picking_list.mapped('name')))
+                    elif not order.picking_PICK or order.picking_PICK.outbound_preparation_state != 'prepared':
+                        raise UserError("Outbound picking must be prepared before syncing Pick Finished.")
+                else:
+                    outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
                 ws_op_order_no = ','.join(outbound_picking_list.mapped('name')) if outbound_picking_list else order.billno or ''
                 success_log = order.get_hoymiles_success_log('Outbound Order Pick Finished', ws_op_order_no)
                 if success_log:
@@ -188,7 +208,16 @@ class OutboundOrderStatusHoymilesLimit(models.Model):
             if order.project and (order.project.name or '').lower() == 'hoymiles':
                 if order.set_outbound_pack_sync:
                     return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {'title': '提示', 'message': 'Outbound Pack 已回传成功，请勿重复回传。', 'type': 'warning', 'sticky': False}}
-                outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
+                if order.project.outbound_palletization_enabled:
+                    outbound_picking_list = (order.whole_pallet_picking_id | order.partial_pallet_picking_id).exists()
+                    if outbound_picking_list:
+                        pending_picking_list = outbound_picking_list.filtered(lambda picking: picking.outbound_preparation_state != 'prepared')
+                        if pending_picking_list:
+                            raise UserError("All whole-pallet and partial-pallet pickings must be prepared before syncing Outbound Pack: %s" % ', '.join(pending_picking_list.mapped('name')))
+                    elif not order.picking_PICK or order.picking_PICK.outbound_preparation_state != 'prepared':
+                        raise UserError("Outbound picking must be prepared before syncing Outbound Pack.")
+                else:
+                    outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
                 if outbound_picking_list:
                     ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
                 else:

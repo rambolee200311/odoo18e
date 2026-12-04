@@ -252,14 +252,28 @@ class OutboundOrderStatus(models.Model):
     def action_set_status_to_pick_finished(self):
         for order in self:
             if order.project and order.project.name.lower() == 'hoymiles':
-                outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
-                if outbound_picking_list:
-                    latest_done_datetime = max(outbound_picking_list.mapped('date_done'))
-                    ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                if order.project.outbound_palletization_enabled:
+                    outbound_picking_list = (order.whole_pallet_picking_id | order.partial_pallet_picking_id).exists()
+                    if outbound_picking_list:
+                        pending_picking_list = outbound_picking_list.filtered(lambda picking: picking.outbound_preparation_state != 'prepared')
+                        if pending_picking_list:
+                            raise UserError("All whole-pallet and partial-pallet pickings must be prepared before syncing Pick Finished: %s" % ', '.join(pending_picking_list.mapped('name')))
+                        operation_datetime = max(outbound_picking_list.mapped('outbound_prepared_at'))
+                        ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                    else:
+                        if not order.picking_PICK or order.picking_PICK.outbound_preparation_state != 'prepared':
+                            raise UserError("Outbound picking must be prepared before syncing Pick Finished.")
+                        operation_datetime = order.picking_PICK.outbound_prepared_at
+                        ws_op_order_no = order.billno
                 else:
-                    latest_done_datetime = order.picking_PICK.date_done
-                    ws_op_order_no = order.billno
-                local_time = self.get_local_time('NL', latest_done_datetime)
+                    outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
+                    if outbound_picking_list:
+                        operation_datetime = max(outbound_picking_list.mapped('date_done'))
+                        ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                    else:
+                        operation_datetime = order.picking_PICK.date_done
+                        ws_op_order_no = order.billno
+                local_time = self.get_local_time('NL', operation_datetime)
                 if order.status_to_pick_finished_time_user:
                     local_time = order.status_to_pick_finished_time_user
 
@@ -391,14 +405,28 @@ class OutboundOrderStatus(models.Model):
     def action_set_outbound_pack_sync(self):
         for order in self:
             if order.project and order.project.name.lower() == 'hoymiles':
-                outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
-                if outbound_picking_list:
-                    latest_done_datetime = max(outbound_picking_list.mapped('date_done'))
-                    ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                if order.project.outbound_palletization_enabled:
+                    outbound_picking_list = (order.whole_pallet_picking_id | order.partial_pallet_picking_id).exists()
+                    if outbound_picking_list:
+                        pending_picking_list = outbound_picking_list.filtered(lambda picking: picking.outbound_preparation_state != 'prepared')
+                        if pending_picking_list:
+                            raise UserError("All whole-pallet and partial-pallet pickings must be prepared before syncing Outbound Pack: %s" % ', '.join(pending_picking_list.mapped('name')))
+                        operation_datetime = max(outbound_picking_list.mapped('outbound_prepared_at'))
+                        ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                    else:
+                        if not order.picking_PICK or order.picking_PICK.outbound_preparation_state != 'prepared':
+                            raise UserError("Outbound picking must be prepared before syncing Outbound Pack.")
+                        operation_datetime = order.picking_PICK.outbound_prepared_at
+                        ws_op_order_no = order.picking_PICK.name
                 else:
-                    latest_done_datetime = order.picking_PICK.date_done
-                    ws_op_order_no = order.picking_PICK.name if order.picking_PICK else ""
-                local_time = self.get_local_time('NL', latest_done_datetime)
+                    outbound_picking_list = order.get_hoymiles_outbound_sync_picking_list()
+                    if outbound_picking_list:
+                        operation_datetime = max(outbound_picking_list.mapped('date_done'))
+                        ws_op_order_no = ','.join(outbound_picking_list.mapped('name'))
+                    else:
+                        operation_datetime = order.picking_PICK.date_done
+                        ws_op_order_no = order.picking_PICK.name if order.picking_PICK else ""
+                local_time = self.get_local_time('NL', operation_datetime)
                 if order.outbound_pack_sync_time_user:
                     local_time = order.outbound_pack_sync_time_user                                    
                 # generate boxPalletSpec (use safe getattr with defaults to avoid errors if fields are missing)                
@@ -492,7 +520,12 @@ class OutboundOrderStatus(models.Model):
                     groups = {}
                     move_model = self.env['stock.move']
                     if outbound_picking_list:
-                        moves = move_model.sudo().search([('picking_id', 'in', outbound_picking_list.ids), ('picking_id.state', '=', 'done')])
+                        move_domain = [('picking_id', 'in', outbound_picking_list.ids)]
+                        if not order.project.outbound_palletization_enabled:
+                            move_domain.append(('picking_id.state', '=', 'done'))
+                        moves = move_model.sudo().search(move_domain)
+                    elif order.project.outbound_palletization_enabled:
+                        moves = move_model.sudo().search([('picking_id', '=', order.picking_PICK.id)])
                     else:
                         moves = move_model.sudo().search([('picking_id.outbound_order_id', '=', order.id), ('picking_id.state', '=', 'done')])
                     
