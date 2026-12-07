@@ -1,0 +1,263 @@
+# -*- coding: utf-8 -*-
+
+import base64
+import io
+from datetime import datetime, time
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import xlsxwriter
+
+
+class StorageChargeReport(models.Model):
+    _name = "storage.charge.report"
+    _description = "Storage Charge Report"
+    _order = "id desc"
+
+    name = fields.Char(string="Name", compute="_compute_name", store=True, readonly=True, copy=False, index=True)
+    project_id = fields.Many2one("project.project", string="Project", required=True, ondelete="restrict", copy=False, index=True)
+    location_id = fields.Many2one("stock.location", string="Location", required=True, domain=[("usage", "=", "internal")], ondelete="restrict", copy=False, index=True)
+    date_from = fields.Date(string="Date From", required=True, default=lambda self: fields.Date.context_today(self).replace(day=1), copy=False, index=True)
+    date_to = fields.Date(string="Date To", required=True, default=fields.Date.context_today, copy=False, index=True)
+    quotation_id = fields.Many2one("charge.quotation", string="Quotation", readonly=True, copy=False, index=True, ondelete="restrict")
+    storage_calculation_logic = fields.Selection([("reserved_capacity_pallet_day_tiered", "Reserved Capacity + Excess Tiered Pallet Day"), ("reserved_capacity_pallet_week_tiered", "Reserved Capacity + Excess Tiered Pallet Week")], string="Calculation Logic", readonly=True, copy=False, index=True)
+    storage_billing_unit = fields.Selection([("pallet_day", "Pallet Day"), ("pallet_week", "Pallet Week")], string="Excess Billing Unit", readonly=True, copy=False, index=True)
+    currency_id = fields.Many2one("res.currency", string="Currency", readonly=True, copy=False, ondelete="restrict")
+    base_fee = fields.Monetary(string="Reserved Capacity Base Fee", currency_field="currency_id", readonly=True, copy=False)
+    excess_fee = fields.Monetary(string="Excess Storage Fee", currency_field="currency_id", readonly=True, copy=False)
+    total_fee = fields.Monetary(string="Storage Fee Total", currency_field="currency_id", readonly=True, copy=False)
+    state = fields.Selection([("draft", "Draft"), ("calculated", "Calculated")], string="Status", default="draft", required=True, readonly=True, copy=False, index=True)
+    calculated_by_id = fields.Many2one("res.users", string="Calculated By", readonly=True, copy=False, index=True, ondelete="restrict")
+    calculated_datetime = fields.Datetime(string="Calculated At", readonly=True, copy=False, index=True)
+    line_ids = fields.One2many("storage.charge.report.line", "report_id", string="Charge Lines", readonly=True, copy=False)
+
+    @api.depends("project_id", "location_id", "date_from", "date_to")
+    def _compute_name(self):
+        for rec in self:
+            rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", rec.location_id.complete_name or rec.location_id.display_name or "", rec.date_from or "", rec.date_to or "")
+
+    def action_calculate_report(self):
+        move_line_model = self.env["stock.move.line"].sudo()
+        report_line_model = self.env["storage.charge.report.line"]
+        detail_line_model = self.env["storage.charge.report.detail.line"]
+        tier_line_model = self.env["storage.charge.report.tier.line"]
+        action = False
+        for rec in self:
+            if rec.date_from > rec.date_to:
+                raise ValidationError(_("Date From must not be later than Date To."))
+            filters = {"project_id": rec.project_id.id, "location_id": rec.location_id.id, "date_from": rec.date_from, "date_to": rec.date_to, "timezone": self.env.user.tz or "UTC"}
+            configuration = move_line_model.get_storage_charge_configuration(filters)
+            if configuration["billing_unit"] == "pallet_day":
+                charge_data = move_line_model.get_reserved_capacity_pallet_day_charge_data(filters)
+                source_lines = charge_data["daily_lines"]
+            else:
+                charge_data = move_line_model.get_reserved_capacity_pallet_week_charge_data(filters)
+                source_lines = charge_data["weekly_lines"]
+            rec.line_ids.unlink()
+            tier_configuration_map = {tier_line["quotation_line_id"]: tier_line for tier_line in configuration["tier_lines"]}
+            line_values_list = []
+            for source_line in source_lines:
+                period_from = source_line.get("week_monday") or source_line["date"]
+                period_to = source_line.get("week_sunday") or source_line["date"]
+                tier_count_map = {}
+                for detail in source_line["excess_details"]:
+                    tier_count_map[detail["tier_quotation_line_id"]] = tier_count_map.get(detail["tier_quotation_line_id"], 0) + 1
+                tier_quantity_summary = "; ".join(["%s%s: %s" % (tier_configuration_map[tier_line_id]["minimum_quantity"], "-" + str(tier_configuration_map[tier_line_id]["maximum_quantity"]) if tier_configuration_map[tier_line_id]["maximum_quantity"] else "+", quantity) for tier_line_id, quantity in sorted(tier_count_map.items(), key=lambda item: (tier_configuration_map[item[0]]["minimum_quantity"], item[0]))])
+                line_values_list.append({"report_id": rec.id, "billing_date": source_line.get("date"), "period_from": period_from, "period_to": period_to, "pallet_count": source_line.get("pallet_week_count", source_line.get("pallet_count", 0)), "reserved_pallet_count": source_line["reserved_pallet_count"], "excess_pallet_count": source_line.get("excess_pallet_week_count", source_line.get("excess_pallet_count", 0)), "tier_quantity_summary": tier_quantity_summary, "excess_fee": source_line["excess_amount"]})
+            report_lines = report_line_model.create(line_values_list) if line_values_list else report_line_model
+            detail_values_list = []
+            tier_values_map = {}
+            for report_line, source_line in zip(report_lines, source_lines):
+                for detail in source_line["excess_details"]:
+                    detail_values_list.append({"report_line_id": report_line.id, "package_id": detail["package_id"], "tier_quotation_line_id": detail["tier_quotation_line_id"], "lifecycle_key": detail["lifecycle_key"], "actual_inbound_datetime": detail["actual_inbound_datetime"], "actual_outbound_datetime": detail["actual_outbound_datetime"], "lifecycle_start_move_line_id": detail["lifecycle_start_move_line_id"], "cumulative_quantity": detail.get("cumulative_days", detail.get("cumulative_weeks", 0)), "unit_price": detail["unit_price"], "amount": detail["amount"]})
+                    tier_key = (report_line.id, detail["tier_quotation_line_id"])
+                    tier_values = tier_values_map.setdefault(tier_key, {"report_line_id": report_line.id, "quotation_line_id": detail["tier_quotation_line_id"], "quantity": 0, "unit_price": detail["unit_price"], "amount": 0.0})
+                    tier_values["quantity"] += 1
+                    tier_values["amount"] += detail["amount"]
+            if detail_values_list:
+                detail_line_model.create(detail_values_list)
+            if tier_values_map:
+                tier_line_model.create([dict(tier_values, minimum_quantity=tier_configuration_map[tier_values["quotation_line_id"]]["minimum_quantity"], maximum_quantity=tier_configuration_map[tier_values["quotation_line_id"]]["maximum_quantity"]) for tier_values in tier_values_map.values()])
+            rec.write({"quotation_id": charge_data["quotation_id"], "storage_calculation_logic": "reserved_capacity_pallet_day_tiered" if configuration["billing_unit"] == "pallet_day" else "reserved_capacity_pallet_week_tiered", "storage_billing_unit": configuration["billing_unit"], "currency_id": charge_data["currency_id"], "base_fee": charge_data["base_fee"], "excess_fee": charge_data["excess_amount"], "total_fee": charge_data["total_amount"], "state": "calculated", "calculated_by_id": self.env.user.id, "calculated_datetime": fields.Datetime.now()})
+            action = {"type": "ir.actions.act_window", "res_model": rec._name, "res_id": rec.id, "view_mode": "form", "target": "current"}
+        return action
+
+    def action_reset_draft(self):
+        for rec in self:
+            rec.line_ids.unlink()
+            rec.write({"quotation_id": False, "storage_calculation_logic": False, "storage_billing_unit": False, "currency_id": False, "base_fee": 0.0, "excess_fee": 0.0, "total_fee": 0.0, "state": "draft", "calculated_by_id": False, "calculated_datetime": False})
+
+    def action_export_excel(self):
+        report_line_model = self.env["storage.charge.report.line"]
+        detail_line_model = self.env["storage.charge.report.detail.line"]
+        quotation_line_model = self.env["charge.quotation.line"]
+        action = False
+        for rec in self:
+            if rec.state != "calculated":
+                raise UserError(_("Calculate the storage charge report before exporting."))
+            report_lines = report_line_model.sudo().search([("report_id", "=", rec.id)], order="billing_date, period_from, id")
+            tier_quotation_lines = quotation_line_model.sudo().search([("quotation_id", "=", rec.quotation_id.id), ("tab_category", "=", "storage"), ("storage_charge_role", "=", "excess"), ("storage_billing_unit", "=", rec.storage_billing_unit), ("storage_price_mode", "=", "tiered"), ("active", "=", True)], order="storage_minimum_quantity, id")
+            tier_labels = {}
+            for tier_quotation_line in tier_quotation_lines:
+                unit_name = "Days" if rec.storage_billing_unit == "pallet_day" else "Weeks"
+                tier_labels[tier_quotation_line.id] = "%s%s %s" % (tier_quotation_line.storage_minimum_quantity, "-%s" % tier_quotation_line.storage_maximum_quantity if tier_quotation_line.storage_maximum_quantity else "+", unit_name)
+            tier_lines = self.env["storage.charge.report.tier.line"].sudo().search([("report_line_id", "in", report_lines.ids)], order="report_line_id, minimum_quantity, id")
+            tier_quantity_map = {(tier_line.report_line_id.id, tier_line.quotation_line_id.id): tier_line.quantity for tier_line in tier_lines}
+            detail_lines = detail_line_model.sudo().search([("report_line_id", "in", report_lines.ids)], order="report_line_id, package_id, id")
+            output = io.BytesIO()
+            workbook = xlsxwriter.Workbook(output, {"in_memory": True})
+            title_format = workbook.add_format({"bold": True, "font_size": 14})
+            key_format = workbook.add_format({"bold": True, "bg_color": "#D9E2F3", "border": 1})
+            header_format = workbook.add_format({"bold": True, "font_color": "#FFFFFF", "bg_color": "#5B87C9", "border": 1, "align": "center", "valign": "vcenter"})
+            cell_format = workbook.add_format({"border": 1})
+            count_format = workbook.add_format({"border": 1, "num_format": "#,##0"})
+            money_format = workbook.add_format({"border": 1, "num_format": "#,##0.00"})
+            date_format = workbook.add_format({"border": 1, "num_format": "yyyy-mm-dd"})
+            datetime_format = workbook.add_format({"border": 1, "num_format": "yyyy-mm-dd hh:mm"})
+            total_format = workbook.add_format({"bold": True, "bg_color": "#D9E2F3", "border": 1})
+            total_count_format = workbook.add_format({"bold": True, "bg_color": "#D9E2F3", "border": 1, "num_format": "#,##0"})
+            total_money_format = workbook.add_format({"bold": True, "bg_color": "#D9E2F3", "border": 1, "num_format": "#,##0.00"})
+            summary_sheet = workbook.add_worksheet("Storage Charge Summary")
+            summary_sheet.hide_gridlines(2)
+            if rec.storage_billing_unit == "pallet_day":
+                summary_headers = ["Charge Date", "Pallet Count", "Reserved Capacity", "Excess Pallet Count"] + [tier_labels[tier_quotation_line.id] for tier_quotation_line in tier_quotation_lines] + ["Excess Fee"]
+            else:
+                summary_headers = ["Period From", "Period To", "Week Number", "Pallet Week Count", "Reserved Capacity", "Excess Pallet Week Count"] + [tier_labels[tier_quotation_line.id] for tier_quotation_line in tier_quotation_lines] + ["Excess Fee"]
+            summary_sheet.merge_range(0, 0, 0, len(summary_headers) - 1, "Storage Charge Report", title_format)
+            for row, (label, value) in enumerate([("Project", rec.project_id.display_name or ""), ("Location", rec.location_id.complete_name or rec.location_id.display_name or ""), ("Period", "%s - %s" % (rec.date_from or "", rec.date_to or "")), ("Quotation", rec.quotation_id.display_name or ""), ("Calculation Logic", dict(rec._fields["storage_calculation_logic"].selection).get(rec.storage_calculation_logic, "")), ("Billing Unit", dict(rec._fields["storage_billing_unit"].selection).get(rec.storage_billing_unit, "")), ("Currency", rec.currency_id.name or ""), ("Reserved Capacity Base Fee", rec.base_fee), ("Excess Storage Fee", rec.excess_fee), ("Storage Fee Total", rec.total_fee)], start=2):
+                summary_sheet.write(row, 0, label, key_format)
+                if label in ("Reserved Capacity Base Fee", "Excess Storage Fee", "Storage Fee Total"):
+                    summary_sheet.write_number(row, 1, value, money_format)
+                else:
+                    summary_sheet.write(row, 1, value, cell_format)
+            header_row = 13
+            for column, header in enumerate(summary_headers):
+                summary_sheet.write(header_row, column, header, header_format)
+            for row_offset, report_line in enumerate(report_lines, start=1):
+                row = header_row + row_offset
+                column = 0
+                if rec.storage_billing_unit == "pallet_day":
+                    summary_sheet.write_datetime(row, column, datetime.combine(report_line.billing_date, time.min), date_format)
+                    column += 1
+                else:
+                    summary_sheet.write_datetime(row, column, datetime.combine(report_line.period_from, time.min), date_format)
+                    summary_sheet.write_datetime(row, column + 1, datetime.combine(report_line.period_to, time.min), date_format)
+                    summary_sheet.write_number(row, column + 2, report_line.calendar_week_number, count_format)
+                    column += 3
+                summary_sheet.write_number(row, column, report_line.pallet_count, count_format)
+                summary_sheet.write_number(row, column + 1, report_line.reserved_pallet_count, count_format)
+                summary_sheet.write_number(row, column + 2, report_line.excess_pallet_count, count_format)
+                column += 3
+                for tier_quotation_line in tier_quotation_lines:
+                    summary_sheet.write_number(row, column, tier_quantity_map.get((report_line.id, tier_quotation_line.id), 0), count_format)
+                    column += 1
+                summary_sheet.write_number(row, column, report_line.excess_fee, money_format)
+            total_row = header_row + len(report_lines) + 1
+            summary_sheet.write(total_row, 0, "Total", total_format)
+            date_column_count = 1 if rec.storage_billing_unit == "pallet_day" else 3
+            for column in range(date_column_count, len(summary_headers)):
+                value = sum(report_line.excess_fee for report_line in report_lines) if column == len(summary_headers) - 1 else sum(tier_quantity_map.get((report_line.id, tier_quotation_lines[column - date_column_count - 3].id), 0) for report_line in report_lines) if column >= date_column_count + 3 else sum(getattr(report_line, ("pallet_count", "reserved_pallet_count", "excess_pallet_count")[column - date_column_count]) for report_line in report_lines)
+                summary_sheet.write_number(total_row, column, value, total_money_format if column == len(summary_headers) - 1 else total_count_format)
+            summary_sheet.set_column(0, 0, 30)
+            summary_sheet.set_column(1, 1, 48)
+            summary_sheet.set_column(2, len(summary_headers) - 2, 18)
+            summary_sheet.set_column(len(summary_headers) - 1, len(summary_headers) - 1, 16)
+            summary_sheet.freeze_panes(header_row + 1, 0)
+            summary_sheet.autofilter(header_row, 0, header_row + len(report_lines), len(summary_headers) - 1)
+            detail_sheet = workbook.add_worksheet("Excess Pallet Details")
+            detail_sheet.hide_gridlines(2)
+            if rec.storage_billing_unit == "pallet_day":
+                detail_headers = ["Charge Date", "Pallet", "Actual Inbound Time", "Actual Outbound Time", "Cumulative Days", "Matched Tier", "Unit Price", "Amount"]
+            else:
+                detail_headers = ["Period From", "Period To", "Pallet", "Actual Inbound Time", "Actual Outbound Time", "Cumulative Weeks", "Matched Tier", "Unit Price", "Amount"]
+            for column, header in enumerate(detail_headers):
+                detail_sheet.write(0, column, header, header_format)
+            for row, detail_line in enumerate(detail_lines, start=1):
+                column = 0
+                if rec.storage_billing_unit == "pallet_day":
+                    detail_sheet.write_datetime(row, column, datetime.combine(detail_line.report_line_id.billing_date, time.min), date_format)
+                    column += 1
+                else:
+                    detail_sheet.write_datetime(row, column, datetime.combine(detail_line.report_line_id.period_from, time.min), date_format)
+                    detail_sheet.write_datetime(row, column + 1, datetime.combine(detail_line.report_line_id.period_to, time.min), date_format)
+                    column += 2
+                detail_sheet.write(row, column, detail_line.package_id.display_name or "", cell_format)
+                detail_sheet.write_datetime(row, column + 1, detail_line.actual_inbound_datetime, datetime_format)
+                if detail_line.actual_outbound_datetime:
+                    detail_sheet.write_datetime(row, column + 2, detail_line.actual_outbound_datetime, datetime_format)
+                else:
+                    detail_sheet.write_blank(row, column + 2, None, cell_format)
+                detail_sheet.write_number(row, column + 3, detail_line.cumulative_quantity, count_format)
+                detail_sheet.write(row, column + 4, tier_labels.get(detail_line.tier_quotation_line_id.id, ""), cell_format)
+                detail_sheet.write_number(row, column + 5, detail_line.unit_price, money_format)
+                detail_sheet.write_number(row, column + 6, detail_line.amount, money_format)
+            detail_sheet.set_column(0, 1 if rec.storage_billing_unit == "pallet_week" else 0, 14)
+            detail_sheet.set_column(1 if rec.storage_billing_unit == "pallet_day" else 2, 1 if rec.storage_billing_unit == "pallet_day" else 2, 20)
+            detail_sheet.set_column(2 if rec.storage_billing_unit == "pallet_day" else 3, 3 if rec.storage_billing_unit == "pallet_day" else 4, 22)
+            detail_sheet.set_column(4 if rec.storage_billing_unit == "pallet_day" else 5, 5 if rec.storage_billing_unit == "pallet_day" else 6, 18)
+            detail_sheet.set_column(6 if rec.storage_billing_unit == "pallet_day" else 7, 7 if rec.storage_billing_unit == "pallet_day" else 8, 14)
+            detail_sheet.freeze_panes(1, 0)
+            detail_sheet.autofilter(0, 0, len(detail_lines), len(detail_headers) - 1)
+            workbook.close()
+            attachment = self.env["ir.attachment"].create({"name": "%s.xlsx" % rec.name, "type": "binary", "datas": base64.b64encode(output.getvalue()), "res_model": rec._name, "res_id": rec.id, "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})
+            action = {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
+        return action
+
+
+class StorageChargeReportLine(models.Model):
+    _name = "storage.charge.report.line"
+    _description = "Storage Charge Report Line"
+    _order = "period_from asc, billing_date asc, id asc"
+
+    report_id = fields.Many2one("storage.charge.report", string="Storage Charge Report", required=True, readonly=True, ondelete="cascade", copy=False, index=True)
+    storage_billing_unit = fields.Selection(related="report_id.storage_billing_unit", string="Billing Unit", store=True, readonly=True)
+    billing_date = fields.Date(string="Charge Date", readonly=True, copy=False, index=True)
+    period_from = fields.Date(string="Period From", required=True, readonly=True, copy=False, index=True)
+    period_to = fields.Date(string="Period To", required=True, readonly=True, copy=False, index=True)
+    calendar_week_number = fields.Integer(string="Week Number", compute="_compute_calendar_week_number", store=True, readonly=True)
+    pallet_count = fields.Integer(string="Pallet Count", readonly=True, copy=False)
+    reserved_pallet_count = fields.Integer(string="Reserved Pallet Count", readonly=True, copy=False)
+    excess_pallet_count = fields.Integer(string="Excess Pallet Count", readonly=True, copy=False)
+    tier_quantity_summary = fields.Char(string="Excess Tier Quantities", readonly=True, copy=False)
+    excess_fee = fields.Monetary(string="Excess Fee", currency_field="currency_id", readonly=True, copy=False)
+    currency_id = fields.Many2one("res.currency", string="Currency", related="report_id.currency_id", store=True, readonly=True)
+    detail_line_ids = fields.One2many("storage.charge.report.detail.line", "report_line_id", string="Excess Pallet Details", readonly=True, copy=False)
+    tier_line_ids = fields.One2many("storage.charge.report.tier.line", "report_line_id", string="Excess Tier Lines", readonly=True, copy=False)
+
+    @api.depends("period_from")
+    def _compute_calendar_week_number(self):
+        for rec in self:
+            rec.calendar_week_number = rec.period_from.isocalendar().week if rec.period_from else 0
+
+
+class StorageChargeReportTierLine(models.Model):
+    _name = "storage.charge.report.tier.line"
+    _description = "Storage Charge Report Tier Line"
+    _order = "id desc"
+
+    report_line_id = fields.Many2one("storage.charge.report.line", string="Storage Charge Report Line", required=True, readonly=True, ondelete="cascade", copy=False, index=True)
+    quotation_line_id = fields.Many2one("charge.quotation.line", string="Quotation Tier", required=True, readonly=True, ondelete="restrict", copy=False, index=True)
+    minimum_quantity = fields.Integer(string="Minimum Quantity", readonly=True, copy=False)
+    maximum_quantity = fields.Integer(string="Maximum Quantity", readonly=True, copy=False)
+    quantity = fields.Integer(string="Excess Quantity", readonly=True, copy=False)
+    unit_price = fields.Monetary(string="Unit Price", currency_field="currency_id", readonly=True, copy=False)
+    amount = fields.Monetary(string="Amount", currency_field="currency_id", readonly=True, copy=False)
+    currency_id = fields.Many2one("res.currency", string="Currency", related="report_line_id.currency_id", store=True, readonly=True)
+
+
+class StorageChargeReportDetailLine(models.Model):
+    _name = "storage.charge.report.detail.line"
+    _description = "Storage Charge Report Detail Line"
+    _order = "id desc"
+
+    report_line_id = fields.Many2one("storage.charge.report.line", string="Storage Charge Report Line", required=True, readonly=True, ondelete="cascade", copy=False, index=True)
+    package_id = fields.Many2one("stock.quant.package", string="Package", required=True, readonly=True, ondelete="restrict", copy=False, index=True)
+    tier_quotation_line_id = fields.Many2one("charge.quotation.line", string="Matched Tier", readonly=True, ondelete="restrict", copy=False, index=True)
+    lifecycle_key = fields.Char(string="Lifecycle Key", required=True, readonly=True, copy=False, index=True)
+    actual_inbound_datetime = fields.Datetime(string="Actual Inbound Time", required=True, readonly=True, copy=False, index=True)
+    actual_outbound_datetime = fields.Datetime(string="Actual Outbound Time", readonly=True, copy=False, index=True)
+    lifecycle_start_move_line_id = fields.Many2one("stock.move.line", string="Lifecycle Start Move Line", required=True, readonly=True, ondelete="restrict", copy=False, index=True)
+    cumulative_quantity = fields.Integer(string="Cumulative Days / Weeks", readonly=True, copy=False)
+    unit_price = fields.Monetary(string="Unit Price", currency_field="currency_id", readonly=True, copy=False)
+    amount = fields.Monetary(string="Amount", currency_field="currency_id", readonly=True, copy=False)
+    currency_id = fields.Many2one("res.currency", string="Currency", related="report_line_id.currency_id", store=True, readonly=True)
