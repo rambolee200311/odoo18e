@@ -83,6 +83,25 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Storage">
+                            <group>
+                                <button name="%(action_charge_quotation_add_wizard)d" string="Batch Add" type="action" class="btn-secondary" invisible="state != 'draft'" context="{'default_quotation_id': id, 'default_tab_category': 'storage'}"/>
+                            </group>
+                            <field name="quotation_storage_lines" readonly="state != 'draft'" context="{'default_tab_category': 'storage'}">
+                                <list editable="bottom">
+                                    <field name="charge_item_id" required="1" options="{'no_create': True, 'no_open': True}" domain="[('operation_type', '=', 'storage'), ('parent_id', '!=', False), ('is_leaf', '=', True)]"/>
+                                    <field name="tab_category" column_invisible="1"/>
+                                    <field name="storage_charge_role" required="1"/>
+                                    <field name="storage_billing_unit" invisible="storage_charge_role != 'excess'" required="storage_charge_role == 'excess'"/>
+                                    <field name="storage_price_mode" required="1"/>
+                                    <field name="storage_reserved_pallet_count" invisible="storage_charge_role != 'reserved_capacity'" required="storage_charge_role == 'reserved_capacity'"/>
+                                    <field name="storage_minimum_quantity" invisible="storage_charge_role != 'excess'" required="storage_charge_role == 'excess'"/>
+                                    <field name="storage_maximum_quantity" invisible="storage_charge_role != 'excess'"/>
+                                    <field name="unit_price" required="1"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Outbound">
                             <group>
                                 <button name="%(action_charge_quotation_add_wizard)d" string="Batch Add" type="action" class="btn-secondary" invisible="state != 'draft'" context="{'default_quotation_id': id, 'default_tab_category': 'outbound'}"/>
