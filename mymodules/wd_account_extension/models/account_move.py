@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
 
+import base64
+import io
+import re
+
 from odoo import _, fields, models
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tools.misc import xlsxwriter
 
 
 class AccountMove(models.Model):
@@ -53,6 +58,46 @@ class AccountMoveLine(models.Model):
     project_id = fields.Many2one(related="move_id.project_id", string="Project", store=True, readonly=True, index=True)
     invoice_no = fields.Char(related="move_id.invoice_no", string="Invoice No", store=True, readonly=True, index=True)
     eta = fields.Date(related="move_id.eta", string="ETA", store=True, readonly=True, index=True)
+
+    def action_export_vendor_bill_line_xlsx(self):
+        if not self:
+            raise ValidationError(_("Please select vendor bill lines to export."))
+        partner_ids = self.mapped("partner_id")
+        project_ids = self.mapped("project_id")
+        if len(partner_ids) != 1 or self.filtered(lambda rec: not rec.partner_id):
+            raise ValidationError(_("Only vendor bill lines for the same payee can be exported together."))
+        if len(project_ids) != 1 or self.filtered(lambda rec: not rec.project_id):
+            raise ValidationError(_("Only vendor bill lines for the same project can be exported together."))
+        if not xlsxwriter:
+            raise ValidationError(_("xlsxwriter is not installed."))
+        first_rec = self[:1]
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {"in_memory": True})
+        worksheet = workbook.add_worksheet("Vendor Bill Lines")
+        header_format = workbook.add_format({"bold": True, "bg_color": "#D9EAF7", "border": 1, "align": "center", "valign": "vcenter"})
+        cell_format = workbook.add_format({"border": 1})
+        amount_format = workbook.add_format({"border": 1, "num_format": "€#,##0.00"})
+        headers = ["Invoice Date", "Payee", "Bill of Lading", "Project（项目）", "Item Name(费用项目名称)", "Invoice No", "ETA", "Due Date", "Amount（欧元金额）", "Pay Date"]
+        worksheet.set_column(0, 0, 14)
+        worksheet.set_column(1, 1, 24)
+        worksheet.set_column(2, 2, 22)
+        worksheet.set_column(3, 3, 24)
+        worksheet.set_column(4, 4, 28)
+        worksheet.set_column(5, 5, 20)
+        worksheet.set_column(6, 9, 14)
+        worksheet.write_row(0, 0, headers, header_format)
+        for row, rec in enumerate(self, start=1):
+            invoice_partials = rec.move_id._get_reconciled_invoices_partials()[0]
+            payment_dates = [counterpart_line.payment_id.date for _, _, counterpart_line in invoice_partials if counterpart_line.payment_id and counterpart_line.payment_id.date]
+            values = [fields.Date.to_string(rec.invoice_date) or "", rec.partner_id.display_name or "", rec.waybill_bill_number or "", rec.project_id.display_name or "", rec.charge_item_id.item_name or rec.charge_item_id.display_name or "", rec.invoice_no or "", fields.Date.to_string(rec.eta) or "", fields.Date.to_string(rec.move_id.invoice_date_due) or "", rec.price_subtotal, fields.Date.to_string(max(payment_dates)) if payment_dates else ""]
+            worksheet.write_row(row, 0, values[:8], cell_format)
+            worksheet.write_number(row, 8, values[8] or 0.0, amount_format)
+            worksheet.write(row, 9, values[9], cell_format)
+        workbook.close()
+        filename_parts = [first_rec.invoice_date.strftime("%Y%m%d") if first_rec.invoice_date else "No_Date", first_rec.partner_id.display_name or "No_Payee", first_rec.project_id.display_name or "No_Project"]
+        filename = "%s.xlsx" % "_".join(re.sub(r'[\\/:*?"<>|]', "-", value) for value in filename_parts)
+        attachment = self.env["ir.attachment"].create({"name": filename, "type": "binary", "datas": base64.b64encode(output.getvalue()), "res_model": first_rec._name, "res_id": first_rec.id, "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})
+        return {"type": "ir.actions.act_url", "url": "/web/content/%s?download=true" % attachment.id, "target": "self"}
 
     def get_formview_action(self, access_uid=None):
         for rec in self:

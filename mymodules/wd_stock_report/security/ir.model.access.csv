@@ -15,3 +15,7 @@ access_sunrise_outbound_pallet_summary_report_line,sunrise.outbound.pallet.summa
 access_sunrise_outbound_pallet_summary_report_pallet_line,sunrise.outbound.pallet.summary.report.pallet.line,model_sunrise_outbound_pallet_summary_report_pallet_line,,1,1,1,1
 access_sunrise_monthly_category_pallet_report,sunrise.monthly.category.pallet.report,model_sunrise_monthly_category_pallet_report,,1,1,1,1
 access_sunrise_monthly_category_pallet_report_line,sunrise.monthly.category.pallet.report.line,model_sunrise_monthly_category_pallet_report_line,,1,1,1,1
+access_storage_charge_report,storage.charge.report,model_storage_charge_report,,1,1,1,1
+access_storage_charge_report_line,storage.charge.report.line,model_storage_charge_report_line,,1,1,1,1
+access_storage_charge_report_detail_line,storage.charge.report.detail.line,model_storage_charge_report_detail_line,,1,1,1,1
+access_storage_charge_report_tier_line,storage.charge.report.tier.line,model_storage_charge_report_tier_line,,1,1,1,1

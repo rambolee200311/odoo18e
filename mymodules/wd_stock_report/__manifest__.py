@@ -2,9 +2,9 @@
 {
     "name": "WD Stock Report",
     "summary": "Shared warehouse stock reports",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Warehouse",
-    "depends": ["blind_stock_count"],
+    "depends": ["blind_stock_count", "wd_charge_pricing"],
     "pre_init_hook": "migrate_stock_report_xml_ids",
     "data": [
         "security/ir.model.access.csv",
@@ -14,6 +14,7 @@
         "views/sunrise_outbound_pallet_summary_report_views.xml",
         "views/sunrise_location_occupancy_report_views.xml",
         "views/sunrise_monthly_category_pallet_report_views.xml",
+        "views/storage_charge_report_views.xml",
         "views/sunrise_report_menu.xml",
     ],
     "installable": True,
