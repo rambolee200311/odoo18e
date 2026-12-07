@@ -90,17 +90,17 @@
                                                 <field name="container_qty"/>
                                             </div>
                                         </div>
-                                        <!-- 右侧： Bill No -->
+                                        <!-- 右侧：ATA -->
                                         <div class="col-6">
                                             <div class="o_kanban_card_content_row">
-                                                <span class="text-muted">Bill No: </span>
-                                                <field name="billno"/>
+                                                <span class="text-muted">ATA: </span>
+                                                <field name="ata"/>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="o_kanban_card_content_row">
-                                        <span class="text-muted">ATA: </span>
-                                        <field name="ata"/>
+                                        <span class="text-muted">Bill No: </span>
+                                        <field name="billno"/>
                                     </div>
                                     <div t-if="record.is_waybill_overdue" class="o_kanban_card_content_row">
                                         <span class="text-muted">Overdue Reason: </span>
