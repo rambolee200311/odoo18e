@@ -15,6 +15,10 @@ OUTBOUND_PALLET_QUANTITY_SOURCE = [
     ("total_outbound_pallet_count", "Total Outbound Pallet Count"),
 ]
 
+STORAGE_CHARGE_ROLE = [("reserved_capacity", "Reserved Capacity Base Fee"), ("excess", "Excess Fee")]
+STORAGE_BILLING_UNIT = [("pallet_day", "Pallet Day"), ("pallet_week", "Pallet Week")]
+STORAGE_PRICE_MODE = [("fixed", "Fixed"), ("tiered", "Tiered")]
+
 
 class ChargeQuotation(models.Model):
     _name = "charge.quotation"
@@ -37,7 +41,7 @@ class ChargeQuotation(models.Model):
     quotation_customs_lines = fields.One2many("charge.quotation.line", "quotation_id", string="Customs Lines", domain=[("tab_category", "=", "clearance")])
     quotation_trucking_lines = fields.One2many("charge.quotation.line", "quotation_id", string="Trucking Lines", domain=[("tab_category", "=", "clearance")])
     quotation_wh_in_lines = fields.One2many("charge.quotation.line", "quotation_id", string="WH Inbound Lines", domain=[("tab_category", "=", "inbound")])
-    quotation_storage_lines = fields.One2many("charge.quotation.line", "quotation_id", string="Storage Lines", domain=[("tab_category", "=", "clearance")])
+    quotation_storage_lines = fields.One2many("charge.quotation.line", "quotation_id", string="Storage Lines", domain=[("tab_category", "=", "storage")])
     quotation_wh_out_lines = fields.One2many("charge.quotation.line", "quotation_id", string="WH Outbound Lines", domain=[("tab_category", "=", "outbound")])
     quotation_wh_extra_lines = fields.One2many("charge.quotation.line", "quotation_id", string="Warehouse Operation Lines", domain=[("tab_category", "=", "warehouse_operation")])
     quotation_wh_pack_lines = fields.One2many("charge.quotation.line", "quotation_id", string="WH Packaging Lines", domain=[("tab_category", "=", "clearance")])
@@ -56,7 +60,37 @@ class ChargeQuotation(models.Model):
             if not rec.quotation_lines:
                 raise ValidationError(_("Quotation must have at least one line."))
             rec.quotation_lines.check_outbound_pallet_quantity_source()
+            rec.check_storage_configuration()
             rec.write({"state": "active", "is_active": True})
+
+    def check_storage_configuration(self):
+        env_quotation_line = self.env["charge.quotation.line"]
+        for rec in self:
+            storage_lines = env_quotation_line.sudo().search([("quotation_id", "=", rec.id), ("tab_category", "=", "storage"), ("active", "=", True)], order="storage_billing_unit, storage_minimum_quantity, id")
+            if not storage_lines:
+                continue
+            base_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "reserved_capacity")
+            excess_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "excess")
+            if len(base_lines) != 1:
+                raise ValidationError(_("Storage pricing requires exactly one active reserved-capacity base-fee line."))
+            base_line = base_lines[0]
+            if base_line.storage_price_mode != "fixed" or base_line.storage_reserved_pallet_count <= 0 or base_line.storage_minimum_quantity or base_line.storage_maximum_quantity:
+                raise ValidationError(_("The reserved-capacity base-fee line must use Fixed price, a positive capacity, and no tier range."))
+            excess_units = set(excess_lines.mapped("storage_billing_unit"))
+            if not excess_lines or not excess_units.issubset({"pallet_day", "pallet_week"}) or len(excess_units) != 1:
+                raise ValidationError(_("Storage pricing requires one excess scheme: either pallet-day tiers or pallet-week tiers."))
+            for unit in excess_units:
+                tier_lines = excess_lines.filtered(lambda line: line.storage_billing_unit == unit).sorted(key=lambda line: (line.storage_minimum_quantity, line.id))
+                expected_minimum = 0
+                for index, line in enumerate(tier_lines):
+                    if line.storage_price_mode != "tiered" or line.storage_reserved_pallet_count or line.storage_minimum_quantity != expected_minimum:
+                        raise ValidationError(_("Storage excess tiers must be continuous, start at 0, and use Tiered price mode."))
+                    if line.storage_maximum_quantity:
+                        if line.storage_maximum_quantity < line.storage_minimum_quantity:
+                            raise ValidationError(_("Storage tier maximum quantity must be greater than or equal to its minimum quantity."))
+                        expected_minimum = line.storage_maximum_quantity + 1
+                    elif index != len(tier_lines) - 1:
+                        raise ValidationError(_("Only the final storage excess tier may have no maximum quantity."))
 
     def action_set_draft(self):
         for rec in self:
@@ -142,6 +176,12 @@ class ChargeQuotationLine(models.Model):
     charge_billing_object = fields.Selection(related="charge_item_id.charge_billing_object", string="Billing Object", readonly=True)
     is_weight_tier = fields.Boolean(related="charge_item_id.is_weight_tier", string="Use Gross Weight Tier", readonly=True)
     outbound_pallet_quantity_source = fields.Selection(OUTBOUND_PALLET_QUANTITY_SOURCE, string="Pallet Quantity Source")
+    storage_charge_role = fields.Selection(STORAGE_CHARGE_ROLE, string="Storage Charge Role")
+    storage_billing_unit = fields.Selection(STORAGE_BILLING_UNIT, string="Storage Billing Unit")
+    storage_price_mode = fields.Selection(STORAGE_PRICE_MODE, string="Storage Price Mode")
+    storage_minimum_quantity = fields.Integer(string="Storage Minimum Quantity", default=0)
+    storage_maximum_quantity = fields.Integer(string="Storage Maximum Quantity")
+    storage_reserved_pallet_count = fields.Integer(string="Reserved Pallet Count")
     unit_price = fields.Monetary(string="Unit Price", required=True, default=0.0)
     unit_id = fields.Many2one("world.depot.charge.unit", string="Unit", related="charge_item_id.unit_id", readonly=True)
     currency_id = fields.Many2one("res.currency", string="Currency", related="quotation_id.currency_id", store=True, readonly=True)
@@ -165,3 +205,20 @@ class ChargeQuotationLine(models.Model):
         for rec in self:
             if rec.tab_category == "outbound" and rec.charge_billing_object == "pallet" and not rec.is_weight_tier and not rec.is_fixed_fee and not rec.outbound_pallet_quantity_source:
                 raise ValidationError(_("Pallet quantity source is required for outbound pallet charges."))
+
+    @api.constrains("tab_category", "charge_item_id", "storage_charge_role", "storage_billing_unit", "storage_price_mode", "storage_minimum_quantity", "storage_maximum_quantity", "storage_reserved_pallet_count", "unit_price", "active")
+    def check_storage_line_configuration(self):
+        for rec in self:
+            if rec.tab_category != "storage":
+                continue
+            if rec.charge_item_id.operation_type != "storage" or not rec.charge_item_id.parent_id or not rec.charge_item_id.is_leaf:
+                raise ValidationError(_("Storage tab charge items must be Storage operation type leaf items with a parent item."))
+            if rec.unit_price <= 0:
+                raise ValidationError(_("Storage charge unit price must be greater than zero."))
+            if not rec.storage_charge_role or not rec.storage_price_mode:
+                raise ValidationError(_("Storage charge role and price mode are required."))
+            if rec.storage_charge_role == "reserved_capacity":
+                if rec.storage_price_mode != "fixed" or rec.storage_reserved_pallet_count <= 0 or rec.storage_minimum_quantity or rec.storage_maximum_quantity:
+                    raise ValidationError(_("Reserved-capacity base fee must use Fixed price, a positive capacity, and no tier range."))
+            elif rec.storage_billing_unit not in {"pallet_day", "pallet_week"} or rec.storage_price_mode != "tiered" or rec.storage_reserved_pallet_count or rec.storage_minimum_quantity < 0 or rec.storage_maximum_quantity and rec.storage_maximum_quantity < rec.storage_minimum_quantity:
+                raise ValidationError(_("Excess storage fee must use Pallet Day or Pallet Week, Tiered price, and a valid tier range."))

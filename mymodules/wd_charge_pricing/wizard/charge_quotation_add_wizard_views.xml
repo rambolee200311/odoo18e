@@ -13,11 +13,17 @@
                     </group>
                     <field name="wizard_lines">
                         <list editable="bottom">
-                            <field name="charge_item_id" required="1" options="{'no_create': True, 'no_open': True}" domain="[('is_leaf', '=', True)]"/>
+                            <field name="charge_item_id" required="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="is_fixed_fee"/>
                             <field name="charge_billing_object" column_invisible="1"/>
                             <field name="is_weight_tier" column_invisible="1"/>
                             <field name="outbound_pallet_quantity_source" invisible="parent.tab_category != 'outbound' or charge_billing_object != 'pallet' or is_weight_tier or is_fixed_fee" required="parent.tab_category == 'outbound' and charge_billing_object == 'pallet' and not is_weight_tier and not is_fixed_fee"/>
+                            <field name="storage_charge_role" invisible="parent.tab_category != 'storage'" required="parent.tab_category == 'storage'"/>
+                            <field name="storage_billing_unit" invisible="parent.tab_category != 'storage' or storage_charge_role != 'excess'" required="parent.tab_category == 'storage' and storage_charge_role == 'excess'"/>
+                            <field name="storage_price_mode" invisible="parent.tab_category != 'storage'" required="parent.tab_category == 'storage'"/>
+                            <field name="storage_reserved_pallet_count" invisible="parent.tab_category != 'storage' or storage_charge_role != 'reserved_capacity'" required="parent.tab_category == 'storage' and storage_charge_role == 'reserved_capacity'"/>
+                            <field name="storage_minimum_quantity" invisible="parent.tab_category != 'storage' or storage_charge_role != 'excess'" required="parent.tab_category == 'storage' and storage_charge_role == 'excess'"/>
+                            <field name="storage_maximum_quantity" invisible="parent.tab_category != 'storage' or storage_charge_role != 'excess'"/>
                             <field name="unit_price"/>
                             <field name="currency_id" readonly="1"/>
                             <field name="remark"/>
