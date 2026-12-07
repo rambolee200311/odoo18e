@@ -5,3 +5,5 @@ from . import sunrise_inbound_pallet_summary_report
 from . import sunrise_outbound_pallet_summary_report
 from . import sunrise_location_occupancy_report
 from . import sunrise_monthly_category_pallet_report
+from . import stock_storage_lifecycle
+from . import storage_charge_report

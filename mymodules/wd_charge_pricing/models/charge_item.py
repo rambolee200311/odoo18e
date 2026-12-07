@@ -24,6 +24,7 @@ OPERATION_TYPE = [
     ("inbound", "Inbound"),
     ("outbound", "Outbound"),
     ("warehouse_operation", "Warehouse Operations"),
+    ("storage", "Storage"),
 ]
 
 

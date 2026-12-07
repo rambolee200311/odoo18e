@@ -2,7 +2,7 @@
 {
     "name": "WD Charge Pricing",
     "summary": "Shared charge items and logistics quotations",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Operations",
     "depends": ["base", "mail", "project"],
     "pre_init_hook": "migrate_charge_pricing_xml_ids",
