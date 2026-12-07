@@ -190,6 +190,13 @@
         height: 100%;
         min-height: 0;
     }
+
+    /* 泳道超出容器时横向滚动，泳道内部继续各自纵向滚动。 */
+    .wd_iffm_workbench_home .wd_iffm_workbench_kanban_wrapper .o_kanban_renderer.o_kanban_grouped {
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
 }
 
 /* 加载状态 */
@@ -354,6 +361,28 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
+/* Selected cards have solid status backgrounds; use contrasting text. */
+.wd_iffm_workbench_home .dashboard-card.bg-warning .card-count,
+.wd_iffm_workbench_home .dashboard-card.bg-warning .card-label,
+.wd_iffm_workbench_home .dashboard-card.bg-warning .card-hint {
+    color: #212529 !important;
+}
+
+.wd_iffm_workbench_home .dashboard-card.bg-danger .card-count,
+.wd_iffm_workbench_home .dashboard-card.bg-danger .card-label,
+.wd_iffm_workbench_home .dashboard-card.bg-danger .card-hint,
+.wd_iffm_workbench_home .dashboard-card.bg-primary .card-count,
+.wd_iffm_workbench_home .dashboard-card.bg-primary .card-label,
+.wd_iffm_workbench_home .dashboard-card.bg-primary .card-hint {
+    color: #fff !important;
+}
+
+.wd_iffm_workbench_home .dashboard-card.bg-warning .card-hint,
+.wd_iffm_workbench_home .dashboard-card.bg-danger .card-hint,
+.wd_iffm_workbench_home .dashboard-card.bg-primary .card-hint {
+    opacity: 1 !important;
+}
+
 /* 响应式 */
 @media (max-width: 991px) {
     .dashboard-panel {
@@ -464,6 +493,14 @@
     .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_card_footer {
         gap: 6px;
         padding: 6px 10px 8px;
+    }
+}
+
+@media (min-width: 1601px) {
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_kanban_group,
+    .wd_iffm_workbench_home .o_kanban_view.wd_iffm_kanban.wd_iffm_waybill_kanban .o_column {
+        min-width: 440px;
+        max-width: 600px;
     }
 }
 
