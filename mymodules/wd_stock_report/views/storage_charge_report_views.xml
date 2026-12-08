@@ -31,6 +31,10 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,queued,running,calculated,failed" readonly="1"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_billing_lines" type="object" string="Billing Lines" invisible="state != 'calculated'"/>
+                        <button name="action_open_all_pallet_details" type="object" string="Pallet Details" invisible="state != 'calculated'"/>
+                    </div>
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
@@ -60,7 +64,7 @@
                     </group>
                     <notebook>
                         <page string="Billing Lines">
-                            <field name="line_ids" readonly="1">
+                            <field name="line_ids" widget="storage_charge_report_lines" readonly="1">
                                 <list create="0" edit="0" delete="0" default_order="period_from asc, id asc">
                                     <field name="billing_date" column_invisible="parent.storage_billing_unit != 'pallet_day'"/>
                                     <field name="calendar_week_number" column_invisible="parent.storage_billing_unit != 'pallet_week'"/>
@@ -69,7 +73,6 @@
                                     <field name="pallet_count" sum="Total"/>
                                     <field name="reserved_pallet_count"/>
                                     <field name="excess_pallet_count" sum="Total"/>
-                                    <field name="tier_quantity_summary"/>
                                     <field name="excess_fee" sum="Total"/>
                                 </list>
                             </field>
@@ -170,7 +173,6 @@
             <list create="0" edit="0" delete="0">
                 <field name="report_line_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
-                <field name="tier_quotation_line_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="actual_inbound_datetime"/>
                 <field name="actual_outbound_datetime"/>
                 <field name="cumulative_quantity"/>
