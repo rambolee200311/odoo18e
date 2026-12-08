@@ -16,7 +16,8 @@ class StorageChargeReport(models.Model):
 
     name = fields.Char(string="Name", compute="_compute_name", store=True, readonly=True, copy=False, index=True)
     project_id = fields.Many2one("project.project", string="Project", required=True, ondelete="restrict", copy=False, index=True)
-    location_id = fields.Many2one("stock.location", string="Location", required=True, domain=[("usage", "=", "internal")], ondelete="restrict", copy=False, index=True)
+    warehouse_id = fields.Many2one("stock.warehouse", string="Warehouse", ondelete="restrict", copy=False, index=True)
+    location_id = fields.Many2one("stock.location", string="Location", domain=[("usage", "=", "internal")], ondelete="restrict", copy=False, index=True)
     date_from = fields.Date(string="Date From", required=True, default=lambda self: fields.Date.context_today(self).replace(day=1), copy=False, index=True)
     date_to = fields.Date(string="Date To", required=True, default=fields.Date.context_today, copy=False, index=True)
     quotation_id = fields.Many2one("charge.quotation", string="Quotation", readonly=True, copy=False, index=True, ondelete="restrict")
@@ -31,10 +32,11 @@ class StorageChargeReport(models.Model):
     calculated_datetime = fields.Datetime(string="Calculated At", readonly=True, copy=False, index=True)
     line_ids = fields.One2many("storage.charge.report.line", "report_id", string="Charge Lines", readonly=True, copy=False)
 
-    @api.depends("project_id", "location_id", "date_from", "date_to")
+    @api.depends("project_id", "warehouse_id", "location_id", "date_from", "date_to")
     def _compute_name(self):
         for rec in self:
-            rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", rec.location_id.complete_name or rec.location_id.display_name or "", rec.date_from or "", rec.date_to or "")
+            scope_name = rec.location_id.complete_name or rec.location_id.display_name or rec.warehouse_id.display_name or _("All Internal Locations")
+            rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", scope_name, rec.date_from or "", rec.date_to or "")
 
     def action_calculate_report(self):
         move_line_model = self.env["stock.move.line"].sudo()
@@ -45,7 +47,8 @@ class StorageChargeReport(models.Model):
         for rec in self:
             if rec.date_from > rec.date_to:
                 raise ValidationError(_("Date From must not be later than Date To."))
-            filters = {"project_id": rec.project_id.id, "location_id": rec.location_id.id, "date_from": rec.date_from, "date_to": rec.date_to, "timezone": self.env.user.tz or "UTC"}
+            location = rec.location_id or rec.warehouse_id.view_location_id
+            filters = {"project_id": rec.project_id.id, "warehouse_id": rec.warehouse_id.id or False, "location_id": location.id or False, "date_from": rec.date_from, "date_to": rec.date_to, "timezone": self.env.user.tz or "UTC"}
             configuration = move_line_model.get_storage_charge_configuration(filters)
             if configuration["billing_unit"] == "pallet_day":
                 charge_data = move_line_model.get_reserved_capacity_pallet_day_charge_data(filters)
@@ -124,13 +127,14 @@ class StorageChargeReport(models.Model):
             else:
                 summary_headers = ["Period From", "Period To", "Week Number", "Pallet Week Count", "Reserved Capacity", "Excess Pallet Week Count"] + [tier_labels[tier_quotation_line.id] for tier_quotation_line in tier_quotation_lines] + ["Excess Fee"]
             summary_sheet.merge_range(0, 0, 0, len(summary_headers) - 1, "Storage Charge Report", title_format)
-            for row, (label, value) in enumerate([("Project", rec.project_id.display_name or ""), ("Location", rec.location_id.complete_name or rec.location_id.display_name or ""), ("Period", "%s - %s" % (rec.date_from or "", rec.date_to or "")), ("Quotation", rec.quotation_id.display_name or ""), ("Calculation Logic", dict(rec._fields["storage_calculation_logic"].selection).get(rec.storage_calculation_logic, "")), ("Billing Unit", dict(rec._fields["storage_billing_unit"].selection).get(rec.storage_billing_unit, "")), ("Currency", rec.currency_id.name or ""), ("Reserved Capacity Base Fee", rec.base_fee), ("Excess Storage Fee", rec.excess_fee), ("Storage Fee Total", rec.total_fee)], start=2):
+            scope_location = rec.location_id or rec.warehouse_id.view_location_id
+            for row, (label, value) in enumerate([("Project", rec.project_id.display_name or ""), ("Warehouse", rec.warehouse_id.display_name or ""), ("Location", scope_location.complete_name or scope_location.display_name or _("All Internal Locations")), ("Period", "%s - %s" % (rec.date_from or "", rec.date_to or "")), ("Quotation", rec.quotation_id.display_name or ""), ("Calculation Logic", dict(rec._fields["storage_calculation_logic"].selection).get(rec.storage_calculation_logic, "")), ("Billing Unit", dict(rec._fields["storage_billing_unit"].selection).get(rec.storage_billing_unit, "")), ("Currency", rec.currency_id.name or ""), ("Reserved Capacity Base Fee", rec.base_fee), ("Excess Storage Fee", rec.excess_fee), ("Storage Fee Total", rec.total_fee)], start=2):
                 summary_sheet.write(row, 0, label, key_format)
                 if label in ("Reserved Capacity Base Fee", "Excess Storage Fee", "Storage Fee Total"):
                     summary_sheet.write_number(row, 1, value, money_format)
                 else:
                     summary_sheet.write(row, 1, value, cell_format)
-            header_row = 13
+            header_row = 14
             for column, header in enumerate(summary_headers):
                 summary_sheet.write(header_row, column, header, header_format)
             for row_offset, report_line in enumerate(report_lines, start=1):
