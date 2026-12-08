@@ -72,7 +72,45 @@ class StockMoveLineStorageLifecycle(models.Model):
         use_actual_datetime = project.stock_report_date_mode == "business"
         source_filters = {"product_category_id": project.category.id, "storage_date_mode": project.stock_report_date_mode, "warehouse_id": warehouse.id or False, "date_from": date_from, "date_to": date_to, "timezone": timezone_name, "use_actual_datetime": use_actual_datetime}
         global_data = self.sudo().get_package_lifecycle_data(source_filters)
-        scope_data = self.sudo().get_package_lifecycle_data(dict(source_filters, location_id=location.id or False))
+        scope_data = global_data
+        if location:
+            scope_location_ids = set(self.env["stock.location"].sudo().search([("id", "child_of", location.id)]).ids)
+            scope_package_lifecycle_data = []
+            for package_data in global_data["package_lifecycle_data"]:
+                scope_quantity_map = defaultdict(float)
+                scope_events = []
+                opening_active = False
+                opening_captured = False
+                for global_event in package_data["events"]:
+                    source_inside = global_event["source_location_id"] in scope_location_ids
+                    destination_inside = global_event["destination_location_id"] in scope_location_ids
+                    if not source_inside and not destination_inside:
+                        continue
+                    scope_event = dict(global_event, source_inside=source_inside, destination_inside=destination_inside)
+                    if scope_event.get("clearance_snapshot_quantity_map"):
+                        scope_quantity_map.clear()
+                        scope_quantity_map.update(scope_event["clearance_snapshot_quantity_map"])
+                    before_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                    if not opening_captured and scope_event["event_date"] >= date_from:
+                        opening_active = before_active
+                        opening_captured = True
+                    scope_quantity = 0.0
+                    if scope_event["is_source_package"] and source_inside:
+                        scope_quantity -= scope_event["move_quantity"]
+                    if scope_event["is_destination_package"] and destination_inside:
+                        scope_quantity += scope_event["move_quantity"]
+                    scope_quantity_map[(scope_event["product_id"], scope_event["lot_id"])] += scope_quantity
+                    if scope_event.get("force_clear"):
+                        scope_quantity_map.clear()
+                    after_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                    scope_event.update({"quantity": scope_quantity, "before_active": before_active, "after_active": after_active})
+                    scope_events.append(scope_event)
+                closing_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                if not opening_captured:
+                    opening_active = closing_active
+                if scope_events and (opening_active or closing_active or any(scope_event["event_date"] >= date_from for scope_event in scope_events)):
+                    scope_package_lifecycle_data.append({"package_id": package_data["package_id"], "events": scope_events})
+            scope_data = {"package_lifecycle_data": scope_package_lifecycle_data}
         global_lifecycle_map = defaultdict(list)
         for package_data in global_data["package_lifecycle_data"]:
             current_lifecycle = False
