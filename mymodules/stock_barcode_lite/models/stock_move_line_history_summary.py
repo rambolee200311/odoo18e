@@ -44,6 +44,15 @@ class StockMoveLineHistorySummary(models.Model):
                 warehouse_id = int(warehouse_id)
             except (TypeError, ValueError):
                 raise ValidationError(_("Warehouse must be a valid record."))
+        product_category_id = filters.get("product_category_id")
+        if product_category_id:
+            try:
+                product_category_id = int(product_category_id)
+            except (TypeError, ValueError):
+                raise ValidationError(_("Product category must be a valid record."))
+        storage_date_mode = filters.get("storage_date_mode")
+        if storage_date_mode and storage_date_mode not in ("business", "validation"):
+            raise ValidationError(_("Storage date mode is invalid."))
         filter_location_ids = filters.get("location_ids")
         if filter_location_ids is not None and not isinstance(filter_location_ids, (list, tuple, set)):
             raise ValidationError(_("Locations must be a valid record list."))
@@ -57,7 +66,9 @@ class StockMoveLineHistorySummary(models.Model):
         move_line_model = self.sudo()
         outbound_product_model = self.env["world.depot.outbound.order.product"].sudo()
         project_model = self.env["project.project"].sudo()
-        if "project_ids" in filters:
+        if product_category_id:
+            project_ids = set()
+        elif "project_ids" in filters:
             if not filters["project_ids"]:
                 return {"date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "package_lifecycle_data": []}
             project_ids = set(filters["project_ids"])
@@ -65,11 +76,11 @@ class StockMoveLineHistorySummary(models.Model):
             project_ids = {filters["project_id"]}
         else:
             project_ids = set(project_model.search([]).ids)
-        business_project_ids = set(project_model.search([("id", "in", list(project_ids)), ("stock_report_date_mode", "=", "business")]).ids)
+        business_project_ids = set(project_model.search([("id", "in", list(project_ids)), ("stock_report_date_mode", "=", "business")]).ids) if not storage_date_mode else set()
         validation_project_ids = project_ids - business_project_ids
         blind_move_lines = move_line_model.browse()
         if has_blind_stock_count:
-            project_category_ids = project_model.search([("id", "in", list(project_ids))]).mapped("category").ids
+            project_category_ids = [product_category_id] if product_category_id else project_model.search([("id", "in", list(project_ids))]).mapped("category").ids
             if project_category_ids:
                 blind_domain = [("state", "=", "done"), ("date", "<", date_to_datetime), ("picking_id.blind_stock_count_work_package_id.category_id", "in", project_category_ids), "|", ("package_id", "!=", False), ("result_package_id", "!=", False)]
                 blind_type_domain = expression.OR([[("picking_id.is_blind_stock_count_clearance", "=", True)], [("picking_id.is_blind_stock_count_receipt", "=", True)]])
@@ -82,6 +93,8 @@ class StockMoveLineHistorySummary(models.Model):
             ("picking_id.inbound_order_id", "!=", False),
             ("picking_id.picking_type_id.code", "=", "incoming"),
         ]
+        if product_category_id:
+            inbound_domain.append(("product_id.categ_id", "=", product_category_id))
         if warehouse_id:
             inbound_domain.append(("picking_id.inbound_order_id.warehouse", "=", warehouse_id))
         if filters.get("owner_id"):
@@ -91,7 +104,13 @@ class StockMoveLineHistorySummary(models.Model):
             inbound_pallets = self.env["world.depot.inbound.order.products.pallet"].sudo().search([("cprojectid", "ilike", cprojectid)])
             inbound_order_ids = inbound_pallets.mapped("inbound_order_product_id.inbound_order_id").ids
             inbound_domain.append(("picking_id.inbound_order_id", "in", inbound_order_ids))
-        if business_project_ids:
+        if storage_date_mode == "business":
+            inbound_business_datetime_field = "actual_inbound_datetime" if use_actual_datetime else "actual_inbound_date"
+            missing_inbound_move_line = move_line_model.search(inbound_domain + [("date", "<", date_to_datetime), ("picking_id.inbound_order_id.%s" % inbound_business_datetime_field, "=", False)], limit=1)
+            if missing_inbound_move_line:
+                field_name = _("Actual Inbound Time") if use_actual_datetime else _("Manual Inbound Date")
+                raise ValidationError(_("%(field_name)s is required for inbound order %(order_name)s.") % {"field_name": field_name, "order_name": missing_inbound_move_line.picking_id.inbound_order_id.display_name})
+        elif business_project_ids:
             inbound_business_datetime_field = "actual_inbound_datetime" if use_actual_datetime else "actual_inbound_date"
             missing_inbound_domain = [
                 ("state", "=", "done"),
@@ -113,7 +132,12 @@ class StockMoveLineHistorySummary(models.Model):
                 field_name = _("Actual Inbound Time") if use_actual_datetime else _("Manual Inbound Date")
                 raise ValidationError(_("%(field_name)s is required for inbound order %(order_name)s.") % {"field_name": field_name, "order_name": missing_inbound_move_line.picking_id.inbound_order_id.display_name})
         inbound_move_lines = move_line_model.browse()
-        if business_project_ids:
+        if storage_date_mode == "business":
+            inbound_business_date_domain = ("picking_id.inbound_order_id.actual_inbound_datetime", "<", date_to_datetime) if use_actual_datetime else ("picking_id.inbound_order_id.actual_inbound_date", "<=", date_to)
+            inbound_move_lines |= move_line_model.search(inbound_domain + [inbound_business_date_domain], order="date asc, id asc")
+        elif storage_date_mode == "validation":
+            inbound_move_lines |= move_line_model.search(inbound_domain + [("date", "<", date_to_datetime)], order="date asc, id asc")
+        elif business_project_ids:
             inbound_business_date_domain = ("picking_id.inbound_order_id.actual_inbound_datetime", "<", date_to_datetime) if use_actual_datetime else ("picking_id.inbound_order_id.actual_inbound_date", "<=", date_to)
             inbound_move_lines |= move_line_model.search(inbound_domain + [("picking_id.inbound_order_id.project", "in", list(business_project_ids)), inbound_business_date_domain], order="date asc, id asc")
         if validation_project_ids:
@@ -126,7 +150,7 @@ class StockMoveLineHistorySummary(models.Model):
         for move_line in inbound_move_lines:
             inbound_order = move_line.picking_id.inbound_order_id
             package = move_line.result_package_id
-            use_business_date = inbound_order.project.id in business_project_ids
+            use_business_date = storage_date_mode == "business" if storage_date_mode else inbound_order.project.id in business_project_ids
             inbound_datetime = inbound_order.actual_inbound_datetime if use_business_date and use_actual_datetime else datetime.combine(inbound_order.actual_inbound_date, time.min) if use_business_date else move_line.date
             segment_key = (inbound_order.id, package.id)
             segment = selected_segment_map.setdefault(segment_key, {
@@ -207,7 +231,7 @@ class StockMoveLineHistorySummary(models.Model):
             event_date = fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), move_line.date).date()
             is_actual_inbound = move_line.location_id.usage != "internal" and move_line.location_dest_id.usage == "internal"
             is_actual_outbound = move_line.location_id.usage == "internal" and move_line.location_dest_id.usage != "internal"
-            use_business_date = inbound_order.project.id in business_project_ids if inbound_order else outbound_order.project.id in business_project_ids if outbound_order else False
+            use_business_date = storage_date_mode == "business" and bool(inbound_order or outbound_order) if storage_date_mode else inbound_order.project.id in business_project_ids if inbound_order else outbound_order.project.id in business_project_ids if outbound_order else False
             event_uses_business_date = use_business_date and (is_actual_inbound or is_actual_outbound)
             if event_uses_business_date:
                 business_datetime = inbound_order.actual_inbound_datetime if inbound_order else outbound_order.actual_outbound_datetime if outbound_order else False

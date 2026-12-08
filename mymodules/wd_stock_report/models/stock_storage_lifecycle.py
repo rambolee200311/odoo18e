@@ -53,22 +53,26 @@ class StockMoveLineStorageLifecycle(models.Model):
         date_from = fields.Date.to_date(filters.get("date_from"))
         date_to = fields.Date.to_date(filters.get("date_to"))
         project_id = filters.get("project_id")
+        warehouse_id = filters.get("warehouse_id")
         location_id = filters.get("location_id")
         timezone_name = filters.get("timezone") or self.env.context.get("tz") or self.env.user.tz or "UTC"
-        if not project_id or not location_id or not date_from or not date_to:
-            raise ValidationError(_("Project, location, Date From, and Date To are required for storage lifecycle calculation."))
+        if not project_id or not date_from or not date_to:
+            raise ValidationError(_("Project, Date From, and Date To are required for storage lifecycle calculation."))
         if date_from > date_to:
             raise ValidationError(_("Date From must not be later than Date To."))
         project = self.env["project.project"].sudo().browse(project_id).exists()
-        location = self.env["stock.location"].sudo().browse(location_id).exists()
-        if not project or not location:
-            raise ValidationError(_("Project or location was not found."))
-        if location.usage != "internal":
+        warehouse = self.env["stock.warehouse"].sudo().browse(warehouse_id).exists() if warehouse_id else self.env["stock.warehouse"]
+        location = self.env["stock.location"].sudo().browse(location_id).exists() if location_id else warehouse.view_location_id
+        if not project or warehouse_id and not warehouse or location_id and not location:
+            raise ValidationError(_("Project, warehouse, or location was not found."))
+        if not project.category:
+            raise ValidationError(_("The project must have a product category for storage charge calculation."))
+        if location and location.usage not in ("internal", "view"):
             raise ValidationError(_("Storage charge location must be an internal location."))
         use_actual_datetime = project.stock_report_date_mode == "business"
-        source_filters = {"project_id": project.id, "date_from": date_from, "date_to": date_to, "timezone": timezone_name, "use_actual_datetime": use_actual_datetime}
+        source_filters = {"product_category_id": project.category.id, "storage_date_mode": project.stock_report_date_mode, "warehouse_id": warehouse.id or False, "date_from": date_from, "date_to": date_to, "timezone": timezone_name, "use_actual_datetime": use_actual_datetime}
         global_data = self.sudo().get_package_lifecycle_data(source_filters)
-        scope_data = self.sudo().get_package_lifecycle_data(dict(source_filters, location_id=location.id))
+        scope_data = self.sudo().get_package_lifecycle_data(dict(source_filters, location_id=location.id or False))
         global_lifecycle_map = defaultdict(list)
         for package_data in global_data["package_lifecycle_data"]:
             current_lifecycle = False
@@ -107,7 +111,7 @@ class StockMoveLineStorageLifecycle(models.Model):
             inbound_date = fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), lifecycle["actual_inbound_datetime"]).date()
             lifecycle_data.append(dict(lifecycle, lifecycle_key=lifecycle_key, package_name=package_name_map.get(lifecycle["package_id"], ""), actual_inbound_date=inbound_date))
         lifecycle_data.sort(key=lambda lifecycle: (lifecycle["actual_inbound_datetime"], lifecycle["lifecycle_start_move_line_id"]), reverse=True)
-        return {"project_id": project.id, "location_id": location.id, "date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "lifecycle_data": lifecycle_data}
+        return {"project_id": project.id, "warehouse_id": warehouse.id or False, "location_id": location.id or False, "date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "lifecycle_data": lifecycle_data}
 
     @api.model
     def get_storage_tier(self, tier_lines, quantity):

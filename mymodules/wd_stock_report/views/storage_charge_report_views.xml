@@ -7,6 +7,7 @@
             <list>
                 <field name="name"/>
                 <field name="project_id"/>
+                <field name="warehouse_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="storage_calculation_logic"/>
@@ -34,7 +35,8 @@
                         <group>
                             <field name="name" readonly="1"/>
                             <field name="project_id" required="1" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="location_id" required="1" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="warehouse_id" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
                             <field name="date_from" required="1" readonly="state == 'calculated'"/>
                             <field name="date_to" required="1" readonly="state == 'calculated'"/>
                         </group>
@@ -80,6 +82,7 @@
         <field name="arch" type="xml">
             <search string="Storage Charge Reports">
                 <field name="project_id"/>
+                <field name="warehouse_id"/>
                 <field name="location_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
