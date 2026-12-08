@@ -28,31 +28,35 @@
         <field name="arch" type="xml">
             <form string="Pallet Detail Stock Report" duplicate="false">
                 <header>
-                    <button name="action_refresh_report" type="object" string="Refresh Report" class="oe_highlight"/>
+                    <button name="action_refresh_report" type="object" string="Refresh Report" class="oe_highlight" invisible="state in ('queued', 'running')"/>
                     <button name="action_view_report_lines" type="object" string="View Detail Lines" invisible="not line_ids"/>
                     <button name="action_export_excel" type="object" string="Export Summary" context="{'export_type': 'summary'}" invisible="state != 'done'"/>
                     <button name="action_export_excel" type="object" string="Export Stock Details" context="{'export_type': 'stock'}" invisible="state != 'done'"/>
                     <button name="action_export_excel" type="object" string="Export Operations" context="{'export_type': 'operation'}" invisible="state != 'done'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,running,done,failed"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="project_id" options="{'no_create': True, 'no_open': True}" readonly="state == 'done'"/>
-                            <field name="warehouse_id" options="{'no_create': True, 'no_open': True}" readonly="state == 'done'"/>
-                            <field name="date_from" readonly="state == 'done'"/>
-                            <field name="date_to" readonly="state == 'done'"/>
-                            <field name="location_id" options="{'no_create': True, 'no_open': True}" readonly="state == 'done'"/>
+                            <field name="project_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
+                            <field name="warehouse_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="location_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="refreshed_by_id" options="{'no_create': True, 'no_open': True}" readonly="1"/>
                             <field name="refreshed_datetime" readonly="1"/>
+                            <field name="queue_job_id" groups="queue_job.group_queue_job_manager" options="{'no_create': True, 'no_open': True}" readonly="1"/>
                             <field name="opening_pallet_count" readonly="1"/>
                             <field name="inbound_pallet_count" readonly="1"/>
                             <field name="outbound_pallet_count" readonly="1"/>
                             <field name="closing_pallet_count" readonly="1"/>
                         </group>
+                    </group>
+                    <group invisible="state != 'failed'">
+                        <field name="calculation_error_message" readonly="1"/>
                     </group>
                     <notebook>
                         <page string="Pallet Summary">

@@ -24,7 +24,7 @@ class StockMoveLineHistorySummary(models.Model):
     def get_package_lifecycle_data(self, filters=None):
         filters = filters or {}
         use_actual_datetime = bool(filters.get("use_actual_datetime"))
-        picking_model = self.env["stock.picking"]
+        picking_model = self.env["stock.picking"].sudo()
         has_blind_stock_count = {"is_blind_stock_count_clearance", "is_blind_stock_count_receipt", "blind_stock_count_work_package_id"}.issubset(picking_model._fields)
         date_from = fields.Date.to_date(filters.get("date_from"))
         date_to = fields.Date.to_date(filters.get("date_to"))
@@ -79,9 +79,14 @@ class StockMoveLineHistorySummary(models.Model):
         business_project_ids = set(project_model.search([("id", "in", list(project_ids)), ("stock_report_date_mode", "=", "business")]).ids) if not storage_date_mode else set()
         validation_project_ids = project_ids - business_project_ids
         blind_move_lines = move_line_model.browse()
+        blind_clearance_pickings = picking_model
         if has_blind_stock_count:
             project_category_ids = [product_category_id] if product_category_id else project_model.search([("id", "in", list(project_ids))]).mapped("category").ids
             if project_category_ids:
+                blind_clearance_domain = [("state", "=", "done"), ("date_done", "<", date_to_datetime), ("is_blind_stock_count_clearance", "=", True), ("blind_stock_count_work_package_id.category_id", "in", project_category_ids)]
+                if location_id:
+                    blind_clearance_domain.append(("location_id", "child_of", location_id))
+                blind_clearance_pickings = picking_model.search(blind_clearance_domain, order="date_done asc, id asc")
                 blind_domain = [("state", "=", "done"), ("date", "<", date_to_datetime), ("picking_id.blind_stock_count_work_package_id.category_id", "in", project_category_ids), "|", ("package_id", "!=", False), ("result_package_id", "!=", False)]
                 blind_type_domain = expression.OR([[("picking_id.is_blind_stock_count_clearance", "=", True)], [("picking_id.is_blind_stock_count_receipt", "=", True)]])
                 if location_id:
@@ -311,8 +316,43 @@ class StockMoveLineHistorySummary(models.Model):
                     "outbound_cproject_ids": outbound_cproject_ids,
                     "blind_clearance_group_id": picking.blind_stock_count_work_package_id.id if has_blind_stock_count and picking.is_blind_stock_count_clearance else False,
                 })
+        if blind_clearance_pickings and package_event_map:
+            clearance_location_ids = blind_clearance_pickings.mapped("location_id").ids
+            event_location_ids = {location_id for package_events in package_event_map.values() for event in package_events for location_id in (event["source_location_id"], event["destination_location_id"])}
+            location_parent_path_map = {location_data["id"]: location_data["parent_path"] for location_data in location_model.search([("id", "in", list(set(clearance_location_ids) | event_location_ids))]).read(["parent_path"])}
+            blind_clearance_data = []
+            for picking in blind_clearance_pickings:
+                clearance_move_line = picking.move_line_ids[:1]
+                clearance_location = picking.location_id
+                clearance_parent_path = location_parent_path_map.get(clearance_location.id)
+                if not clearance_move_line or not clearance_parent_path:
+                    continue
+                blind_clearance_data.append({"picking_id": picking.id, "move_line_id": clearance_move_line.id, "event_datetime": picking.date_done, "event_date": fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), picking.date_done).date(), "product_id": clearance_move_line.product_id.id, "lot_id": clearance_move_line.lot_id.id, "source_location_id": clearance_location.id, "source_location_name": clearance_location.complete_name or clearance_location.display_name or "", "picking_state": picking.state, "picking_type_code": picking.picking_type_id.code, "clearance_parent_path": clearance_parent_path})
+            clearance_picking_ids = {clearance_data["picking_id"] for clearance_data in blind_clearance_data}
+            for package_events in package_event_map.values():
+                package_events.sort(key=lambda event: (event["event_datetime"], event["move_line_id"]))
+                location_quantity_map = defaultdict(float)
+                package_event_index = 0
+                direct_clearance_picking_ids = {event["picking_id"] for event in package_events if event["picking_id"] in clearance_picking_ids and event["is_source_package"]}
+                for clearance_data in blind_clearance_data:
+                    while package_event_index < len(package_events) and package_events[package_event_index]["event_datetime"] <= clearance_data["event_datetime"]:
+                        package_event = package_events[package_event_index]
+                        if package_event["is_source_package"] and package_event["source_inside"]:
+                            location_quantity_map[(package_event["product_id"], package_event["lot_id"], package_event["source_location_id"])] -= package_event["move_quantity"]
+                        if package_event["is_destination_package"] and package_event["destination_inside"]:
+                            location_quantity_map[(package_event["product_id"], package_event["lot_id"], package_event["destination_location_id"])] += package_event["move_quantity"]
+                        package_event_index += 1
+                    if clearance_data["picking_id"] in direct_clearance_picking_ids:
+                        continue
+                    clearance_quantity_data = [{"product_id": product_id, "lot_id": lot_id, "location_id": event_location_id, "quantity": quantity} for (product_id, lot_id, event_location_id), quantity in location_quantity_map.items() if quantity > 0.000001 and location_parent_path_map.get(event_location_id, "").startswith(clearance_data["clearance_parent_path"])]
+                    if not clearance_quantity_data:
+                        continue
+                    for clearance_quantity in clearance_quantity_data:
+                        location_key = (clearance_quantity["product_id"], clearance_quantity["lot_id"], clearance_quantity["location_id"])
+                        location_quantity_map[location_key] -= clearance_quantity["quantity"]
+                    package_events.append(dict(clearance_data, quantity=0.0, move_quantity=0.0, direction="outbound", destination_location_id=False, destination_location_name="", source_inside=True, destination_inside=False, is_source_package=False, is_destination_package=False, is_outbound=True, is_actual_outbound=False, outbound_cproject_ids="", blind_clearance_group_id=False, is_virtual_clearance=True, clearance_quantity_data=clearance_quantity_data, event_sort_order=1))
         for package_events in package_event_map.values():
-            package_events.sort(key=lambda event: (event["event_datetime"], event["move_line_id"]))
+            package_events.sort(key=lambda event: (event["event_datetime"], event.get("event_sort_order", 0), event["move_line_id"]))
             blind_clearance_event_map = defaultdict(list)
             for event in package_events:
                 if event["blind_clearance_group_id"]:
@@ -351,7 +391,12 @@ class StockMoveLineHistorySummary(models.Model):
                     current_inbound_order_id = segments[segment_index]["inbound_order_id"]
                     segment_index += 1
                 before_active = any(quantity > 0.000001 for quantity in quantity_map.values())
-                quantity_map[(event["product_id"], event["lot_id"])] += event["quantity"]
+                if event.get("is_virtual_clearance"):
+                    for clearance_quantity in event["clearance_quantity_data"]:
+                        quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                        location_quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"], clearance_quantity["location_id"])] -= clearance_quantity["quantity"]
+                else:
+                    quantity_map[(event["product_id"], event["lot_id"])] += event["quantity"]
                 if event.get("force_clear"):
                     for product_lot_key in quantity_map:
                         quantity_map[product_lot_key] = 0.0
@@ -406,6 +451,7 @@ class StockMoveLineHistorySummary(models.Model):
     def get_package_movement_history(self, filters=None):
         filters = filters or {}
         use_actual_datetime = bool(filters.get("use_actual_datetime"))
+        storage_date_mode = filters.get("storage_date_mode")
         picking_model = self.env["stock.picking"].sudo()
         has_blind_stock_count = {"is_blind_stock_count_clearance", "is_blind_stock_count_receipt", "blind_stock_count_work_package_id"}.issubset(picking_model._fields)
         lifecycle_result = self.get_package_lifecycle_data(filters)
@@ -421,7 +467,13 @@ class StockMoveLineHistorySummary(models.Model):
         project_ids = filters.get("project_ids") or []
         if not project_ids and filters.get("project_id"):
             project_ids = [filters["project_id"]]
-        if not project_ids:
+        product_category_id = filters.get("product_category_id")
+        if product_category_id:
+            try:
+                product_category_id = int(product_category_id)
+            except (TypeError, ValueError):
+                raise ValidationError(_("Product category must be a valid record."))
+        if not project_ids and not product_category_id:
             return dict(lifecycle_result, movement_rows=[])
         date_from = lifecycle_result["date_from"]
         date_to = lifecycle_result["date_to"]
@@ -438,7 +490,7 @@ class StockMoveLineHistorySummary(models.Model):
         blind_stock_count_reset_datetime = False
         project_category_ids = []
         if has_blind_stock_count:
-            project_category_ids = self.env["project.project"].sudo().search([("id", "in", project_ids)]).mapped("category").ids
+            project_category_ids = [product_category_id] if product_category_id else self.env["project.project"].sudo().search([("id", "in", project_ids)]).mapped("category").ids
             if project_category_ids:
                 reset_picking_domain = [("state", "=", "done"), ("date_done", "<", date_to_datetime), ("is_blind_stock_count_clearance", "=", True), ("blind_stock_count_work_package_id.category_id", "in", project_category_ids), ("location_id", "child_of", location_id)]
                 blind_stock_count_reset_datetime = picking_model.search(reset_picking_domain, order="date_done desc, id desc", limit=1).date_done
@@ -473,13 +525,18 @@ class StockMoveLineHistorySummary(models.Model):
                     "inside_location": move_line.location_dest_id if lifecycle_event["destination_inside"] else move_line.location_id,
                     "clearance_snapshot_quantity_map": lifecycle_event.get("clearance_snapshot_quantity_map"),
                     "force_clear": lifecycle_event.get("force_clear"),
+                    "is_virtual_clearance": lifecycle_event.get("is_virtual_clearance"),
+                    "clearance_quantity_data": lifecycle_event.get("clearance_quantity_data", []),
                 })
-        inbound_project_domain = [("picking_id.inbound_order_id.project", "in", project_ids)]
-        outbound_project_domain = [("picking_id.outbound_order_id.project", "in", project_ids)]
-        if warehouse_id:
-            inbound_project_domain.append(("picking_id.inbound_order_id.warehouse", "=", warehouse_id))
-            outbound_project_domain.append(("picking_id.outbound_order_id.warehouse", "=", warehouse_id))
-        project_move_line_domain = expression.OR([inbound_project_domain, outbound_project_domain])
+        if product_category_id:
+            project_move_line_domain = [("product_id.categ_id", "=", product_category_id)]
+        else:
+            inbound_project_domain = [("picking_id.inbound_order_id.project", "in", project_ids)]
+            outbound_project_domain = [("picking_id.outbound_order_id.project", "in", project_ids)]
+            if warehouse_id:
+                inbound_project_domain.append(("picking_id.inbound_order_id.warehouse", "=", warehouse_id))
+                outbound_project_domain.append(("picking_id.outbound_order_id.warehouse", "=", warehouse_id))
+            project_move_line_domain = expression.OR([inbound_project_domain, outbound_project_domain])
         if has_blind_stock_count and project_category_ids:
             blind_loose_project_domain = expression.AND([[("picking_id.blind_stock_count_work_package_id.category_id", "in", project_category_ids)], expression.OR([[("picking_id.is_blind_stock_count_clearance", "=", True)], [("picking_id.is_blind_stock_count_receipt", "=", True)]])])
             project_move_line_domain = expression.OR([project_move_line_domain, blind_loose_project_domain])
@@ -495,7 +552,7 @@ class StockMoveLineHistorySummary(models.Model):
             outbound_order = picking.outbound_order_id or outbound_product.outbound_order_id
             if outbound_order and outbound_order.state == "cancel":
                 continue
-            use_business_date = inbound_order.project.stock_report_date_mode == "business" if inbound_order else outbound_order.project.stock_report_date_mode == "business" if outbound_order else False
+            use_business_date = storage_date_mode == "business" if storage_date_mode else inbound_order.project.stock_report_date_mode == "business" if inbound_order else outbound_order.project.stock_report_date_mode == "business" if outbound_order else False
             event_datetime = move_line.date
             event_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), move_line.date).date()
             is_actual_inbound = move_line.location_id.usage != "internal" and move_line.location_dest_id.usage == "internal"
@@ -622,7 +679,11 @@ class StockMoveLineHistorySummary(models.Model):
                         period_interval_start = date_from
 
                 before_active = any(quantity > 0.000001 for quantity in quantity_map.values())
-                quantity_map[product_key] += package_event["signed_quantity"]
+                if package_event.get("is_virtual_clearance"):
+                    for clearance_quantity in package_event["clearance_quantity_data"]:
+                        quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                else:
+                    quantity_map[product_key] += package_event["signed_quantity"]
                 if package_event.get("force_clear"):
                     for product_key_value in quantity_map:
                         quantity_map[product_key_value] = 0.0

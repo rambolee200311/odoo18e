@@ -84,7 +84,8 @@ class StockMoveLineStorageLifecycle(models.Model):
                 for global_event in package_data["events"]:
                     source_inside = global_event["source_location_id"] in scope_location_ids
                     destination_inside = global_event["destination_location_id"] in scope_location_ids
-                    if not source_inside and not destination_inside:
+                    clears_scope = any(clearance_quantity["location_id"] in scope_location_ids for clearance_quantity in global_event.get("clearance_quantity_data", []))
+                    if not source_inside and not destination_inside and not clears_scope:
                         continue
                     scope_event = dict(global_event, source_inside=source_inside, destination_inside=destination_inside)
                     if scope_event.get("clearance_snapshot_quantity_map"):
@@ -95,9 +96,13 @@ class StockMoveLineStorageLifecycle(models.Model):
                         opening_active = before_active
                         opening_captured = True
                     scope_quantity = 0.0
-                    if scope_event["is_source_package"] and source_inside:
+                    if scope_event.get("is_virtual_clearance"):
+                        for clearance_quantity in scope_event["clearance_quantity_data"]:
+                            if clearance_quantity["location_id"] in scope_location_ids:
+                                scope_quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                    elif scope_event["is_source_package"] and source_inside:
                         scope_quantity -= scope_event["move_quantity"]
-                    if scope_event["is_destination_package"] and destination_inside:
+                    if not scope_event.get("is_virtual_clearance") and scope_event["is_destination_package"] and destination_inside:
                         scope_quantity += scope_event["move_quantity"]
                     scope_quantity_map[(scope_event["product_id"], scope_event["lot_id"])] += scope_quantity
                     if scope_event.get("force_clear"):

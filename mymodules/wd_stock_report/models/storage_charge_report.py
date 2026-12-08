@@ -2,6 +2,7 @@
 
 import base64
 import io
+import os
 from datetime import datetime, time
 
 from odoo import _, api, fields, models
@@ -27,7 +28,9 @@ class StorageChargeReport(models.Model):
     base_fee = fields.Monetary(string="Reserved Capacity Base Fee", currency_field="currency_id", readonly=True, copy=False)
     excess_fee = fields.Monetary(string="Excess Storage Fee", currency_field="currency_id", readonly=True, copy=False)
     total_fee = fields.Monetary(string="Storage Fee Total", currency_field="currency_id", readonly=True, copy=False)
-    state = fields.Selection([("draft", "Draft"), ("calculated", "Calculated")], string="Status", default="draft", required=True, readonly=True, copy=False, index=True)
+    state = fields.Selection([("draft", "Draft"), ("queued", "Queued"), ("running", "Running"), ("calculated", "Calculated"), ("failed", "Failed")], string="Status", default="draft", required=True, readonly=True, copy=False, index=True)
+    queue_job_id = fields.Many2one("queue.job", string="Queue Job", readonly=True, ondelete="set null", copy=False, index=True)
+    calculation_error_message = fields.Text(string="Calculation Error", readonly=True, copy=False)
     calculated_by_id = fields.Many2one("res.users", string="Calculated By", readonly=True, copy=False, index=True, ondelete="restrict")
     calculated_datetime = fields.Datetime(string="Calculated At", readonly=True, copy=False, index=True)
     line_ids = fields.One2many("storage.charge.report.line", "report_id", string="Charge Lines", readonly=True, copy=False)
@@ -39,11 +42,40 @@ class StorageChargeReport(models.Model):
             rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", scope_name, rec.date_from or "", rec.date_to or "")
 
     def action_calculate_report(self):
+        if os.getenv("QUEUE_JOB__NO_DELAY") or self.env.context.get("queue_job__no_delay"):
+            raise UserError(_("Queue workers must be enabled before submitting storage charge calculation tasks."))
+        action = False
+        for rec in self:
+            if rec.date_from > rec.date_to:
+                raise ValidationError(_("Date From must not be later than Date To."))
+            if rec.state in ("queued", "running"):
+                raise UserError(_("A storage charge calculation task is already queued or running for %s.") % rec.name)
+            job = rec.with_delay(description=_("Calculate storage charge report for %s") % rec.name, identity_key="wd_stock_report_storage_charge:%s" % rec.id, channel="root").job_calculate_report()
+            queue_job = job.db_record() if job and hasattr(job, "db_record") else self.env["queue.job"]
+            values = {"state": "queued", "calculation_error_message": False}
+            if queue_job:
+                values["queue_job_id"] = queue_job.id
+            rec.write(values)
+            action = {"type": "ir.actions.act_window", "res_model": rec._name, "res_id": rec.id, "view_mode": "form", "target": "current"}
+        return action
+
+    def job_calculate_report(self):
+        for rec in self:
+            if rec.state != "queued":
+                continue
+            rec.write({"state": "running", "calculation_error_message": False})
+            try:
+                with self.env.cr.savepoint():
+                    rec.calculate_report_data()
+            except Exception as error:
+                rec.write({"state": "failed", "calculation_error_message": str(error)})
+        return True
+
+    def calculate_report_data(self):
         move_line_model = self.env["stock.move.line"].sudo()
         report_line_model = self.env["storage.charge.report.line"]
         detail_line_model = self.env["storage.charge.report.detail.line"]
         tier_line_model = self.env["storage.charge.report.tier.line"]
-        action = False
         for rec in self:
             if rec.date_from > rec.date_to:
                 raise ValidationError(_("Date From must not be later than Date To."))
@@ -81,14 +113,15 @@ class StorageChargeReport(models.Model):
                 detail_line_model.create(detail_values_list)
             if tier_values_map:
                 tier_line_model.create([dict(tier_values, minimum_quantity=tier_configuration_map[tier_values["quotation_line_id"]]["minimum_quantity"], maximum_quantity=tier_configuration_map[tier_values["quotation_line_id"]]["maximum_quantity"]) for tier_values in tier_values_map.values()])
-            rec.write({"quotation_id": charge_data["quotation_id"], "storage_calculation_logic": "reserved_capacity_pallet_day_tiered" if configuration["billing_unit"] == "pallet_day" else "reserved_capacity_pallet_week_tiered", "storage_billing_unit": configuration["billing_unit"], "currency_id": charge_data["currency_id"], "base_fee": charge_data["base_fee"], "excess_fee": charge_data["excess_amount"], "total_fee": charge_data["total_amount"], "state": "calculated", "calculated_by_id": self.env.user.id, "calculated_datetime": fields.Datetime.now()})
-            action = {"type": "ir.actions.act_window", "res_model": rec._name, "res_id": rec.id, "view_mode": "form", "target": "current"}
-        return action
+            rec.write({"quotation_id": charge_data["quotation_id"], "storage_calculation_logic": "reserved_capacity_pallet_day_tiered" if configuration["billing_unit"] == "pallet_day" else "reserved_capacity_pallet_week_tiered", "storage_billing_unit": configuration["billing_unit"], "currency_id": charge_data["currency_id"], "base_fee": charge_data["base_fee"], "excess_fee": charge_data["excess_amount"], "total_fee": charge_data["total_amount"], "state": "calculated", "calculation_error_message": False, "calculated_by_id": self.env.user.id, "calculated_datetime": fields.Datetime.now()})
+        return True
 
     def action_reset_draft(self):
         for rec in self:
+            if rec.state in ("queued", "running"):
+                raise UserError(_("A storage charge calculation task is in progress for %s.") % rec.name)
             rec.line_ids.unlink()
-            rec.write({"quotation_id": False, "storage_calculation_logic": False, "storage_billing_unit": False, "currency_id": False, "base_fee": 0.0, "excess_fee": 0.0, "total_fee": 0.0, "state": "draft", "calculated_by_id": False, "calculated_datetime": False})
+            rec.write({"quotation_id": False, "storage_calculation_logic": False, "storage_billing_unit": False, "currency_id": False, "base_fee": 0.0, "excess_fee": 0.0, "total_fee": 0.0, "state": "draft", "calculation_error_message": False, "calculated_by_id": False, "calculated_datetime": False})
 
     def action_export_excel(self):
         report_line_model = self.env["storage.charge.report.line"]
