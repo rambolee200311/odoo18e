@@ -4,7 +4,7 @@
     "summary": "Shared warehouse stock reports",
     "version": "18.0.1.2.0",
     "category": "Warehouse",
-    "depends": ["blind_stock_count", "wd_charge_pricing"],
+    "depends": ["blind_stock_count", "queue_job", "wd_charge_pricing"],
     "pre_init_hook": "migrate_stock_report_xml_ids",
     "data": [
         "security/ir.model.access.csv",

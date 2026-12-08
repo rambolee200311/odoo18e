@@ -25,20 +25,20 @@
         <field name="arch" type="xml">
             <form string="Storage Charge Report" duplicate="false">
                 <header>
-                    <button name="action_calculate_report" type="object" string="Calculate" class="btn-primary"/>
+                    <button name="action_calculate_report" type="object" string="Calculate" class="btn-primary" invisible="state in ('queued', 'running')"/>
                     <button name="action_export_excel" type="object" string="Export Excel" invisible="state != 'calculated'"/>
-                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'calculated'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,calculated" readonly="1"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state not in ('calculated', 'failed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,running,calculated,failed" readonly="1"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="project_id" required="1" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="warehouse_id" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="location_id" readonly="state == 'calculated'" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="date_from" required="1" readonly="state == 'calculated'"/>
-                            <field name="date_to" required="1" readonly="state == 'calculated'"/>
+                            <field name="project_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="warehouse_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="date_from" required="1" readonly="state != 'draft'"/>
+                            <field name="date_to" required="1" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="quotation_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
@@ -47,7 +47,11 @@
                             <field name="currency_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="calculated_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="calculated_datetime" readonly="1"/>
+                            <field name="queue_job_id" readonly="1" groups="queue_job.group_queue_job_manager" options="{'no_create': True, 'no_open': True}"/>
                         </group>
+                    </group>
+                    <group invisible="state != 'failed'">
+                        <field name="calculation_error_message" readonly="1"/>
                     </group>
                     <group string="Charge Summary">
                         <field name="base_fee" readonly="1"/>

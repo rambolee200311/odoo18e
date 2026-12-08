@@ -2,6 +2,7 @@
 
 import base64
 import io
+import os
 from datetime import timedelta
 
 import xlsxwriter
@@ -20,7 +21,9 @@ class StockPalletDetailReport(models.Model):
     date_from = fields.Date(string="Date From", required=True, default=lambda self: fields.Date.context_today(self).replace(day=1), copy=False, index=True)
     date_to = fields.Date(string="Date To", required=True, default=fields.Date.context_today, copy=False, index=True)
     location_id = fields.Many2one("stock.location", string="Location", domain=[("usage", "=", "internal")], ondelete="restrict", copy=False, index=True)
-    state = fields.Selection([("draft", "Draft"), ("done", "Done")], string="State", default="draft", required=True, readonly=True, copy=False, index=True)
+    state = fields.Selection([("draft", "Draft"), ("queued", "Queued"), ("running", "Running"), ("done", "Done"), ("failed", "Failed")], string="State", default="draft", required=True, readonly=True, copy=False, index=True)
+    queue_job_id = fields.Many2one("queue.job", string="Queue Job", readonly=True, ondelete="set null", copy=False, index=True)
+    calculation_error_message = fields.Text(string="Calculation Error", readonly=True, copy=False)
     refreshed_by_id = fields.Many2one("res.users", string="Last Refreshed By", readonly=True, copy=False, index=True)
     refreshed_datetime = fields.Datetime(string="Last Refreshed At", readonly=True, copy=False, index=True)
     opening_pallet_count = fields.Integer(string="Opening Pallets", readonly=True, copy=False)
@@ -37,19 +40,51 @@ class StockPalletDetailReport(models.Model):
             rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", rec.warehouse_id.display_name or "", rec.date_from or "", rec.date_to or "")
 
     def action_refresh_report(self):
+        if os.getenv("QUEUE_JOB__NO_DELAY") or self.env.context.get("queue_job__no_delay"):
+            raise ValidationError(_("Queue workers must be enabled before submitting pallet detail stock report tasks."))
+        action = False
+        for rec in self:
+            if rec.date_from > rec.date_to:
+                raise ValidationError(_("Date From must not be later than Date To."))
+            if not rec.project_id.category:
+                raise ValidationError(_("The project must have a product category for the pallet detail stock report."))
+            if rec.state in ("queued", "running"):
+                raise ValidationError(_("A pallet detail stock report task is already queued or running for %s.") % rec.name)
+            job = rec.with_delay(description=_("Refresh pallet detail stock report for %s") % rec.name, identity_key="wd_stock_report_pallet_detail:%s" % rec.id, channel="root").job_refresh_report()
+            queue_job = job.db_record() if job and hasattr(job, "db_record") else self.env["queue.job"]
+            values = {"state": "queued", "calculation_error_message": False}
+            if queue_job:
+                values["queue_job_id"] = queue_job.id
+            rec.write(values)
+            action = {"type": "ir.actions.act_window", "res_model": rec._name, "res_id": rec.id, "view_mode": "form", "target": "current"}
+        return action
+
+    def job_refresh_report(self):
+        for rec in self:
+            if rec.state != "queued":
+                continue
+            rec.write({"state": "running", "calculation_error_message": False})
+            try:
+                with self.env.cr.savepoint():
+                    rec.refresh_report_data()
+            except Exception as error:
+                rec.write({"state": "failed", "calculation_error_message": str(error)})
+        return True
+
+    def refresh_report_data(self):
         move_line_model = self.env["stock.move.line"].sudo()
         package_model = self.env["stock.quant.package"].sudo()
         inbound_order_model = self.env["world.depot.inbound.order"].sudo()
         report_line_model = self.env["stock.pallet.detail.report.line"]
         stock_line_model = self.env["stock.pallet.detail.report.stock.line"]
         operation_line_model = self.env["stock.pallet.detail.report.operation.line"]
-        action = False
-
         for rec in self:
             if rec.date_from > rec.date_to:
                 raise ValidationError(_("Date From must not be later than Date To."))
+            if not rec.project_id.category:
+                raise ValidationError(_("The project must have a product category for the pallet detail stock report."))
             location_id = rec.location_id or rec.warehouse_id.view_location_id
-            report_data = move_line_model.get_package_movement_history({"project_id": rec.project_id.id, "warehouse_id": rec.warehouse_id.id, "date_from": rec.date_from, "date_to": rec.date_to, "location_id": location_id.id or False, "timezone": self.env.user.tz or "UTC", "use_actual_datetime": True, "reconcile_current_quant": True})
+            report_data = move_line_model.get_package_movement_history({"project_id": rec.project_id.id, "product_category_id": rec.project_id.category.id, "storage_date_mode": rec.project_id.stock_report_date_mode, "warehouse_id": rec.warehouse_id.id, "date_from": rec.date_from, "date_to": rec.date_to, "location_id": location_id.id or False, "timezone": self.env.user.tz or "UTC", "use_actual_datetime": True, "reconcile_current_quant": True})
             rec.line_ids.unlink()
             row_data_list = []
             line_values_list = []
@@ -105,6 +140,7 @@ class StockPalletDetailReport(models.Model):
                 operation_line_model.create(operation_values_list)
             rec.write({
                 "state": "done",
+                "calculation_error_message": False,
                 "refreshed_by_id": self.env.user.id,
                 "refreshed_datetime": fields.Datetime.now(),
                 "opening_pallet_count": sum(row["opening_pallet_count"] for row in row_data_list),
@@ -112,8 +148,7 @@ class StockPalletDetailReport(models.Model):
                 "outbound_pallet_count": sum(row["outbound_pallet_count"] for row in row_data_list),
                 "closing_pallet_count": sum(row["closing_pallet_count"] for row in row_data_list),
             })
-            action = {"type": "ir.actions.act_window", "res_model": rec._name, "res_id": rec.id, "view_mode": "form", "target": "current"}
-        return action
+        return True
 
     def action_view_report_lines(self):
         action = False
