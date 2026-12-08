@@ -2,6 +2,7 @@
 
 import { Component, useState, onWillStart } from "@odoo/owl";
 import { View } from "@web/views/view";
+import { useWorkbenchReturnState } from "./workbench_return_state";
 
 //切换进口货代首页视图
 export class WdIffmWorkbench extends Component {
@@ -91,6 +92,8 @@ export class WdIffmWorkbench extends Component {
                 isAllWaybills: true
             }
         };
+
+        this.returnState = useWorkbenchReturnState(this);
 
         this.dashboardRequestId = 0;
         this.viewRequestId = 0;
@@ -353,6 +356,7 @@ export class WdIffmWorkbench extends Component {
                     this.onViewRecordClicked({ resId });
                 },
                 searchViewId: viewInfo.views[finalViewType]?.searchViewId || false,  // 硬编码搜索视图 ID
+                ...this.returnState.getEmbeddedViewProps(tabId, finalViewType),
             };
 //            console.log("viewProps after load:", JSON.stringify(this.state.viewProps, null, 2));
 
