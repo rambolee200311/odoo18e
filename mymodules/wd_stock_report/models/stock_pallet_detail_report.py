@@ -96,7 +96,7 @@ class StockPalletDetailReport(models.Model):
                 storage_week_count = 0
                 if lifecycle_start_datetime:
                     start_date = fields.Datetime.context_timestamp(rec, lifecycle_start_datetime).date()
-                    end_date = fields.Datetime.context_timestamp(rec, consumed_datetime).date() if consumed_datetime else rec.date_to if row["lifecycle_state"] == "consumed" else fields.Datetime.context_timestamp(rec, fields.Datetime.now()).date()
+                    end_date = fields.Datetime.context_timestamp(rec, consumed_datetime).date() if consumed_datetime else rec.date_to
                     start_week_date = start_date - timedelta(days=start_date.weekday())
                     end_week_date = end_date - timedelta(days=end_date.weekday())
                     storage_week_count = max(1, (end_week_date - start_week_date).days // 7 + 1)
@@ -181,7 +181,7 @@ class StockPalletDetailReport(models.Model):
                 headers = ["Row Type", "Package", "Inbound Reference", "Product", "Product Code", "SN / Lot", "Unit", "Cutoff / Last Location", "Opening Quantity", "Inbound Quantity", "Outbound Quantity", "Closing Quantity", "Reserved Quantity", "Available Quantity", "Reservation Note"]
                 row_type_label_map = dict(report_line_model._fields["row_type"].selection)
                 stock_lines = stock_line_model.search([("report_line_id.report_id", "=", rec.id)], order="report_line_id, product_id, lot_id, id")
-                rows = [[row_type_label_map.get(line.report_line_id.row_type, ""), line.report_line_id.package_id.name or "", line.report_line_id.inbound_reference or "", line.product_name or "", line.product_code or "", line.lot_name or "", line.uom_name or "", line.closing_location_name or "", line.opening_quantity, line.inbound_quantity, line.outbound_quantity, line.on_hand_quantity, line.reserved_quantity, line.available_quantity, line.reservation_note or ""] for line in stock_lines]
+                rows = [[row_type_label_map.get(line.report_line_id.row_type, ""), line.report_line_id.package_id.name or "", line.report_line_id.inbound_reference or "", line.product_name or "", line.product_code or "", line.lot_name or "", line.uom_name or "", line.closing_location_name or "", line.opening_quantity, line.inbound_quantity, line.outbound_quantity, line.on_hand_quantity, line.reserved_quantity if not line.reservation_note else "", line.available_quantity if not line.reservation_note else "", line.reservation_note or ""] for line in stock_lines]
             elif export_type == "operation":
                 sheet_name = "Operations"
                 file_prefix = "Pallet_Detail_Stock_Operations"
