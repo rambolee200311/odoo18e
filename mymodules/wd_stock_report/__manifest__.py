@@ -4,8 +4,14 @@
     "summary": "Shared warehouse stock reports",
     "version": "18.0.1.2.0",
     "category": "Warehouse",
-    "depends": ["blind_stock_count", "wd_charge_pricing"],
+    "depends": ["blind_stock_count", "queue_job", "wd_charge_pricing"],
     "pre_init_hook": "migrate_stock_report_xml_ids",
+    "assets": {
+        "web.assets_backend": [
+            "wd_stock_report/static/src/js/storage_charge_report_line_expander.js",
+            "wd_stock_report/static/src/xml/storage_charge_report_line_expander.xml",
+        ],
+    },
     "data": [
         "security/ir.model.access.csv",
         "views/stock_pallet_detail_report_views.xml",

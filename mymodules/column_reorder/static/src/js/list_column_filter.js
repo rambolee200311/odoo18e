@@ -76,7 +76,7 @@ patch(ListRenderer.prototype, {
         searchRow.className = "column_search_row";
 
         headerRow.querySelectorAll("th").forEach((headerCell) => {
-            const searchCell = document.createElement("th");
+            const searchCell = document.createElement("td");
             searchCell.className = headerCell.className;
             const dataName = headerCell.getAttribute("data-name");
             if (!dataName) {

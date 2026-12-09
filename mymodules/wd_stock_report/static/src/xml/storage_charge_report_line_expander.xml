@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="wd_stock_report.StorageChargeReportLineListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="primary">
+        <xpath expr="//thead/tr/t[@t-foreach='columns']/th[@t-else]" position="replace">
+            <th t-elif="column.type === 'tier'" t-att-data-name="column.name" class="o_list_number_th">
+                <span class="d-block min-w-0 text-truncate" t-att-title="column.label" t-esc="column.label"/>
+            </th>
+            <th t-else="" t-on-keydown="(ev) => this.onCellKeydown(ev)" t-att-class="{'o_list_button w-print-0 p-print-0': column.type === 'button_group'}"/>
+        </xpath>
+    </t>
+
+    <t t-name="wd_stock_report.StorageChargeReportLineListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='getColumns(record)']" position="inside">
+            <td t-if="column.type === 'tier'" class="o_data_cell o_list_number cursor-pointer" t-att-name="column.name" t-on-click="(ev) => this.onCellClicked(record, column, ev)" tabindex="-1">
+                <t t-esc="get_tier_quantity(record, column.quotation_line_id)"/>
+            </td>
+        </xpath>
+    </t>
+
+    <t t-name="wd_stock_report.StorageChargeReportLineListRenderer.Rows" t-inherit="web.ListRenderer.Rows" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='list.records']" position="replace">
+            <t t-foreach="list.records" t-as="record" t-key="record.id">
+                <t t-call="{{ constructor.recordRowTemplate }}"/>
+                <tr t-if="expanded_details.report_line_id === record.resId" class="o_storage_charge_detail_row">
+                    <td t-att-colspan="nbCols" class="bg-light p-2">
+                        <div t-if="expanded_details.page_count > 1" class="d-flex justify-content-end align-items-center gap-2 p-2">
+                            <button class="btn btn-secondary btn-sm" t-att-disabled="expanded_details.page === 0 || expanded_details.loading" t-on-click.stop="() => this.toggle_details(record, expanded_details.page - 1)">Previous</button>
+                            <span>Page <t t-esc="expanded_details.page + 1"/> of <t t-esc="expanded_details.page_count"/> (<t t-esc="expanded_details.total"/> rows)</span>
+                            <button class="btn btn-secondary btn-sm" t-att-disabled="expanded_details.page >= expanded_details.page_count - 1 || expanded_details.loading" t-on-click.stop="() => this.toggle_details(record, expanded_details.page + 1)">Next</button>
+                        </div>
+                        <div t-if="expanded_details.loading" class="text-muted p-2">Loading pallet details...</div>
+                        <table t-elif="expanded_details.details.length" class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <td role="columnheader" class="fw-bold">Package</td>
+                                    <td role="columnheader" class="fw-bold">Actual Inbound Time</td>
+                                    <td role="columnheader" class="fw-bold">Actual Outbound Time</td>
+                                    <td role="columnheader" class="fw-bold">Cumulative Days / Weeks</td>
+                                    <td role="columnheader" class="fw-bold">Unit Price</td>
+                                    <td role="columnheader" class="fw-bold">Amount</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="expanded_details.details" t-as="detail" t-key="detail.id">
+                                    <td><t t-esc="detail.package_name"/></td>
+                                    <td><t t-esc="detail.inbound_datetime_display"/></td>
+                                    <td><t t-esc="detail.outbound_datetime_display"/></td>
+                                    <td class="text-end"><t t-esc="detail.cumulative_quantity"/></td>
+                                    <td class="text-end"><t t-esc="detail.unit_price_display"/></td>
+                                    <td class="text-end"><t t-esc="detail.amount_display"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-else="" class="text-muted p-2">No pallet details for this billing line.</div>
+                    </td>
+                </tr>
+            </t>
+        </xpath>
+    </t>
+</templates>
