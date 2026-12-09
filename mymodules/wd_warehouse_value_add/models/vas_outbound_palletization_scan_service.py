@@ -232,7 +232,7 @@ class WarehouseValueAddScanService(models.AbstractModel):
         return self.build_vas_outbound_palletization_result(True, _('Pallet %s is cleared by this outbound and selected as the destination.') % package.display_name, 'scan_product', {'destination_package_id': package.id})
 
     @api.model
-    def process_vas_outbound_palletization_product_scan(self, code, palletization_id, legacy_source_package_id=False, destination_package_id=False):
+    def process_vas_outbound_palletization_product_scan(self, code, palletization_id, destination_package_id=False):
         palletization = self.get_vas_outbound_palletization(palletization_id)
         self = self.with_context(vas_outbound_palletization_id=palletization.id, vas_outbound_palletization_barcode=code)
         if not destination_package_id:
@@ -285,7 +285,7 @@ class WarehouseValueAddScanService(models.AbstractModel):
         return ('scan_product', {'destination_package_id': destination_package_id}) if destination_package_id else ('scan_destination_or_direct_outbound', {})
 
     @api.model
-    def process_vas_outbound_palletization_lot_scan(self, code, palletization_id, legacy_source_package_id=False, product_id=False, destination_package_id=False):
+    def process_vas_outbound_palletization_lot_scan(self, code, palletization_id, product_id, destination_package_id=False):
         palletization = self.get_vas_outbound_palletization(palletization_id)
         self = self.with_context(vas_outbound_palletization_id=palletization.id, vas_outbound_palletization_barcode=code)
         if not destination_package_id:
@@ -314,7 +314,7 @@ class WarehouseValueAddScanService(models.AbstractModel):
         return self.build_vas_outbound_palletization_result(True, _('Lot or serial number %s selected.') % lot.name, 'input_quantity', {'destination_package_id': destination_package_id, 'product_id': product_id, 'lot_id': lot.id, 'lot_name': lot.name})
 
     @api.model
-    def process_vas_outbound_palletization_quantity(self, palletization_id, legacy_source_package_id=False, product_id=False, lot_id=False, quantity=0, destination_package_id=False):
+    def process_vas_outbound_palletization_quantity(self, palletization_id, product_id, lot_id, quantity, destination_package_id=False):
         palletization = self.get_vas_outbound_palletization(palletization_id)
         self = self.with_context(vas_outbound_palletization_id=palletization.id, vas_outbound_palletization_barcode=str(quantity))
         if not destination_package_id:
