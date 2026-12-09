@@ -125,8 +125,9 @@ class StorageChargeReport(models.Model):
 
     def action_open_billing_lines(self):
         report_ids = [rec.id for rec in self]
-        view = self.env.ref("wd_stock_report.view_storage_charge_report_line_list")
-        return {"type": "ir.actions.act_window", "name": _("Billing Lines"), "res_model": "storage.charge.report.line", "view_mode": "list", "views": [(view.id, "list")], "domain": [("report_id", "in", report_ids)], "target": "current"}
+        list_view = self.env.ref("wd_stock_report.view_storage_charge_report_line_list")
+        form_view = self.env.ref("wd_stock_report.view_storage_charge_report_line_form")
+        return {"type": "ir.actions.act_window", "name": _("Billing Lines"), "res_model": "storage.charge.report.line", "view_mode": "list,form", "views": [(list_view.id, "list"), (form_view.id, "form")], "domain": [("report_id", "in", report_ids)], "target": "current"}
 
     def action_open_all_pallet_details(self):
         report_ids = [rec.id for rec in self]
