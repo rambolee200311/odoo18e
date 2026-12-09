@@ -16,7 +16,6 @@ class VasOutboundPalletization(models.Model):
     vas_order_id = fields.Many2one('wd.vas.order', string='VAS Order', required=True, readonly=True, copy=False, ondelete='cascade', index=True)
     picking_ids = fields.Many2many('stock.picking', 'wd_vas_outbound_palletization_picking_rel', 'palletization_id', 'picking_id', string='Outbound Pickings', required=True, readonly=True)
     state = fields.Selection([('pending', 'Pending'), ('in_progress', 'In Progress'), ('validated', 'Validated'), ('cancelled', 'Cancelled')], string='Status', required=True, default='pending', readonly=True, copy=False, index=True)
-    loose_pallet_grouping_pending = fields.Boolean(string='Loose Pallet Grouping Pending', default=False, copy=False)
     palletization_lines = fields.One2many('wd.vas.outbound.palletization.line', 'palletization_id', string='Palletization Lines', copy=False)
     transport_pallet_ids = fields.One2many('stock.quant.package', 'vas_outbound_palletization_id', string='Transport Pallets', readonly=True, copy=False)
     used_transport_pallet_count = fields.Integer(string='Palletizing Count', compute='_compute_palletization_statistics', store=True, readonly=True)
@@ -76,6 +75,42 @@ class VasOutboundPalletization(models.Model):
             move_lines |= move_line_model.browse(move_line_ids)
         return move_lines
 
+    def get_reusable_destination_error(self, package):
+        for rec in self:
+            if not package:
+                return _('Choose a destination pallet.')
+            if package.is_vas_transport_pallet:
+                if package.vas_outbound_palletization_id == rec:
+                    return False
+                return _('Transport pallet is not reserved for this palletization.')
+            move_lines = rec.get_picking_move_lines().filtered(lambda line: line.package_id == package)
+            if not move_lines:
+                return _('This pallet has no stock from the current prepared outbound picking.')
+            quants = self.env['stock.quant'].sudo().search([('package_id', '=', package.id), ('location_id.usage', '=', 'internal'), ('quantity', '>', 0)])
+            if not quants:
+                return _('No internal stock was found for this pallet.')
+            if len(quants.mapped('location_id')) != 1:
+                return _('Pallet stock is split across multiple locations.')
+            if any(quant.product_id.tracking == 'serial' and not quant.lot_id for quant in quants):
+                return _('This pallet contains serial-tracked stock without serial numbers.')
+            stock_quantities = defaultdict(float)
+            demand_quantities = defaultdict(float)
+            products = {}
+            for quant in quants:
+                key = (quant.product_id.id, quant.lot_id.id if quant.lot_id else False)
+                stock_quantities[key] += quant.quantity
+                products[key] = quant.product_id
+            for move_line in move_lines:
+                key = (move_line.product_id.id, move_line.lot_id.id if move_line.lot_id else False)
+                demand_quantities[key] += move_line.quantity
+                products[key] = move_line.product_id
+            if set(stock_quantities) != set(demand_quantities):
+                return _('A destination pallet must be completely emptied by the current outbound.')
+            for key, stock_quantity in stock_quantities.items():
+                if float_compare(stock_quantity, demand_quantities[key], precision_rounding=products[key].uom_id.rounding) != 0:
+                    return _('A destination pallet must be completely emptied by the current outbound.')
+        return False
+
     def get_validation_error(self):
         for rec in self:
             if not rec.picking_ids:
@@ -111,8 +146,8 @@ class VasOutboundPalletization(models.Model):
                     raise UserError('Every picked quantity must be assigned to a destination pallet.')
                 if allocation.handling_type == 'direct_outbound' and (not allocation.source_package_id or allocation.destination_package_id != allocation.source_package_id):
                     raise UserError('Direct outbound is only allowed when the complete source pallet remains unchanged.')
-                if allocation.handling_type == 'palletize' and allocation.destination_package_id == allocation.source_package_id:
-                    raise UserError('Palletized goods must be assigned to a different destination pallet.')
+                if allocation.handling_type == 'palletize' and allocation.destination_package_id == allocation.source_package_id and rec.get_reusable_destination_error(allocation.destination_package_id):
+                    raise UserError('The source pallet can only be reused as a destination when this outbound clears it.')
                 allocations_by_move_line[source_move_line.id] |= allocation
             if set(allocations_by_move_line) != set(move_lines.ids):
                 raise UserError('Palletization must cover every picked line exactly.')
@@ -179,7 +214,7 @@ class VasOutboundPalletization(models.Model):
                     raise UserError('Unused transport pallets have stock or picking references and cannot be deleted.')
                 unused_packages.unlink()
             target_packages.filtered('is_vas_transport_pallet').action_use_vas_transport_pallet(rec)
-            rec.write({'state': 'validated', 'validated_by_id': self.env.user.id, 'validated_at': fields.Datetime.now(), 'loose_pallet_grouping_pending': False})
+            rec.write({'state': 'validated', 'validated_by_id': self.env.user.id, 'validated_at': fields.Datetime.now()})
         return True
 
     def action_reset_palletization(self):
@@ -189,7 +224,7 @@ class VasOutboundPalletization(models.Model):
                 raise UserError('Only pending or in-progress palletization can be reset. Validated palletization cannot be reset.')
             rec.palletization_lines.with_context(vas_palletization_reset=True).unlink()
             rec.transport_pallet_ids.filtered('is_vas_transport_pallet').action_release_vas_transport_pallet(rec)
-            rec.write({'state': 'pending', 'started_by_id': False, 'started_at': False, 'validated_by_id': False, 'validated_at': False, 'loose_pallet_grouping_pending': False})
+            rec.write({'state': 'pending', 'started_by_id': False, 'started_at': False, 'validated_by_id': False, 'validated_at': False})
         return True
 
     def action_cancel_palletization(self):
@@ -269,9 +304,11 @@ class VasOutboundPalletizationLine(models.Model):
             if vals.get('handling_type') == 'direct_outbound' and vals.get('destination_package_id') != source_move_line.package_id.id:
                 raise UserError('Direct outbound must keep the source pallet as destination.')
             if vals.get('handling_type') == 'palletize':
-                destination_package_ids = self.env['stock.quant.package'].sudo().search([('id', '=', vals.get('destination_package_id')), ('vas_outbound_palletization_id', '=', palletization.id)], limit=1).ids
-                if not destination_package_ids:
-                    raise UserError('Palletized goods must use a transport pallet created for this palletization.')
+                package_model = self.env['stock.quant.package']
+                destination_package = package_model.browse(package_model.sudo().search([('id', '=', vals.get('destination_package_id'))], limit=1).ids)
+                destination_error = palletization.get_reusable_destination_error(destination_package)
+                if destination_error:
+                    raise UserError(destination_error)
             vals.update({'source_package_id': source_move_line.package_id.id, 'product_id': source_move_line.product_id.id, 'lot_id': source_move_line.lot_id.id})
             existing_quantity = sum(palletization.palletization_lines.filtered(lambda line: line.source_move_line_id == source_move_line).mapped('quantity'))
             rounding = source_move_line.product_uom_id.rounding or source_move_line.product_id.uom_id.rounding
@@ -296,12 +333,12 @@ class VasOutboundPalletizationLine(models.Model):
                 raise UserError('Palletization quantity must be greater than zero.')
             if handling_type == 'direct_outbound' and destination_package_id != rec.source_package_id.id:
                 raise UserError('Direct outbound must keep the source pallet as destination.')
-            if handling_type == 'palletize' and destination_package_id == rec.source_package_id.id:
-                raise UserError('Palletized goods must use a different destination pallet.')
             if handling_type == 'palletize':
-                destination_package_ids = self.env['stock.quant.package'].sudo().search([('id', '=', destination_package_id), ('vas_outbound_palletization_id', '=', rec.palletization_id.id)], limit=1).ids
-                if not destination_package_ids:
-                    raise UserError('Palletized goods must use a transport pallet created for this palletization.')
+                package_model = self.env['stock.quant.package']
+                destination_package = package_model.browse(package_model.sudo().search([('id', '=', destination_package_id)], limit=1).ids)
+                destination_error = rec.palletization_id.get_reusable_destination_error(destination_package)
+                if destination_error:
+                    raise UserError(destination_error)
             allocated_quantity = sum((rec.palletization_id.palletization_lines - rec).filtered(lambda line: line.source_move_line_id == rec.source_move_line_id).mapped('quantity'))
             rounding = rec.source_move_line_id.product_uom_id.rounding or rec.source_move_line_id.product_id.uom_id.rounding
             if float_compare(allocated_quantity + quantity, rec.source_move_line_id.quantity, precision_rounding=rounding) > 0:
