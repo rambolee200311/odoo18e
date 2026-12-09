@@ -15,7 +15,7 @@ class StockOutboundConfirmation(models.Model):
             outbound_pickings = outbound_order.outgoing_picking_lines.filtered(lambda picking: picking.state != 'cancel')
             if outbound_pickings and all(picking.state == 'done' for picking in outbound_pickings):
                 completed_datetimes = outbound_pickings.mapped('date_done')
-                if completed_datetimes:
+                if completed_datetimes and not outbound_order.actual_outbound_datetime:
                     outbound_order.write({'actual_outbound_datetime': max(completed_datetimes)})
         return result
 
