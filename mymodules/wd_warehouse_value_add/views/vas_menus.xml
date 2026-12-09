@@ -19,6 +19,20 @@
               action="action_vas_outbound_palletization"
               groups="wd_warehouse_value_add.group_vas_user"
               sequence="15"/>
+    <menuitem id="menu_vas_transport_pallet_batch" name="Transport Pallet Batches"
+              parent="menu_vas_root"
+              groups="wd_warehouse_value_add.group_vas_user"
+              sequence="16"/>
+    <menuitem id="menu_vas_transport_pallet_batch_list" name="Pallet Batches"
+              parent="menu_vas_transport_pallet_batch"
+              action="action_vas_transport_pallet_batch"
+              groups="wd_warehouse_value_add.group_vas_user"
+              sequence="1"/>
+    <menuitem id="menu_vas_transport_pallet_code" name="Transport Pallet Codes"
+              parent="menu_vas_transport_pallet_batch"
+              action="action_vas_transport_pallet_code"
+              groups="wd_warehouse_value_add.group_vas_user"
+              sequence="2"/>
     <menuitem id="menu_vas_configuration" name="Configuration"
               parent="menu_vas_root"
               groups="wd_warehouse_value_add.group_vas_manager"/>

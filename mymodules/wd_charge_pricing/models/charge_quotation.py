@@ -11,7 +11,7 @@ from .charge_item import OPERATION_TYPE
 
 OUTBOUND_PALLET_QUANTITY_SOURCE = [
     ("palletizing_count", "Palletizing Count"),
-    ("new_transport_pallet_usage_count", "New Transport Pallet Usage Count"),
+    ("new_transport_pallet_usage_count", "Transport Pallet Usage Count"),
     ("total_outbound_pallet_count", "Total Outbound Pallet Count"),
 ]
 
