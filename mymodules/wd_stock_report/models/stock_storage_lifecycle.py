@@ -53,22 +53,69 @@ class StockMoveLineStorageLifecycle(models.Model):
         date_from = fields.Date.to_date(filters.get("date_from"))
         date_to = fields.Date.to_date(filters.get("date_to"))
         project_id = filters.get("project_id")
+        warehouse_id = filters.get("warehouse_id")
         location_id = filters.get("location_id")
         timezone_name = filters.get("timezone") or self.env.context.get("tz") or self.env.user.tz or "UTC"
-        if not project_id or not location_id or not date_from or not date_to:
-            raise ValidationError(_("Project, location, Date From, and Date To are required for storage lifecycle calculation."))
+        if not project_id or not date_from or not date_to:
+            raise ValidationError(_("Project, Date From, and Date To are required for storage lifecycle calculation."))
         if date_from > date_to:
             raise ValidationError(_("Date From must not be later than Date To."))
         project = self.env["project.project"].sudo().browse(project_id).exists()
-        location = self.env["stock.location"].sudo().browse(location_id).exists()
-        if not project or not location:
-            raise ValidationError(_("Project or location was not found."))
-        if location.usage != "internal":
+        warehouse = self.env["stock.warehouse"].sudo().browse(warehouse_id).exists() if warehouse_id else self.env["stock.warehouse"]
+        location = self.env["stock.location"].sudo().browse(location_id).exists() if location_id else warehouse.view_location_id
+        if not project or warehouse_id and not warehouse or location_id and not location:
+            raise ValidationError(_("Project, warehouse, or location was not found."))
+        if not project.category:
+            raise ValidationError(_("The project must have a product category for storage charge calculation."))
+        if location and location.usage not in ("internal", "view"):
             raise ValidationError(_("Storage charge location must be an internal location."))
         use_actual_datetime = project.stock_report_date_mode == "business"
-        source_filters = {"project_id": project.id, "date_from": date_from, "date_to": date_to, "timezone": timezone_name, "use_actual_datetime": use_actual_datetime}
+        source_filters = {"product_category_id": project.category.id, "storage_date_mode": project.stock_report_date_mode, "warehouse_id": warehouse.id or False, "date_from": date_from, "date_to": date_to, "timezone": timezone_name, "use_actual_datetime": use_actual_datetime}
         global_data = self.sudo().get_package_lifecycle_data(source_filters)
-        scope_data = self.sudo().get_package_lifecycle_data(dict(source_filters, location_id=location.id))
+        scope_data = global_data
+        if location:
+            scope_location_ids = set(self.env["stock.location"].sudo().search([("id", "child_of", location.id)]).ids)
+            scope_package_lifecycle_data = []
+            for package_data in global_data["package_lifecycle_data"]:
+                scope_quantity_map = defaultdict(float)
+                scope_events = []
+                opening_active = False
+                opening_captured = False
+                for global_event in package_data["events"]:
+                    source_inside = global_event["source_location_id"] in scope_location_ids
+                    destination_inside = global_event["destination_location_id"] in scope_location_ids
+                    clears_scope = any(clearance_quantity["location_id"] in scope_location_ids for clearance_quantity in global_event.get("clearance_quantity_data", []))
+                    if not source_inside and not destination_inside and not clears_scope:
+                        continue
+                    scope_event = dict(global_event, source_inside=source_inside, destination_inside=destination_inside)
+                    if scope_event.get("clearance_snapshot_quantity_map"):
+                        scope_quantity_map.clear()
+                        scope_quantity_map.update(scope_event["clearance_snapshot_quantity_map"])
+                    before_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                    if not opening_captured and scope_event["event_date"] >= date_from:
+                        opening_active = before_active
+                        opening_captured = True
+                    scope_quantity = 0.0
+                    if scope_event.get("is_virtual_clearance"):
+                        for clearance_quantity in scope_event["clearance_quantity_data"]:
+                            if clearance_quantity["location_id"] in scope_location_ids:
+                                scope_quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                    elif scope_event["is_source_package"] and source_inside:
+                        scope_quantity -= scope_event["move_quantity"]
+                    if not scope_event.get("is_virtual_clearance") and scope_event["is_destination_package"] and destination_inside:
+                        scope_quantity += scope_event["move_quantity"]
+                    scope_quantity_map[(scope_event["product_id"], scope_event["lot_id"])] += scope_quantity
+                    if scope_event.get("force_clear"):
+                        scope_quantity_map.clear()
+                    after_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                    scope_event.update({"quantity": scope_quantity, "before_active": before_active, "after_active": after_active})
+                    scope_events.append(scope_event)
+                closing_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                if not opening_captured:
+                    opening_active = closing_active
+                if scope_events and (opening_active or closing_active or any(scope_event["event_date"] >= date_from for scope_event in scope_events)):
+                    scope_package_lifecycle_data.append({"package_id": package_data["package_id"], "events": scope_events})
+            scope_data = {"package_lifecycle_data": scope_package_lifecycle_data}
         global_lifecycle_map = defaultdict(list)
         for package_data in global_data["package_lifecycle_data"]:
             current_lifecycle = False
@@ -107,7 +154,7 @@ class StockMoveLineStorageLifecycle(models.Model):
             inbound_date = fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), lifecycle["actual_inbound_datetime"]).date()
             lifecycle_data.append(dict(lifecycle, lifecycle_key=lifecycle_key, package_name=package_name_map.get(lifecycle["package_id"], ""), actual_inbound_date=inbound_date))
         lifecycle_data.sort(key=lambda lifecycle: (lifecycle["actual_inbound_datetime"], lifecycle["lifecycle_start_move_line_id"]), reverse=True)
-        return {"project_id": project.id, "location_id": location.id, "date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "lifecycle_data": lifecycle_data}
+        return {"project_id": project.id, "warehouse_id": warehouse.id or False, "location_id": location.id or False, "date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "lifecycle_data": lifecycle_data}
 
     @api.model
     def get_storage_tier(self, tier_lines, quantity):
