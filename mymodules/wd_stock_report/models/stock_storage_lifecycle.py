@@ -279,14 +279,19 @@ class StockMoveLineStorageLifecycle(models.Model):
         configuration = self.get_storage_charge_configuration(filters)
         if configuration["billing_unit"] != "pallet_week":
             raise ValidationError(_("The active storage quotation is not configured for pallet-week excess charges."))
-        first_monday = date_from - timedelta(days=date_from.weekday())
-        week_ranges = []
-        week_monday = first_monday
-        while week_monday <= date_to:
-            week_sunday = week_monday + timedelta(days=6)
-            if week_sunday.year == date_from.year and week_sunday.month == date_from.month:
-                week_ranges.append((week_monday, week_sunday))
-            week_monday += timedelta(days=7)
+        week_options = self.env["storage.charge.report"].get_available_billing_weeks(date_from, date_to)
+        available_week_ranges = [(fields.Date.to_date(option["value"]), fields.Date.to_date(option["week_to"])) for option in week_options]
+        selected_week_from = fields.Date.to_date(filters.get("week_from")) if filters.get("week_from") else False
+        selected_week_to = fields.Date.to_date(filters.get("week_to")) if filters.get("week_to") else False
+        available_week_starts = {week_monday for week_monday, _week_sunday in available_week_ranges}
+        if (selected_week_from and selected_week_from not in available_week_starts) or (selected_week_to and selected_week_to not in available_week_starts):
+            raise ValidationError(_("The selected week range is not available for the selected month."))
+        if selected_week_from and selected_week_to and selected_week_from > selected_week_to:
+            raise ValidationError(_("Week From must not be later than Week To."))
+        if selected_week_from or selected_week_to:
+            week_ranges = [(week_monday, week_sunday) for week_monday, week_sunday in available_week_ranges if (not selected_week_from or week_monday >= selected_week_from) and (not selected_week_to or week_monday <= selected_week_to)]
+        else:
+            week_ranges = [(week_monday, week_sunday) for week_monday, week_sunday in available_week_ranges if week_sunday.year == date_from.year and week_sunday.month == date_from.month]
         source_filters = dict(filters, date_from=week_ranges[0][0], date_to=week_ranges[-1][1], timezone=STORAGE_TIMEZONE_NAME)
         lifecycle_result = self.get_storage_lifecycle_data(source_filters)
         assignment_data = self.get_storage_capacity_assignment_data(lifecycle_result["lifecycle_data"], configuration["reserved_pallet_count"], lifecycle_result["date_from"], lifecycle_result["date_to"])
