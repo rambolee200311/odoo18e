@@ -30,6 +30,10 @@ class StockPalletDetailReport(models.Model):
     inbound_pallet_count = fields.Integer(string="Inbound Pallets", readonly=True, copy=False)
     outbound_pallet_count = fields.Integer(string="Outbound Pallets", readonly=True, copy=False)
     closing_pallet_count = fields.Integer(string="Closing Pallets", readonly=True, copy=False)
+    opening_product_summary = fields.Float(string="Opening Product Quantity", readonly=True, copy=False)
+    inbound_product_summary = fields.Float(string="Inbound Product Quantity", readonly=True, copy=False)
+    outbound_product_summary = fields.Float(string="Outbound Product Quantity", readonly=True, copy=False)
+    closing_product_summary = fields.Float(string="Closing Product Quantity", readonly=True, copy=False)
     line_ids = fields.One2many("stock.pallet.detail.report.line", "report_id", string="Detail Lines", readonly=True, copy=False)
 
     warehouse_id = fields.Many2one("stock.warehouse", string="Warehouse", required=True, ondelete="restrict", copy=False, index=True)
@@ -147,6 +151,10 @@ class StockPalletDetailReport(models.Model):
                 "inbound_pallet_count": sum(row["inbound_pallet_count"] for row in row_data_list),
                 "outbound_pallet_count": sum(row["outbound_pallet_count"] for row in row_data_list),
                 "closing_pallet_count": sum(row["closing_pallet_count"] for row in row_data_list),
+                "opening_product_summary": sum(sum(stock_line["opening_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "inbound_product_summary": sum(sum(stock_line["inbound_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "outbound_product_summary": sum(sum(stock_line["outbound_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "closing_product_summary": sum(sum(stock_line["on_hand_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
             })
         return True
 
@@ -208,6 +216,15 @@ class StockPalletDetailReport(models.Model):
             worksheet.merge_range(2, 1, 2, 3, "%s to %s" % (rec.date_from or "", rec.date_to or ""), value_format)
             worksheet.write(3, 0, "Location", label_format)
             worksheet.merge_range(3, 1, 3, 3, rec.location_id.complete_name or rec.warehouse_id.view_location_id.complete_name or _("All Internal Locations"), value_format)
+            if export_type == "summary":
+                worksheet.write(4, 0, "Opening Product Quantity", label_format)
+                worksheet.write_number(4, 1, rec.opening_product_summary or 0.0, number_format)
+                worksheet.write(4, 2, "Inbound Product Quantity", label_format)
+                worksheet.write_number(4, 3, rec.inbound_product_summary or 0.0, number_format)
+                worksheet.write(4, 4, "Outbound Product Quantity", label_format)
+                worksheet.write_number(4, 5, rec.outbound_product_summary or 0.0, number_format)
+                worksheet.write(4, 6, "Closing Product Quantity", label_format)
+                worksheet.write_number(4, 7, rec.closing_product_summary or 0.0, number_format)
             worksheet.write_row(5, 0, headers, header_format)
             worksheet.freeze_panes(6, 0)
             worksheet.autofilter(5, 0, 5 + len(rows), len(headers) - 1)

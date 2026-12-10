@@ -15,6 +15,10 @@
                 <field name="inbound_pallet_count" optional="show"/>
                 <field name="outbound_pallet_count" optional="show"/>
                 <field name="closing_pallet_count" optional="show"/>
+                <field name="opening_product_summary" sum="Total" optional="show"/>
+                <field name="inbound_product_summary" sum="Total" optional="show"/>
+                <field name="outbound_product_summary" sum="Total" optional="show"/>
+                <field name="closing_product_summary" sum="Total" optional="show"/>
                 <field name="state" optional="show"/>
                 <field name="refreshed_by_id" options="{'no_create': True, 'no_open': True}" optional="show"/>
                 <field name="refreshed_datetime" options="{'show_time': False}" optional="show"/>
@@ -53,6 +57,10 @@
                             <field name="inbound_pallet_count" readonly="1"/>
                             <field name="outbound_pallet_count" readonly="1"/>
                             <field name="closing_pallet_count" readonly="1"/>
+                            <field name="opening_product_summary" readonly="1"/>
+                            <field name="inbound_product_summary" readonly="1"/>
+                            <field name="outbound_product_summary" readonly="1"/>
+                            <field name="closing_product_summary" readonly="1"/>
                         </group>
                     </group>
                     <group invisible="state != 'failed'">

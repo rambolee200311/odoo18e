@@ -3,6 +3,8 @@ access_stock_pallet_detail_report,stock.pallet.detail.report,model_stock_pallet_
 access_stock_pallet_detail_report_line,stock.pallet.detail.report.line,model_stock_pallet_detail_report_line,,1,1,1,1
 access_stock_pallet_detail_report_stock_line,stock.pallet.detail.report.stock.line,model_stock_pallet_detail_report_stock_line,,1,1,1,1
 access_stock_pallet_detail_report_operation_line,stock.pallet.detail.report.operation.line,model_stock_pallet_detail_report_operation_line,,1,1,1,1
+access_general_stock_report,general.stock.report,model_general_stock_report,,1,1,1,1
+access_general_stock_report_line,general.stock.report.line,model_general_stock_report_line,,1,1,1,1
 access_sunrise_stock_report,sunrise.stock.report,model_sunrise_stock_report,,1,1,1,1
 access_sunrise_stock_report_line,sunrise.stock.report.line,model_sunrise_stock_report_line,,1,1,1,1
 access_sunrise_stock_report_product_line,sunrise.stock.report.product.line,model_sunrise_stock_report_product_line,,1,1,1,1

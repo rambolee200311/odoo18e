@@ -15,6 +15,7 @@
     "data": [
         "security/ir.model.access.csv",
         "views/stock_pallet_detail_report_views.xml",
+        "views/general_stock_report_views.xml",
         "views/sunrise_stock_report_views.xml",
         "views/sunrise_inbound_pallet_summary_report_views.xml",
         "views/sunrise_outbound_pallet_summary_report_views.xml",

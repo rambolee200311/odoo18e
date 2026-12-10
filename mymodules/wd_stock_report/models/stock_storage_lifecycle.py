@@ -78,6 +78,7 @@ class StockMoveLineStorageLifecycle(models.Model):
             scope_package_lifecycle_data = []
             for package_data in global_data["package_lifecycle_data"]:
                 scope_quantity_map = defaultdict(float)
+                active_product_lot_count = 0
                 scope_events = []
                 opening_active = False
                 opening_captured = False
@@ -91,7 +92,8 @@ class StockMoveLineStorageLifecycle(models.Model):
                     if scope_event.get("clearance_snapshot_quantity_map"):
                         scope_quantity_map.clear()
                         scope_quantity_map.update(scope_event["clearance_snapshot_quantity_map"])
-                    before_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                        active_product_lot_count = sum(1 for quantity in scope_quantity_map.values() if quantity > 0.000001)
+                    before_active = active_product_lot_count > 0
                     if not opening_captured and scope_event["event_date"] >= date_from:
                         opening_active = before_active
                         opening_captured = True
@@ -99,18 +101,33 @@ class StockMoveLineStorageLifecycle(models.Model):
                     if scope_event.get("is_virtual_clearance"):
                         for clearance_quantity in scope_event["clearance_quantity_data"]:
                             if clearance_quantity["location_id"] in scope_location_ids:
-                                scope_quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                                quantity_key = (clearance_quantity["product_id"], clearance_quantity["lot_id"])
+                                old_quantity = scope_quantity_map[quantity_key]
+                                new_quantity = old_quantity - clearance_quantity["quantity"]
+                                if old_quantity > 0.000001 and new_quantity <= 0.000001:
+                                    active_product_lot_count -= 1
+                                elif old_quantity <= 0.000001 and new_quantity > 0.000001:
+                                    active_product_lot_count += 1
+                                scope_quantity_map[quantity_key] = new_quantity
                     elif scope_event["is_source_package"] and source_inside:
                         scope_quantity -= scope_event["move_quantity"]
                     if not scope_event.get("is_virtual_clearance") and scope_event["is_destination_package"] and destination_inside:
                         scope_quantity += scope_event["move_quantity"]
-                    scope_quantity_map[(scope_event["product_id"], scope_event["lot_id"])] += scope_quantity
+                    quantity_key = (scope_event["product_id"], scope_event["lot_id"])
+                    old_quantity = scope_quantity_map[quantity_key]
+                    new_quantity = old_quantity + scope_quantity
+                    if old_quantity > 0.000001 and new_quantity <= 0.000001:
+                        active_product_lot_count -= 1
+                    elif old_quantity <= 0.000001 and new_quantity > 0.000001:
+                        active_product_lot_count += 1
+                    scope_quantity_map[quantity_key] = new_quantity
                     if scope_event.get("force_clear"):
                         scope_quantity_map.clear()
-                    after_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                        active_product_lot_count = 0
+                    after_active = active_product_lot_count > 0
                     scope_event.update({"quantity": scope_quantity, "before_active": before_active, "after_active": after_active})
                     scope_events.append(scope_event)
-                closing_active = any(quantity > 0.000001 for quantity in scope_quantity_map.values())
+                closing_active = active_product_lot_count > 0
                 if not opening_captured:
                     opening_active = closing_active
                 if scope_events and (opening_active or closing_active or any(scope_event["event_date"] >= date_from for scope_event in scope_events)):
@@ -235,6 +252,10 @@ class StockMoveLineStorageLifecycle(models.Model):
         current_date = lifecycle_result["date_from"]
         while current_date <= lifecycle_result["date_to"]:
             active_lifecycles = sorted([lifecycle for lifecycle in lifecycle_result["lifecycle_data"] if any(interval["date_from"] <= current_date <= interval["date_to"] for interval in lifecycle["scope_intervals"])], key=lambda lifecycle: (lifecycle["actual_inbound_datetime"], lifecycle["lifecycle_start_move_line_id"]), reverse=True)
+            unique_lifecycles = {}
+            for lifecycle in active_lifecycles:
+                unique_lifecycles.setdefault(lifecycle["package_id"], lifecycle)
+            active_lifecycles = list(unique_lifecycles.values())
             excess_lifecycles = active_lifecycles[:max(len(active_lifecycles) - configuration["reserved_pallet_count"], 0)]
             excess_details = []
             excess_amount = 0.0
