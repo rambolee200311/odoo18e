@@ -86,12 +86,13 @@ class StockOutboundConfirmation(models.Model):
         return self.create(values)
 
     def action_scan_destination_package(self, package_id):
+        scanned_package = self.env['stock.quant.package'].browse(package_id)
         for rec in self:
             if rec.state != 'scanning':
                 raise UserError(_('Only scanning confirmations can scan destination pallets.'))
             line = rec.confirmation_lines.filtered(lambda confirmation_line: confirmation_line.destination_package_id.id == package_id)
             if not line:
-                raise UserError(_('This destination pallet is not pending for the current confirmation.'))
+                raise UserError(_('Destination pallet %(pallet)s is not pending for the current confirmation.') % {'pallet': scanned_package.display_name})
             if line.state == 'scanned':
                 raise UserError(_('This destination pallet has already been scanned.'))
             self.env.cr.execute('SELECT id FROM stock_outbound_confirmation_line WHERE id = %s FOR UPDATE', [line.id])
@@ -120,6 +121,7 @@ class StockOutboundConfirmation(models.Model):
             if not confirmed_move_lines:
                 raise UserError(_('There are no move lines to confirm.'))
             confirmed_move_lines.write({'secondary_outbound_confirmed': True, 'outbound_confirmation_id': rec.id})
+            (rec.confirmation_lines - scanned_lines).unlink()
             rec.write({'state': 'done', 'confirmed_by_id': self.env.user.id, 'confirmed_datetime': fields.Datetime.now()})
             next_confirmation = rec.get_or_create_for_pickings(rec.picking_line_ids.ids) if rec.has_pending_move_lines(rec.picking_line_ids) else self.env['stock.outbound.confirmation']
             if next_confirmation:
