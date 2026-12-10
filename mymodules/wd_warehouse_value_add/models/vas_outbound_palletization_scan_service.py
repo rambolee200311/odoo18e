@@ -51,9 +51,23 @@ class WarehouseValueAddScanService(models.AbstractModel):
     @api.model
     def get_vas_outbound_palletization_scan_state(self, palletization_id):
         palletization = self.get_vas_outbound_palletization(palletization_id)
-        next_step = 'scan_destination_or_direct_outbound'
-        message = _('Scan an initial pallet. New pallets can be used as destinations; existing pallets are checked against this outbound.')
-        return self.with_context(vas_outbound_palletization_id=palletization.id).build_vas_outbound_palletization_result(True, message, next_step)
+        self = self.with_context(vas_outbound_palletization_id=palletization.id)
+        if palletization.state in ('pending', 'in_progress'):
+            palletization.lock_for_update()
+            move_lines = palletization.get_picking_move_lines()
+            for source_package in move_lines.mapped('package_id').sorted('id'):
+                source_lines = move_lines.filtered(lambda line: line.package_id == source_package)
+                if not any(line.outbound_charge_billing_object == 'pallet' for line in source_lines):
+                    continue
+                can_direct, _message = self.can_vas_outbound_palletization_direct(palletization, source_package)
+                if can_direct:
+                    self.env['wd.vas.outbound.palletization.line'].create([{'palletization_id': palletization.id, 'source_move_line_id': line.id, 'quantity': line.quantity, 'destination_package_id': source_package.id, 'handling_type': 'direct_outbound'} for line in source_lines])
+            next_step, context = self.get_vas_outbound_palletization_next_step_after_allocation(palletization, False)
+        else:
+            next_step, context = ('validated', {}) if palletization.state == 'validated' else ('scan_destination_or_direct_outbound', {})
+        has_direct_whole_pallets = any(line.handling_type == 'direct_outbound' and line.source_package_id and line.source_move_line_id.outbound_charge_billing_object == 'pallet' for line in palletization.palletization_lines)
+        message = _('Palletization is validated.') if palletization.state == 'validated' else _('Eligible whole pallets are listed as outbound pallets. Scan one only if you need to add loose goods to it.') if has_direct_whole_pallets else _('Scan an initial pallet. New pallets can be used as destinations; existing pallets are checked against this outbound.')
+        return self.build_vas_outbound_palletization_result(True, message, next_step, context)
 
     @api.model
     def get_vas_outbound_palletization_scan_data(self, palletization, current, message):
@@ -223,8 +237,7 @@ class WarehouseValueAddScanService(models.AbstractModel):
         move_lines = self.get_vas_outbound_palletization_move_lines(palletization, package.id)
         can_clear, message = self.can_vas_outbound_palletization_direct(palletization, package)
         if can_clear and any(line.outbound_charge_billing_object == 'pallet' for line in move_lines):
-            context.update({'source_package_id': package.id, 'source_package_name': package.display_name})
-            return self.build_vas_outbound_palletization_result(True, message, 'choose_whole_handling', context)
+            return self.action_vas_outbound_palletization_use_as_destination(palletization.id, package.id, destination_package.id)
         try:
             self.ensure_vas_outbound_palletization_destination(palletization, package)
         except UserError as error:
