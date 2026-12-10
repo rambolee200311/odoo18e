@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 
 import base64
+import calendar
 import io
 import os
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -23,7 +24,9 @@ class StorageChargeReport(models.Model):
     date_to = fields.Date(string="Date To", required=True, default=fields.Date.context_today, copy=False, index=True)
     quotation_id = fields.Many2one("charge.quotation", string="Quotation", readonly=True, copy=False, index=True, ondelete="restrict")
     storage_calculation_logic = fields.Selection([("reserved_capacity_pallet_day_tiered", "Reserved Capacity + Excess Tiered Pallet Day"), ("reserved_capacity_pallet_week_tiered", "Reserved Capacity + Excess Tiered Pallet Week")], string="Calculation Logic", readonly=True, copy=False, index=True)
-    storage_billing_unit = fields.Selection([("pallet_day", "Pallet Day"), ("pallet_week", "Pallet Week")], string="Excess Billing Unit", readonly=True, copy=False, index=True)
+    storage_billing_unit = fields.Selection([("pallet_day", "Pallet Day"), ("pallet_week", "Pallet Week")], string="Excess Billing Unit", copy=False, index=True)
+    week_from = fields.Char(string="Week From", copy=False)
+    week_to = fields.Char(string="Week To", copy=False)
     currency_id = fields.Many2one("res.currency", string="Currency", readonly=True, copy=False, ondelete="restrict")
     base_fee = fields.Monetary(string="Reserved Capacity Base Fee", currency_field="currency_id", readonly=True, copy=False)
     excess_fee = fields.Monetary(string="Excess Storage Fee", currency_field="currency_id", readonly=True, copy=False)
@@ -40,6 +43,41 @@ class StorageChargeReport(models.Model):
         for rec in self:
             scope_name = rec.location_id.complete_name or rec.location_id.display_name or rec.warehouse_id.display_name or _("All Internal Locations")
             rec.name = "%s - %s - %s ~ %s" % (rec.project_id.display_name or "", scope_name, rec.date_from or "", rec.date_to or "")
+
+    @api.model
+    def get_available_billing_weeks(self, date_from, date_to):
+        date_from = fields.Date.to_date(date_from)
+        date_to = fields.Date.to_date(date_to)
+        if not date_from or not date_to or date_from.day != 1 or date_to != date_from.replace(day=calendar.monthrange(date_from.year, date_from.month)[1]):
+            return []
+        week_options = []
+        week_monday = date_from - timedelta(days=date_from.weekday())
+        while week_monday <= date_to:
+            week_sunday = week_monday + timedelta(days=6)
+            if week_sunday >= date_from and week_monday <= date_to:
+                iso_week = week_monday.isocalendar()
+                week_options.append({"value": week_monday.isoformat(), "week_to": week_sunday.isoformat(), "label": "%s年第%s周（%s ~ %s）" % (iso_week.year, iso_week.week, week_monday, week_sunday)})
+            week_monday += timedelta(days=7)
+        return week_options
+
+    @api.onchange("project_id")
+    def onchange_project_id(self):
+        for rec in self:
+            rec.week_from = False
+            rec.week_to = False
+            quotation = rec.project_id.sudo().quotation_id.sudo() if rec.project_id else self.env["charge.quotation"]
+            if not quotation or quotation.state != "active" or not quotation.is_active:
+                rec.storage_billing_unit = False
+                continue
+            excess_lines = self.env["charge.quotation.line"].sudo().search([("quotation_id", "=", quotation.id), ("tab_category", "=", "storage"), ("storage_charge_role", "=", "excess"), ("active", "=", True)], order="id")
+            rec.storage_billing_unit = excess_lines[:1].storage_billing_unit or False
+
+    @api.onchange("storage_billing_unit")
+    def onchange_storage_billing_unit(self):
+        for rec in self:
+            if rec.storage_billing_unit != "pallet_week":
+                rec.week_from = False
+                rec.week_to = False
 
     def action_calculate_report(self):
         if os.getenv("QUEUE_JOB__NO_DELAY") or self.env.context.get("queue_job__no_delay"):
@@ -80,9 +118,15 @@ class StorageChargeReport(models.Model):
             if rec.date_from > rec.date_to:
                 raise ValidationError(_("Date From must not be later than Date To."))
             location = rec.location_id or rec.warehouse_id.view_location_id
-            filters = {"project_id": rec.project_id.id, "warehouse_id": rec.warehouse_id.id or False, "location_id": location.id or False, "date_from": rec.date_from, "date_to": rec.date_to, "timezone": self.env.user.tz or "UTC"}
+            filters = {"project_id": rec.project_id.id, "warehouse_id": rec.warehouse_id.id or False, "location_id": location.id or False, "date_from": rec.date_from, "date_to": rec.date_to, "timezone": self.env.user.tz or "UTC", "week_from": rec.week_from or False, "week_to": rec.week_to or False}
             configuration = move_line_model.get_storage_charge_configuration(filters)
+            if rec.storage_billing_unit and rec.storage_billing_unit != configuration["billing_unit"]:
+                raise ValidationError(_("The selected billing unit does not match the active storage quotation."))
+            if not rec.storage_billing_unit:
+                rec.storage_billing_unit = configuration["billing_unit"]
             if configuration["billing_unit"] == "pallet_day":
+                if rec.week_from or rec.week_to:
+                    raise ValidationError(_("Week filters can only be used with pallet-week billing."))
                 charge_data = move_line_model.get_reserved_capacity_pallet_day_charge_data(filters)
                 source_lines = charge_data["daily_lines"]
             else:
@@ -121,7 +165,7 @@ class StorageChargeReport(models.Model):
             if rec.state in ("queued", "running"):
                 raise UserError(_("A storage charge calculation task is in progress for %s.") % rec.name)
             rec.line_ids.unlink()
-            rec.write({"quotation_id": False, "storage_calculation_logic": False, "storage_billing_unit": False, "currency_id": False, "base_fee": 0.0, "excess_fee": 0.0, "total_fee": 0.0, "state": "draft", "calculation_error_message": False, "calculated_by_id": False, "calculated_datetime": False})
+            rec.write({"quotation_id": False, "storage_calculation_logic": False, "currency_id": False, "base_fee": 0.0, "excess_fee": 0.0, "total_fee": 0.0, "state": "draft", "calculation_error_message": False, "calculated_by_id": False, "calculated_datetime": False})
 
     def action_open_billing_lines(self):
         report_ids = [rec.id for rec in self]

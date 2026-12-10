@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+    <t t-name="wd_stock_report.StorageChargeWeekSelector">
+        <select class="o_input form-select" t-att-disabled="props.readonly || state.loading || !state.weeks.length" t-on-change="on_change">
+            <option value="" t-att-selected="!props.record.data[props.name]">No limit</option>
+            <option t-foreach="state.weeks" t-as="week" t-key="week.value" t-att-value="week.value" t-att-selected="week.value === props.record.data[props.name]"><t t-esc="week.label"/></option>
+        </select>
+    </t>
     <t t-name="wd_stock_report.StorageChargeReportLineListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="primary">
         <xpath expr="//thead/tr/t[@t-foreach='columns']/th[@t-else]" position="replace">
             <th t-elif="column.type === 'tier'" t-att-data-name="column.name" class="o_list_number_th">

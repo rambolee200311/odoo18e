@@ -1,12 +1,82 @@
 /** @odoo-module **/
 
-import { onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { deserializeDateTime } from "@web/core/l10n/dates";
+import { deserializeDateTime, serializeDate } from "@web/core/l10n/dates";
 import { formatDateTime, formatMonetary } from "@web/views/fields/formatters";
+import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
 import { ListRenderer } from "@web/views/list/list_renderer";
+
+export class StorageChargeWeekSelector extends Component {
+    static template = "wd_stock_report.StorageChargeWeekSelector";
+    static props = { ...standardFieldProps };
+
+    setup() {
+        this.orm = useService("orm");
+        this.state = useState({ weeks: [], loading: false });
+        this.week_request_id = 0;
+        useEffect(
+            (date_from, date_to) => {
+                this.load_weeks(date_from, date_to);
+            },
+            () => {
+                const { date_from, date_to } = this.props.record.data;
+                return [date_from ? serializeDate(date_from) : false, date_to ? serializeDate(date_to) : false];
+            }
+        );
+    }
+
+    async load_weeks(date_from, date_to) {
+        const request_id = ++this.week_request_id;
+        this.state.weeks = [];
+        this.state.loading = Boolean(date_from && date_to);
+        if (!date_from || !date_to) {
+            if (this.props.record.data[this.props.name]) {
+                this.props.record.update({ [this.props.name]: false });
+            }
+            this.state.loading = false;
+            return;
+        }
+        try {
+            const weeks = await this.orm.call("storage.charge.report", "get_available_billing_weeks", [date_from, date_to]);
+            if (request_id !== this.week_request_id) {
+                return;
+            }
+            this.state.weeks = weeks;
+            const selected_week = this.props.record.data[this.props.name];
+            if (selected_week && !weeks.some((week) => week.value === selected_week)) {
+                this.props.record.update({ [this.props.name]: false });
+            }
+        } catch (error) {
+            if (request_id === this.week_request_id) {
+                console.error("Could not load pallet-week options", error);
+            }
+        } finally {
+            if (request_id === this.week_request_id) {
+                this.state.loading = false;
+            }
+        }
+    }
+
+    on_change(event) {
+        const selected_week = event.target.value || false;
+        const updates = { [this.props.name]: selected_week };
+        const { week_from, week_to } = this.props.record.data;
+        if (this.props.name === "week_from" && selected_week && week_to && selected_week > week_to) {
+            updates.week_to = false;
+        } else if (this.props.name === "week_to" && selected_week && week_from && selected_week < week_from) {
+            updates.week_from = false;
+        }
+        this.props.record.update(updates);
+    }
+}
+
+registry.category("fields").add("storage_charge_week_selector", {
+    component: StorageChargeWeekSelector,
+    supportedTypes: ["char"],
+});
 
 export class StorageChargeReportLineListRenderer extends ListRenderer {
     static template = "wd_stock_report.StorageChargeReportLineListRenderer";

@@ -11,7 +11,7 @@
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="storage_calculation_logic"/>
-                <field name="storage_billing_unit"/>
+                <field name="storage_billing_unit" readonly="1"/>
                 <field name="total_fee" sum="Total"/>
                 <field name="state"/>
                 <field name="calculated_datetime"/>
@@ -43,11 +43,13 @@
                             <field name="location_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
                             <field name="date_from" required="1" readonly="state != 'draft'"/>
                             <field name="date_to" required="1" readonly="state != 'draft'"/>
+                            <field name="week_from" widget="storage_charge_week_selector" invisible="storage_billing_unit != 'pallet_week'" readonly="state != 'draft'"/>
+                            <field name="week_to" widget="storage_charge_week_selector" invisible="storage_billing_unit != 'pallet_week'" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="quotation_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="storage_calculation_logic" readonly="1"/>
-                            <field name="storage_billing_unit" readonly="1"/>
+                            <field name="storage_billing_unit" readonly="state != 'draft'"/>
                             <field name="currency_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="calculated_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="calculated_datetime" readonly="1"/>
