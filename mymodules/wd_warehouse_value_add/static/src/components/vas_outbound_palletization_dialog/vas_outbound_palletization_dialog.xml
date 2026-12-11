@@ -43,7 +43,7 @@
                                 <div t-if="palletizationCurrent.destination_package_id"
                                      class="o_wd_vas_palletization-context-row">
                                     <span class="o_wd_vas_palletization-context-label">Destination：</span>
-                                    <span t-esc="palletizationScanState.current_destination_pallet?.name || palletizationCurrent.destination_package_id"/>
+                                    <span t-esc="selectedDestinationPallet?.name || palletizationCurrent.destination_package_id"/>
                                 </div>
                                 <div t-if="palletizationCurrent.source_package_id"
                                      class="o_wd_vas_palletization-context-row">
@@ -79,17 +79,7 @@
                             </div>
                             <section class="o_wd_vas_palletization-scan">
                                 <strong class="o_wd_vas_palletization-step-prompt" t-esc="palletizationPrompt"/>
-                                <div t-if="palletizationNextStep === 'choose_whole_handling'" class="o_wd_vas_palletization-whole-actions">
-                                    <button class="btn o_wd_vas_outline-btn" type="button"
-                                            t-att-disabled="state.busy" t-on-click="handleWholePallet.bind(this, 'direct_outbound')">
-                                        Whole Pallet Direct Outbound
-                                    </button>
-                                    <button class="btn o_wd_vas_primary-btn" type="button"
-                                            t-att-disabled="state.busy" t-on-click="handleWholePallet.bind(this, 'palletize')">
-                                        Assign Whole Pallet to Destination
-                                    </button>
-                                </div>
-                                <div t-elif="isPalletizationQuantityStep" class="input-group">
+                                <div t-if="isPalletizationQuantityStep" class="input-group">
                                     <input class="form-control o_wd_vas_palletization-quantity-input" type="number"
                                            min="0.000001" step="any" t-model="state.palletizationInput"
                                            t-att-disabled="state.busy"
@@ -163,7 +153,7 @@
                             <section class="o_wd_vas_palletization-allocations">
                                 <h3>Current Allocations</h3>
                                 <div t-if="!currentAllocationPallets.length" class="o_wd_vas_palletization-empty">
-                                    No destination transport pallets have been created yet.
+                                    No destination pallet selected yet. Scan a destination pallet to begin.
                                 </div>
                                 <article t-foreach="currentAllocationPallets" t-as="pallet"
                                          t-key="'alloc-' + pallet.id"
@@ -172,6 +162,9 @@
                                         <div class="o_wd_vas_pallet-card-heading-main">
                                             <strong t-esc="pallet.name"/>
                                             <span t-if="pallet.is_transport_pallet" class="o_wd_vas_pallet-type-badge">New destination pallet</span>
+                                            <span t-elif="pallet.is_whole_and_loose_pallet" class="o_wd_vas_pallet-type-badge">Whole pallet + loose goods</span>
+                                            <span t-elif="pallet.is_reused_existing_pallet" class="o_wd_vas_pallet-type-badge">Reused existing pallet</span>
+                                            <span t-elif="pallet.id === palletizationCurrent.destination_package_id" class="o_wd_vas_pallet-type-badge">Existing destination pallet</span>
                                             <span t-else="" class="o_wd_vas_pallet-type-badge is-direct-outbound">Whole pallet direct outbound</span>
                                         </div>
                                         <span t-if="pallet.id === palletizationCurrent.destination_package_id"
@@ -234,7 +227,12 @@
                                                      t-att-class="'o_wd_vas_pallet-allocation' + (productLine.tracking === 'serial' ? ' is-serial' : '')">
                                                     <div class="o_wd_vas_pallet-allocation-row">
                                                         <div class="o_wd_vas_pallet-allocation-details">
-                                                            <span>Lot/SN: <t t-esc="allocation.lot_name || '-'"/></span>
+                                                            <span t-if="productLine.tracking === 'serial'">
+                                                                SN: <t t-esc="allocation.lot_name || '-'"/>
+                                                            </span>
+                                                            <span t-elif="productLine.tracking === 'lot'">
+                                                                Lot: <t t-esc="allocation.lot_name || '-'"/>
+                                                            </span>
                                                             <span t-if="productLine.tracking !== 'serial'">
                                                                 Qty: <t t-esc="allocation.quantity"/>
                                                             </span>

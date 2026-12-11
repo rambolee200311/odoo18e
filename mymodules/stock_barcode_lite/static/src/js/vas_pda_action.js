@@ -55,9 +55,17 @@ export class VasPdaAction extends Component {
                 ["id", "name", "unit", "is_outbound_palletization"],
                 { order: "sequence, name" }
             );
-            const vasOrderId = this.props.action.context?.vas_order_id;
+            const actionContext = this.props.action.context || {};
+            const vasOrderId = actionContext.vas_order_id;
             if (vasOrderId) {
                 await this.reloadOrder(vasOrderId);
+                if (
+                    actionContext.auto_open_palletization_dialog &&
+                    this.hasOutboundPalletization &&
+                    this.isOutboundOrder
+                ) {
+                    this.state.palletizationDialogMode = "manage";
+                }
             }
         });
     }
