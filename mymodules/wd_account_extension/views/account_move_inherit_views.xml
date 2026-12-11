@@ -122,7 +122,7 @@
         <field name="name">account.move.line.vendor.bill.list</field>
         <field name="model">account.move.line</field>
         <field name="arch" type="xml">
-            <list string="Vendor Bill Lines" create="0" edit="0" delete="0" action="get_formview_action" type="object">
+            <list string="Vendor Bill Lines" create="0" edit="0" delete="0" action="get_formview_action" type="object" default_order="move_id desc, id desc">
                 <header>
                     <button name="action_export_vendor_bill_line_xlsx" type="object" string="Export Excel" class="btn-secondary"/>
                 </header>
