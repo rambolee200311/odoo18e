@@ -142,8 +142,15 @@
                                                 <div t-foreach="unassignedProduct.tracking_lines || []" t-as="trackingLine"
                                                      t-key="trackingLine.id"
                                                      class="o_wd_vas_palletization-unassigned-tracking-line">
-                                                    <span>Lot/SN: <t t-esc="trackingLine.lot_name || '-'"/></span>
-                                                    <span>Remaining: <t t-esc="trackingLine.quantity"/></span>
+                                                    <span t-if="unassignedProduct.tracking === 'serial'">
+                                                        SN: <t t-esc="trackingLine.lot_name || '-'"/>
+                                                    </span>
+                                                    <span t-elif="unassignedProduct.tracking === 'lot'">
+                                                        Lot: <t t-esc="trackingLine.lot_name || '-'"/>
+                                                    </span>
+                                                    <span t-if="unassignedProduct.tracking !== 'serial' || trackingLine.quantity !== 1">
+                                                        Remaining: <t t-esc="trackingLine.quantity"/>
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
