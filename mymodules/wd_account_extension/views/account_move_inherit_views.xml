@@ -135,7 +135,8 @@
                 <field name="eta" string="ETA"/>
                 <field name="currency_id" string="Bill Currency"/>
                 <field name="price_subtotal" string="Amount（欧元金额）" sum="Total"/>
-                <field name="parent_state" string="State" widget="badge" decoration-info="parent_state == 'draft'" decoration-success="parent_state == 'posted'" decoration-muted="parent_state == 'cancel'"/>
+                <field name="move_status_in_payment" string="Status" widget="badge" decoration-info="move_status_in_payment == 'draft'" decoration-danger="move_status_in_payment == 'not_paid' and move_invoice_date_due &lt; context_today().strftime('%Y-%m-%d')" decoration-warning="move_status_in_payment in ('partial', 'in_payment')" decoration-success="move_status_in_payment in ('paid', 'reversed')"/>
+                <field name="move_invoice_date_due" column_invisible="1"/>
             </list>
         </field>
     </record>
