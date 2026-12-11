@@ -122,7 +122,7 @@
         <field name="name">account.move.line.vendor.bill.list</field>
         <field name="model">account.move.line</field>
         <field name="arch" type="xml">
-            <list string="Vendor Bill Lines" create="0" edit="0" delete="0" action="get_formview_action" type="object">
+            <list string="Vendor Bill Lines" create="0" edit="0" delete="0" action="get_formview_action" type="object" default_order="move_id desc, id desc">
                 <header>
                     <button name="action_export_vendor_bill_line_xlsx" type="object" string="Export Excel" class="btn-secondary"/>
                 </header>
@@ -135,7 +135,8 @@
                 <field name="eta" string="ETA"/>
                 <field name="currency_id" string="Bill Currency"/>
                 <field name="price_subtotal" string="Amount（欧元金额）" sum="Total"/>
-                <field name="parent_state" string="State" widget="badge" decoration-info="parent_state == 'draft'" decoration-success="parent_state == 'posted'" decoration-muted="parent_state == 'cancel'"/>
+                <field name="move_status_in_payment" string="Status" widget="badge" decoration-info="move_status_in_payment == 'draft'" decoration-danger="move_status_in_payment == 'not_paid' and move_invoice_date_due &lt; context_today().strftime('%Y-%m-%d')" decoration-warning="move_status_in_payment in ('partial', 'in_payment')" decoration-success="move_status_in_payment in ('paid', 'reversed')"/>
+                <field name="move_invoice_date_due" column_invisible="1"/>
             </list>
         </field>
     </record>
