@@ -21,3 +21,10 @@ access_storage_charge_report,storage.charge.report,model_storage_charge_report,,
 access_storage_charge_report_line,storage.charge.report.line,model_storage_charge_report_line,,1,1,1,1
 access_storage_charge_report_detail_line,storage.charge.report.detail.line,model_storage_charge_report_detail_line,,1,1,1,1
 access_storage_charge_report_tier_line,storage.charge.report.tier.line,model_storage_charge_report_tier_line,,1,1,1,1
+access_wd_virtual_pallet_scope,wd.virtual.pallet.scope,model_wd_virtual_pallet_scope,,1,1,1,1
+access_wd_virtual_pallet,wd.virtual.pallet,model_wd_virtual_pallet,,1,1,1,1
+access_wd_virtual_pallet_initialize_wizard,wd.virtual.pallet.opening.balance,model_wd_virtual_pallet_opening_balance,,1,1,1,1
+access_wd_virtual_pallet_initialize_wizard_line,wd.virtual.pallet.opening.balance.line,model_wd_virtual_pallet_opening_balance_line,,1,1,1,1
+access_storage_charge_fifo_report,storage.charge.fifo.report,model_storage_charge_fifo_report,,1,1,1,1
+access_storage_charge_fifo_report_line,storage.charge.fifo.report.line,model_storage_charge_fifo_report_line,,1,1,1,1
+access_storage_charge_fifo_report_detail_line,storage.charge.fifo.report.detail.line,model_storage_charge_fifo_report_detail_line,,1,1,1,1

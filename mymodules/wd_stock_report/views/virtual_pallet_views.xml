@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wd_virtual_pallet_scope_list" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.scope.list</field>
+        <field name="model">wd.virtual.pallet.scope</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="project_id"/>
+                <field name="warehouse_id"/>
+                <field name="effective_from"/>
+                <field name="state"/>
+                <field name="last_rebuild_datetime"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_scope_form" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.scope.form</field>
+        <field name="model">wd.virtual.pallet.scope</field>
+        <field name="arch" type="xml">
+            <form string="Virtual Pallet Lifecycle" duplicate="false" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_retry_lifecycle_rebuild" type="object" string="Rebuild FIFO Lifecycle" class="btn-primary" invisible="state != 'failed'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_virtual_pallet_lines" type="object" class="oe_stat_button" icon="fa-cubes" context="{'pallet_filter': 'all'}">
+                            <field name="virtual_pallet_count" widget="statinfo" string="All Virtual Pallets"/>
+                        </button>
+                        <button name="action_open_virtual_pallet_lines" type="object" class="oe_stat_button" icon="fa-cube" context="{'pallet_filter': 'in_stock'}">
+                            <field name="in_stock_virtual_pallet_count" widget="statinfo" string="Currently in Stock"/>
+                        </button>
+                        <button name="action_open_virtual_pallet_lines" type="object" class="oe_stat_button" icon="fa-sign-out" context="{'pallet_filter': 'departed'}">
+                            <field name="departed_virtual_pallet_count" widget="statinfo" string="Simulated Departed"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="warehouse_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="company_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="effective_from" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="last_rebuild_datetime" readonly="1"/>
+                            <field name="last_error" readonly="1" invisible="not last_error"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_list" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.list</field>
+        <field name="model">wd.virtual.pallet</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="start_date asc, id asc">
+                <field name="name"/>
+                <field name="company_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="project_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="warehouse_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="start_date"/>
+                <field name="inbound_datetime"/>
+                <field name="end_date"/>
+                <field name="outbound_datetime"/>
+                <field name="source_type"/>
+                <field name="source_index"/>
+                <field name="opening_balance_line_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="inbound_order_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="outbound_order_id" options="{'no_create': True, 'no_open': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_form" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.form</field>
+        <field name="model">wd.virtual.pallet</field>
+        <field name="arch" type="xml">
+            <form string="Generated Virtual Pallet" duplicate="false" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="scope_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="company_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="project_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="warehouse_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="source_type" readonly="1"/>
+                        <field name="source_index" readonly="1"/>
+                        <field name="opening_balance_line_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="inbound_order_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="start_date" readonly="1"/>
+                        <field name="inbound_datetime" readonly="1"/>
+                        <field name="outbound_order_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="end_date" readonly="1"/>
+                        <field name="outbound_datetime" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_search" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.search</field>
+        <field name="model">wd.virtual.pallet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="warehouse_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="inbound_order_id"/>
+                <field name="outbound_order_id"/>
+                <filter name="open_pallets" string="Currently in Stock" domain="[('end_date', '=', False)]"/>
+                <filter name="departed_pallets" string="Simulated Departed" domain="[('end_date', '!=', False)]"/>
+                <separator/>
+                <filter name="group_by_source_type" string="Source Type" context="{'group_by': 'source_type'}"/>
+                <filter name="group_by_start_date" string="Original Inbound Date" context="{'group_by': 'start_date'}"/>
+                <filter name="group_by_outbound_order" string="Outbound Order" context="{'group_by': 'outbound_order_id'}"/>
+                <filter name="group_by_end_date" string="Simulated Outbound Date" context="{'group_by': 'end_date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_initialize_wizard_list" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.opening.balance.list</field>
+        <field name="model">wd.virtual.pallet.opening.balance</field>
+        <field name="arch" type="xml">
+            <list create="1" edit="0" delete="0" default_order="id desc">
+                <field name="effective_from"/>
+                <field name="project_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="warehouse_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="state"/>
+                <field name="scope_id" options="{'no_create': True, 'no_open': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_virtual_pallet_initialize_wizard_form" model="ir.ui.view">
+        <field name="name">wd.virtual.pallet.opening.balance.form</field>
+        <field name="model">wd.virtual.pallet.opening.balance</field>
+        <field name="arch" type="xml">
+            <form string="Virtual Pallet Opening Balance" duplicate="false">
+                <header>
+                    <button name="action_initialize" type="object" string="Initialize FIFO Balance" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,initialized"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="project_id" required="1" readonly="state == 'initialized'" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="warehouse_id" required="1" readonly="state == 'initialized'" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="effective_from" required="1" readonly="state == 'initialized'"/>
+                        <field name="scope_id" readonly="1" invisible="not scope_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <field name="cohort_lines" required="1" readonly="state == 'initialized'">
+                        <list editable="bottom" create="1" delete="1">
+                            <field name="start_date" required="1"/>
+                            <field name="quantity" required="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_virtual_pallet_scope" model="ir.actions.act_window">
+        <field name="name">Virtual Pallet Lifecycles</field>
+        <field name="res_model">wd.virtual.pallet.scope</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_wd_virtual_pallet_scope_list"/>
+    </record>
+
+    <record id="action_wd_virtual_pallet_initialize_wizard" model="ir.actions.act_window">
+        <field name="name">Virtual Pallet Opening Balances</field>
+        <field name="res_model">wd.virtual.pallet.opening.balance</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_wd_virtual_pallet_initialize_wizard_list"/>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_wd_virtual_pallet_generated" model="ir.actions.act_window">
+        <field name="name">Generated Virtual Pallets</field>
+        <field name="res_model">wd.virtual.pallet</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_wd_virtual_pallet_list"/>
+        <field name="search_view_id" ref="view_wd_virtual_pallet_search"/>
+    </record>
+
+    <menuitem id="menu_wd_work_order_fifo_pallet_management" name="Vas FIFO Pallet Management" parent="worlddepot.world_depot_logi_menu" sequence="700"/>
+    <menuitem id="menu_wd_virtual_pallet_initialize" name="Virtual Pallet Opening Balances" parent="menu_wd_work_order_fifo_pallet_management" action="action_wd_virtual_pallet_initialize_wizard" sequence="10"/>
+    <menuitem id="menu_wd_virtual_pallet_scope" name="Virtual Pallet Lifecycles" parent="menu_wd_work_order_fifo_pallet_management" action="action_wd_virtual_pallet_scope" sequence="20"/>
+    <menuitem id="menu_wd_virtual_pallet_generated" name="Generated Virtual Pallets" parent="menu_wd_work_order_fifo_pallet_management" action="action_wd_virtual_pallet_generated" sequence="30"/>
+</odoo>
