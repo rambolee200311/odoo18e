@@ -59,14 +59,14 @@ class WarehouseValueAddScanService(models.AbstractModel):
                 source_lines = move_lines.filtered(lambda line: line.package_id == source_package)
                 if not any(line.outbound_charge_billing_object == 'pallet' for line in source_lines):
                     continue
-                can_direct, _message = self.can_vas_outbound_palletization_direct(palletization, source_package)
-                if can_direct:
+                can_clear, _message = self.can_vas_outbound_palletization_direct(palletization, source_package)
+                if can_clear:
                     self.env['wd.vas.outbound.palletization.line'].create([{'palletization_id': palletization.id, 'source_move_line_id': line.id, 'quantity': line.quantity, 'destination_package_id': source_package.id, 'handling_type': 'direct_outbound'} for line in source_lines])
             next_step, context = self.get_vas_outbound_palletization_next_step_after_allocation(palletization, False)
         else:
             next_step, context = ('validated', {}) if palletization.state == 'validated' else ('scan_destination_or_direct_outbound', {})
-        has_direct_whole_pallets = any(line.handling_type == 'direct_outbound' and line.source_package_id and line.source_move_line_id.outbound_charge_billing_object == 'pallet' for line in palletization.palletization_lines)
-        message = _('Palletization is validated.') if palletization.state == 'validated' else _('Eligible whole pallets are listed as outbound pallets. Scan one only if you need to add loose goods to it.') if has_direct_whole_pallets else _('Scan an initial pallet. New pallets can be used as destinations; existing pallets are checked against this outbound.')
+        has_preloaded_whole_pallets = any(line.handling_type == 'direct_outbound' and line.source_package_id and line.source_move_line_id.outbound_charge_billing_object == 'pallet' for line in palletization.palletization_lines)
+        message = _('Palletization is validated.') if palletization.state == 'validated' else _('Eligible whole pallets are listed as outbound pallets. Scan one only if you need to add loose goods to it.') if has_preloaded_whole_pallets else _('Scan an initial pallet. New pallets can be used as destinations; existing pallets are checked against this outbound.')
         return self.build_vas_outbound_palletization_result(True, message, next_step, context)
 
     @api.model
