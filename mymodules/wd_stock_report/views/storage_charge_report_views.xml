@@ -192,5 +192,6 @@
         <field name="search_view_id" ref="view_storage_charge_report_search"/>
     </record>
 
-    <menuitem id="menu_storage_charge_report" name="Real Package Storage Charge Reference" parent="wd_charge_pricing.menu_charge_pricing_root" action="action_storage_charge_report" sequence="31"/>
+    <menuitem id="menu_storage_charge_report_root" name="Storage Charge Reports" parent="wd_charge_pricing.menu_charge_pricing_root" sequence="31"/>
+    <menuitem id="menu_storage_charge_report" name="Real Package Storage Charge Reference" parent="menu_storage_charge_report_root" action="action_storage_charge_report" sequence="20"/>
 </odoo>

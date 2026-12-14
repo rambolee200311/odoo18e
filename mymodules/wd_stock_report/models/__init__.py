@@ -10,3 +10,4 @@ from . import stock_storage_lifecycle
 from . import virtual_pallet
 from . import storage_charge_report
 from . import fifo_storage_charge_report
+from . import direct_storage_charge_report

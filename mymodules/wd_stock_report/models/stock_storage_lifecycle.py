@@ -15,7 +15,7 @@ class StockMoveLineStorageLifecycle(models.Model):
     _inherit = "stock.move.line"
 
     @api.model
-    def get_storage_charge_configuration(self, filters=None):
+    def get_active_storage_quotation_data(self, filters=None):
         filters = filters or {}
         date_from = fields.Date.to_date(filters.get("date_from"))
         date_to = fields.Date.to_date(filters.get("date_to"))
@@ -33,11 +33,21 @@ class StockMoveLineStorageLifecycle(models.Model):
         quotation.check_storage_configuration()
         line_model = self.env["charge.quotation.line"]
         storage_lines = line_model.sudo().search([("quotation_id", "=", quotation.id), ("tab_category", "=", "storage"), ("active", "=", True)], order="storage_billing_unit, storage_minimum_quantity, id")
+        return {"project": project, "quotation": quotation, "storage_lines": storage_lines}
+
+    @api.model
+    def get_storage_charge_configuration(self, filters=None):
+        quotation_data = self.get_active_storage_quotation_data(filters)
+        quotation = quotation_data["quotation"]
+        storage_lines = quotation_data["storage_lines"]
+        direct_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "direct_pallet")
+        if direct_lines:
+            raise ValidationError(_("The active storage quotation uses Direct Pallet Fee; use the direct pallet storage charge report."))
         base_line = storage_lines.filtered(lambda line: line.storage_charge_role == "reserved_capacity")[:1]
         excess_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "excess")
         billing_unit = excess_lines[:1].storage_billing_unit
         return {
-            "project_id": project.id,
+            "project_id": quotation_data["project"].id,
             "quotation_id": quotation.id,
             "currency_id": quotation.currency_id.id,
             "currency_name": quotation.currency_id.name,
@@ -46,6 +56,88 @@ class StockMoveLineStorageLifecycle(models.Model):
             "billing_unit": billing_unit,
             "tier_lines": [{"quotation_line_id": line.id, "minimum_quantity": line.storage_minimum_quantity, "maximum_quantity": line.storage_maximum_quantity or False, "unit_price": line.unit_price} for line in excess_lines.sorted(key=lambda line: (line.storage_minimum_quantity, line.id))],
         }
+
+    @api.model
+    def get_direct_storage_charge_configuration(self, filters=None):
+        quotation_data = self.get_active_storage_quotation_data(filters)
+        quotation = quotation_data["quotation"]
+        storage_lines = quotation_data["storage_lines"]
+        direct_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "direct_pallet").sorted(key=lambda line: (line.storage_minimum_quantity, line.id))
+        if not direct_lines or storage_lines.filtered(lambda line: line.storage_charge_role in ("reserved_capacity", "excess")):
+            raise ValidationError(_("The active storage quotation is not configured for Direct Pallet Fee."))
+        return {"project_id": quotation_data["project"].id, "quotation_id": quotation.id, "currency_id": quotation.currency_id.id, "currency_name": quotation.currency_id.name, "billing_unit": direct_lines[0].storage_billing_unit, "price_mode": direct_lines[0].storage_price_mode, "unit_price": direct_lines[0].unit_price if direct_lines[0].storage_price_mode == "fixed" else False, "tier_lines": [{"quotation_line_id": line.id, "minimum_quantity": line.storage_minimum_quantity, "maximum_quantity": line.storage_maximum_quantity or False, "unit_price": line.unit_price} for line in direct_lines]}
+
+    @api.model
+    def get_direct_pallet_storage_detail(self, lifecycle, period_from, billing_unit, configuration):
+        if billing_unit == "pallet_day":
+            cumulative_quantity = (period_from - lifecycle["actual_inbound_date"]).days + 1
+        else:
+            inbound_week_monday = lifecycle["actual_inbound_date"] - timedelta(days=lifecycle["actual_inbound_date"].weekday())
+            cumulative_quantity = (period_from - inbound_week_monday).days // 7 + 1
+        if configuration["price_mode"] == "fixed":
+            price_line = configuration["tier_lines"][0]
+        else:
+            price_line = self.get_storage_tier(configuration["tier_lines"], cumulative_quantity)
+            if not price_line:
+                raise ValidationError(_("No direct storage price tier matches the pallet's cumulative billing quantity."))
+        tier_label = _("Fixed Rate") if configuration["price_mode"] == "fixed" else "%s%s %s" % (price_line["minimum_quantity"], "-%s" % price_line["maximum_quantity"] if price_line["maximum_quantity"] else "+", "Days" if billing_unit == "pallet_day" else "Weeks")
+        return {"package_id": lifecycle["package_id"], "lifecycle_key": lifecycle["lifecycle_key"], "actual_inbound_datetime": lifecycle["actual_inbound_datetime"], "actual_outbound_datetime": lifecycle["actual_outbound_datetime"], "lifecycle_start_move_line_id": lifecycle["lifecycle_start_move_line_id"], "cumulative_quantity": cumulative_quantity, "tier_quotation_line_id": price_line["quotation_line_id"] if configuration["price_mode"] == "tiered" else False, "tier_name": tier_label, "unit_price": price_line["unit_price"], "amount": price_line["unit_price"]}
+
+    @api.model
+    def get_direct_pallet_storage_charge_data(self, filters=None):
+        filters = filters or {}
+        configuration = self.get_direct_storage_charge_configuration(filters)
+        billing_unit = configuration["billing_unit"]
+        if billing_unit == "pallet_day":
+            lifecycle_result = self.get_storage_lifecycle_data(dict(filters, timezone=STORAGE_TIMEZONE_NAME))
+            source_lines = []
+            total_amount = 0.0
+            current_date = lifecycle_result["date_from"]
+            while current_date <= lifecycle_result["date_to"]:
+                active_lifecycles = sorted([lifecycle for lifecycle in lifecycle_result["lifecycle_data"] if any(interval["date_from"] <= current_date <= interval["date_to"] for interval in lifecycle["scope_intervals"])], key=lambda lifecycle: (lifecycle["actual_inbound_datetime"], lifecycle["lifecycle_start_move_line_id"]), reverse=True)
+                unique_lifecycles = {}
+                for lifecycle in active_lifecycles:
+                    unique_lifecycles.setdefault(lifecycle["package_id"], lifecycle)
+                details = [self.get_direct_pallet_storage_detail(lifecycle, current_date, billing_unit, configuration) for lifecycle in unique_lifecycles.values()]
+                amount = sum(detail["amount"] for detail in details)
+                total_amount += amount
+                source_lines.append({"date": current_date, "period_from": current_date, "period_to": current_date, "pallet_count": len(unique_lifecycles), "direct_fee": amount, "details": details})
+                current_date += timedelta(days=1)
+            return {"quotation_id": configuration["quotation_id"], "currency_id": configuration["currency_id"], "currency_name": configuration["currency_name"], "billing_unit": billing_unit, "price_mode": configuration["price_mode"], "tier_lines": configuration["tier_lines"], "direct_fee": total_amount, "total_amount": total_amount, "lines": source_lines}
+
+        date_from = fields.Date.to_date(filters.get("date_from"))
+        date_to = fields.Date.to_date(filters.get("date_to"))
+        if not date_from or not date_to or date_from.day != 1 or date_to != date_from.replace(day=calendar.monthrange(date_from.year, date_from.month)[1]):
+            raise ValidationError(_("Pallet-week storage charge calculation requires one complete natural month."))
+        week_options = self.env["storage.charge.report"].get_available_billing_weeks(date_from, date_to)
+        available_week_ranges = [(fields.Date.to_date(option["value"]), fields.Date.to_date(option["week_to"])) for option in week_options]
+        selected_week_from = fields.Date.to_date(filters.get("week_from")) if filters.get("week_from") else False
+        selected_week_to = fields.Date.to_date(filters.get("week_to")) if filters.get("week_to") else False
+        available_week_starts = {week_monday for week_monday, _week_sunday in available_week_ranges}
+        if (selected_week_from and selected_week_from not in available_week_starts) or (selected_week_to and selected_week_to not in available_week_starts):
+            raise ValidationError(_("The selected week range is not available for the selected month."))
+        if selected_week_from and selected_week_to and selected_week_from > selected_week_to:
+            raise ValidationError(_("Week From must not be later than Week To."))
+        if selected_week_from or selected_week_to:
+            week_ranges = [(week_monday, week_sunday) for week_monday, week_sunday in available_week_ranges if (not selected_week_from or week_monday >= selected_week_from) and (not selected_week_to or week_monday <= selected_week_to)]
+        else:
+            week_ranges = [(week_monday, week_sunday) for week_monday, week_sunday in available_week_ranges if week_sunday.year == date_from.year and week_sunday.month == date_from.month]
+        if not week_ranges:
+            raise ValidationError(_("The selected billing week range is empty."))
+        source_filters = dict(filters, date_from=week_ranges[0][0], date_to=week_ranges[-1][1], timezone=STORAGE_TIMEZONE_NAME)
+        lifecycle_result = self.get_storage_lifecycle_data(source_filters)
+        source_lines = []
+        total_amount = 0.0
+        for week_monday, week_sunday in week_ranges:
+            active_lifecycles = sorted([lifecycle for lifecycle in lifecycle_result["lifecycle_data"] if any(interval["date_from"] <= week_sunday and interval["date_to"] >= week_monday for interval in lifecycle["scope_intervals"])], key=lambda lifecycle: (lifecycle["actual_inbound_datetime"], lifecycle["lifecycle_start_move_line_id"]), reverse=True)
+            unique_lifecycles = {}
+            for lifecycle in active_lifecycles:
+                unique_lifecycles.setdefault(lifecycle["package_id"], lifecycle)
+            details = [self.get_direct_pallet_storage_detail(lifecycle, week_monday, billing_unit, configuration) for lifecycle in unique_lifecycles.values()]
+            amount = sum(detail["amount"] for detail in details)
+            total_amount += amount
+            source_lines.append({"week_monday": week_monday, "week_sunday": week_sunday, "period_from": week_monday, "period_to": week_sunday, "pallet_count": len(unique_lifecycles), "direct_fee": amount, "details": details})
+        return {"quotation_id": configuration["quotation_id"], "currency_id": configuration["currency_id"], "currency_name": configuration["currency_name"], "billing_unit": billing_unit, "price_mode": configuration["price_mode"], "tier_lines": configuration["tier_lines"], "direct_fee": total_amount, "total_amount": total_amount, "lines": source_lines}
 
     @api.model
     def get_storage_lifecycle_data(self, filters=None):

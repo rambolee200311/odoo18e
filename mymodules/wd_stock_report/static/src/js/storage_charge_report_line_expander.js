@@ -84,6 +84,10 @@ export class StorageChargeReportLineListRenderer extends ListRenderer {
     static recordRowTemplate = "wd_stock_report.StorageChargeReportLineListRenderer.RecordRow";
     static props = [...ListRenderer.props, "tier_columns?", "tier_quantities?", "tier_totals?"];
 
+    get is_direct_pallet_report() {
+        return this.props.list.resModel === "storage.charge.direct.report.line";
+    }
+
     setup() {
         super.setup();
         this.orm = useService("orm");
@@ -93,8 +97,11 @@ export class StorageChargeReportLineListRenderer extends ListRenderer {
     getActiveColumns(list) {
         const columns = super.getActiveColumns(list);
         const tier_columns = (this.props.tier_columns || []).map((tier) => ({ id: `tier_${tier.id}`, name: `tier_${tier.id}`, type: "tier", label: tier.label, quotation_line_id: tier.id, attrs: { width: "90px" } }));
-        const excess_index = columns.findIndex((column) => column.name === "excess_pallet_count");
-        columns.splice(excess_index < 0 ? columns.length : excess_index + 1, 0, ...tier_columns);
+        let tier_index = columns.findIndex((column) => column.name === "excess_pallet_count");
+        if (tier_index < 0) {
+            tier_index = columns.findIndex((column) => column.name === "pallet_count");
+        }
+        columns.splice(tier_index < 0 ? columns.length : tier_index + 1, 0, ...tier_columns);
         return columns;
     }
 

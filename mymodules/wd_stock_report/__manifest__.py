@@ -24,6 +24,7 @@
         "views/sunrise_monthly_category_pallet_report_views.xml",
         "views/storage_charge_report_views.xml",
         "views/fifo_storage_charge_report_views.xml",
+        "views/direct_storage_charge_report_views.xml",
         "views/virtual_pallet_views.xml",
         "views/sunrise_report_menu.xml",
     ],

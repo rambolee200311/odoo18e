@@ -40,10 +40,10 @@
                                 <tr>
                                     <td role="columnheader" class="fw-bold">Pallet / Package</td>
                                     <td role="columnheader" class="fw-bold">Pricing Allocation</td>
-                                    <td role="columnheader" class="fw-bold">Start / Inbound Time Basis</td>
-                                    <td role="columnheader" class="fw-bold">Simulated Leave / Outbound Time Basis</td>
-                                    <td role="columnheader" class="fw-bold">Inbound Source</td>
-                                    <td role="columnheader" class="fw-bold">Outbound Source</td>
+                                    <td role="columnheader" class="fw-bold"><t t-esc="this.is_direct_pallet_report ? 'Actual Inbound Time' : 'Start / Inbound Time Basis'"/></td>
+                                    <td role="columnheader" class="fw-bold"><t t-esc="this.is_direct_pallet_report ? 'Actual Outbound Time' : 'Simulated Leave / Outbound Time Basis'"/></td>
+                                    <td t-if="!this.is_direct_pallet_report" role="columnheader" class="fw-bold">Inbound Source</td>
+                                    <td t-if="!this.is_direct_pallet_report" role="columnheader" class="fw-bold">Outbound Source</td>
                                     <td role="columnheader" class="fw-bold">Cumulative Days / Weeks</td>
                                     <td role="columnheader" class="fw-bold">Matched Tier</td>
                                     <td role="columnheader" class="fw-bold">Unit Price</td>
@@ -53,11 +53,11 @@
                             <tbody>
                                 <tr t-foreach="expanded_details.details" t-as="detail" t-key="detail.id">
                                     <td><t t-esc="detail.display_name"/></td>
-                                    <td><t t-esc="detail.billing_role === 'reserved' ? 'Reserved Capacity' : 'Excess Storage'"/></td>
+                                    <td><t t-esc="detail.billing_role === 'reserved' ? 'Reserved Capacity' : detail.billing_role === 'direct' ? 'Direct Pallet Fee' : 'Excess Storage'"/></td>
                                     <td><t t-esc="detail.inbound_datetime_display"/></td>
                                     <td><t t-esc="detail.outbound_datetime_display"/></td>
-                                    <td><t t-esc="detail.inbound_order_name_snapshot"/></td>
-                                    <td><t t-esc="detail.outbound_order_name_snapshot"/></td>
+                                    <td t-if="!this.is_direct_pallet_report"><t t-esc="detail.inbound_order_name_snapshot"/></td>
+                                    <td t-if="!this.is_direct_pallet_report"><t t-esc="detail.outbound_order_name_snapshot"/></td>
                                     <td class="text-end"><t t-esc="detail.cumulative_quantity"/></td>
                                     <td><t t-esc="detail.tier_name"/></td>
                                     <td class="text-end"><t t-esc="detail.unit_price_display"/></td>
