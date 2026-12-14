@@ -101,7 +101,9 @@ class StockMoveLineHistorySummary(models.Model):
         if product_category_id:
             inbound_domain.append(("product_id.categ_id", "=", product_category_id))
         if warehouse_id:
-            inbound_domain.append(("picking_id.inbound_order_id.warehouse", "=", warehouse_id))
+            warehouse_location_id = self.env["stock.warehouse"].sudo().browse(warehouse_id).view_location_id.id
+            warehouse_domain = expression.OR([[("picking_id.inbound_order_id.warehouse", "=", warehouse_id)], [("picking_id.inbound_order_id.warehouse", "=", False), ("location_dest_id", "child_of", warehouse_location_id)]])
+            inbound_domain = expression.AND([inbound_domain, warehouse_domain])
         if filters.get("owner_id"):
             inbound_domain.append(("picking_id.inbound_order_id.owner", "=", filters["owner_id"]))
         cprojectid = str(filters.get("cprojectid") or "").strip()
@@ -131,7 +133,7 @@ class StockMoveLineHistorySummary(models.Model):
             if cprojectid:
                 missing_inbound_domain.append(("picking_id.inbound_order_id", "in", inbound_order_ids))
             if warehouse_id:
-                missing_inbound_domain.append(("picking_id.inbound_order_id.warehouse", "=", warehouse_id))
+                missing_inbound_domain = expression.AND([missing_inbound_domain, warehouse_domain])
             missing_inbound_move_line = move_line_model.search(missing_inbound_domain, limit=1)
             if missing_inbound_move_line:
                 field_name = _("Actual Inbound Time") if use_actual_datetime else _("Manual Inbound Date")
@@ -148,7 +150,15 @@ class StockMoveLineHistorySummary(models.Model):
         if validation_project_ids:
             inbound_move_lines |= move_line_model.search(inbound_domain + [("picking_id.inbound_order_id.project", "in", list(validation_project_ids)), ("date", "<", date_to_datetime)], order="date asc, id asc")
         inbound_move_lines = inbound_move_lines.sorted(key=lambda move_line: (move_line.date, move_line.id))
-        if not inbound_move_lines and not blind_move_lines:
+        unlinked_move_lines = move_line_model.browse()
+        if product_category_id and not filters.get("owner_id") and not cprojectid:
+            unlinked_domain = [("state", "=", "done"), ("date", "<", date_to_datetime), ("product_id.categ_id", "=", product_category_id), ("result_package_id", "!=", False), ("picking_id.inbound_order_id", "=", False), ("location_dest_id.usage", "=", "internal")]
+            if warehouse_id:
+                unlinked_domain.append(("location_dest_id", "child_of", warehouse_location_id))
+            elif location_id:
+                unlinked_domain.append(("location_dest_id", "child_of", location_id))
+            unlinked_move_lines = move_line_model.search(unlinked_domain, order="date asc, id asc")
+        if not inbound_move_lines and not blind_move_lines and not unlinked_move_lines:
             return {"date_from": date_from, "date_to": date_to, "timezone_name": timezone_name, "package_lifecycle_data": []}
         selected_segment_map = {}
         selected_package_ids = set()
@@ -199,6 +209,14 @@ class StockMoveLineHistorySummary(models.Model):
                 continue
             picking = move_line.picking_id
             selected_segment_map[(-picking.id, package_id)] = {"inbound_order_id": -picking.id, "inbound_order_name": picking.origin or picking.name, "first_inbound_datetime": move_line.date, "use_business_date": False, "cproject_ids": set(), "batch_names": set(), "is_selected": True}
+        selected_segment_package_ids = {package_id for inbound_order_id, package_id in selected_segment_map}
+        unlinked_package_lines = unlinked_move_lines.filtered(lambda move_line: move_line.result_package_id.id not in selected_segment_package_ids)
+        if unlinked_package_lines and len(project_model.with_context(active_test=False).search([("category", "=", product_category_id)])) != 1:
+            raise ValidationError(_("Unlinked pallet movements cannot be assigned to a unique project for this product category."))
+        for move_line in unlinked_package_lines:
+            package = move_line.result_package_id
+            selected_package_ids.add(package.id)
+            selected_segment_map.setdefault((0, package.id), {"inbound_order_id": False, "inbound_order_name": move_line.picking_id.name or "", "first_inbound_datetime": move_line.date, "use_business_date": False, "cproject_ids": set(), "batch_names": set(), "is_selected": True})
         move_line_domain = [
             ("state", "=", "done"),
             "|",
@@ -271,7 +289,7 @@ class StockMoveLineHistorySummary(models.Model):
             if location_ids is not False and not source_inside and not destination_inside:
                 continue
             source_package_id = move_line.package_id.id
-            destination_package_id = move_line.result_package_id.id or source_package_id
+            destination_package_id = move_line.result_package_id.id
             package_quantity_map = defaultdict(float)
             touched_package_ids = set()
             if source_package_id in selected_package_ids:
@@ -317,6 +335,9 @@ class StockMoveLineHistorySummary(models.Model):
                     "blind_clearance_group_id": picking.blind_stock_count_work_package_id.id if has_blind_stock_count and picking.is_blind_stock_count_clearance else False,
                 })
         if blind_clearance_pickings and package_event_map:
+            current_package_quantities = defaultdict(lambda: defaultdict(float))
+            for quant in self.env["stock.quant"].sudo().search([("package_id", "in", list(package_event_map)), ("location_id.usage", "=", "internal"), ("quantity", "!=", 0)]):
+                current_package_quantities[quant.package_id.id][(quant.product_id.id, quant.lot_id.id, quant.location_id.id)] += quant.quantity
             clearance_location_ids = blind_clearance_pickings.mapped("location_id").ids
             event_location_ids = {location_id for package_events in package_event_map.values() for event in package_events for location_id in (event["source_location_id"], event["destination_location_id"])}
             location_parent_path_map = {location_data["id"]: location_data["parent_path"] for location_data in location_model.search([("id", "in", list(set(clearance_location_ids) | event_location_ids))]).read(["parent_path"])}
@@ -328,8 +349,32 @@ class StockMoveLineHistorySummary(models.Model):
                 if not clearance_move_line or not clearance_parent_path:
                     continue
                 blind_clearance_data.append({"picking_id": picking.id, "move_line_id": clearance_move_line.id, "event_datetime": picking.date_done, "event_date": fields.Datetime.context_timestamp(self.with_context(tz=timezone_name), picking.date_done).date(), "product_id": clearance_move_line.product_id.id, "lot_id": clearance_move_line.lot_id.id, "source_location_id": clearance_location.id, "source_location_name": clearance_location.complete_name or clearance_location.display_name or "", "picking_state": picking.state, "picking_type_code": picking.picking_type_id.code, "clearance_parent_path": clearance_parent_path})
+            if blind_clearance_data:
+                current_datetime = fields.Datetime.now()
+                move_line_model.flush_model(["state", "package_id", "result_package_id", "product_id", "lot_id", "location_id", "location_dest_id", "date", "quantity_product_uom"])
+                location_model.flush_model(["usage"])
+                self.env.cr.execute("DROP TABLE IF EXISTS pg_temp.stock_report_package_future_move")
+                self.env.cr.execute("""
+                    CREATE TEMP TABLE stock_report_package_future_move ON COMMIT DROP AS
+                    WITH selected_package_ids AS MATERIALIZED (
+                        SELECT unnest(%s::integer[]) AS package_id
+                    )
+                    SELECT move_line.package_id AS package_id, move_line.product_id AS product_id, move_line.lot_id AS lot_id, move_line.location_id AS location_id, move_line.date AS move_datetime, -move_line.quantity_product_uom AS move_quantity
+                    FROM stock_move_line move_line
+                    JOIN selected_package_ids package_filter ON package_filter.package_id = move_line.package_id
+                    JOIN stock_location location ON location.id = move_line.location_id
+                    WHERE move_line.state = 'done' AND location.usage = 'internal' AND move_line.date <= %s
+                    UNION ALL
+                    SELECT move_line.result_package_id AS package_id, move_line.product_id AS product_id, move_line.lot_id AS lot_id, move_line.location_dest_id AS location_id, move_line.date AS move_datetime, move_line.quantity_product_uom AS move_quantity
+                    FROM stock_move_line move_line
+                    JOIN selected_package_ids package_filter ON package_filter.package_id = move_line.result_package_id
+                    JOIN stock_location location ON location.id = move_line.location_dest_id
+                    WHERE move_line.state = 'done' AND location.usage = 'internal' AND move_line.date <= %s
+                """, (list(package_event_map), current_datetime, current_datetime))
+                self.env.cr.execute("CREATE INDEX stock_report_package_future_move_idx ON pg_temp.stock_report_package_future_move (package_id, product_id, (COALESCE(lot_id, 0)), location_id, move_datetime)")
+                self.env.cr.execute("ANALYZE pg_temp.stock_report_package_future_move")
             clearance_picking_ids = {clearance_data["picking_id"] for clearance_data in blind_clearance_data}
-            for package_events in package_event_map.values():
+            for package_id, package_events in package_event_map.items():
                 package_events.sort(key=lambda event: (event["event_datetime"], event["move_line_id"]))
                 location_quantity_map = defaultdict(float)
                 package_event_index = 0
@@ -344,7 +389,28 @@ class StockMoveLineHistorySummary(models.Model):
                         package_event_index += 1
                     if clearance_data["picking_id"] in direct_clearance_picking_ids:
                         continue
-                    clearance_quantity_data = [{"product_id": product_id, "lot_id": lot_id, "location_id": event_location_id, "quantity": quantity} for (product_id, lot_id, event_location_id), quantity in location_quantity_map.items() if quantity > 0.000001 and location_parent_path_map.get(event_location_id, "").startswith(clearance_data["clearance_parent_path"])]
+                    clearance_quantity_data = []
+                    candidate_quantities = [(product_id, lot_id, event_location_id, quantity) for (product_id, lot_id, event_location_id), quantity in location_quantity_map.items() if quantity > 0.000001 and location_parent_path_map.get(event_location_id, "").startswith(clearance_data["clearance_parent_path"])]
+                    future_quantity_map = {}
+                    if candidate_quantities:
+                        self.env.cr.execute("""
+                            SELECT candidate.product_id, candidate.lot_id, candidate.location_id, COALESCE(SUM(future_move.move_quantity), 0)
+                            FROM unnest(%s::integer[], %s::integer[], %s::integer[]) AS candidate(product_id, lot_id, location_id)
+                            LEFT JOIN pg_temp.stock_report_package_future_move future_move
+                                ON future_move.package_id = %s
+                                AND future_move.product_id = candidate.product_id
+                                AND COALESCE(future_move.lot_id, 0) = COALESCE(candidate.lot_id, 0)
+                                AND future_move.location_id = candidate.location_id
+                                AND future_move.move_datetime > %s
+                            GROUP BY candidate.product_id, candidate.lot_id, candidate.location_id
+                        """, ([key[0] for key in candidate_quantities], [key[1] or None for key in candidate_quantities], [key[2] for key in candidate_quantities], package_id, clearance_data["event_datetime"]))
+                        future_quantity_map = {(product_id, lot_id or False, event_location_id): future_quantity for product_id, lot_id, event_location_id, future_quantity in self.env.cr.fetchall()}
+                    for product_id, lot_id, event_location_id, quantity in candidate_quantities:
+                        quantity_key = (product_id, lot_id, event_location_id)
+                        snapshot_quantity = current_package_quantities[package_id][quantity_key] - future_quantity_map.get(quantity_key, 0.0)
+                        if snapshot_quantity > 0.000001:
+                            continue
+                        clearance_quantity_data.append({"product_id": product_id, "lot_id": lot_id, "location_id": event_location_id, "quantity": quantity})
                     if not clearance_quantity_data:
                         continue
                     for clearance_quantity in clearance_quantity_data:
@@ -369,6 +435,7 @@ class StockMoveLineHistorySummary(models.Model):
             if not segments:
                 continue
             quantity_map = defaultdict(float)
+            active_product_lot_count = 0
             segment_index = 0
             current_inbound_order_id = False
             opening_captured = False
@@ -382,25 +449,40 @@ class StockMoveLineHistorySummary(models.Model):
                 if event.get("clearance_snapshot_quantity_map"):
                     quantity_map.clear()
                     quantity_map.update(event["clearance_snapshot_quantity_map"])
+                    active_product_lot_count = sum(1 for quantity in quantity_map.values() if quantity > 0.000001)
                     location_quantity_map.clear()
                 if not opening_captured and event["event_date"] >= date_from:
                     opening_inbound_order_id = current_inbound_order_id
-                    opening_active = any(quantity > 0.000001 for quantity in quantity_map.values())
+                    opening_active = active_product_lot_count > 0
                     opening_captured = True
                 while segment_index < len(segments) and segments[segment_index]["first_inbound_datetime"] <= event["event_datetime"]:
                     current_inbound_order_id = segments[segment_index]["inbound_order_id"]
                     segment_index += 1
-                before_active = any(quantity > 0.000001 for quantity in quantity_map.values())
+                before_active = active_product_lot_count > 0
                 if event.get("is_virtual_clearance"):
                     for clearance_quantity in event["clearance_quantity_data"]:
-                        quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"])] -= clearance_quantity["quantity"]
+                        quantity_key = (clearance_quantity["product_id"], clearance_quantity["lot_id"])
+                        old_quantity = quantity_map[quantity_key]
+                        new_quantity = old_quantity - clearance_quantity["quantity"]
+                        if old_quantity > 0.000001 and new_quantity <= 0.000001:
+                            active_product_lot_count -= 1
+                        elif old_quantity <= 0.000001 and new_quantity > 0.000001:
+                            active_product_lot_count += 1
+                        quantity_map[quantity_key] = new_quantity
                         location_quantity_map[(clearance_quantity["product_id"], clearance_quantity["lot_id"], clearance_quantity["location_id"])] -= clearance_quantity["quantity"]
                 else:
-                    quantity_map[(event["product_id"], event["lot_id"])] += event["quantity"]
+                    quantity_key = (event["product_id"], event["lot_id"])
+                    old_quantity = quantity_map[quantity_key]
+                    new_quantity = old_quantity + event["quantity"]
+                    if old_quantity > 0.000001 and new_quantity <= 0.000001:
+                        active_product_lot_count -= 1
+                    elif old_quantity <= 0.000001 and new_quantity > 0.000001:
+                        active_product_lot_count += 1
+                    quantity_map[quantity_key] = new_quantity
                 if event.get("force_clear"):
-                    for product_lot_key in quantity_map:
-                        quantity_map[product_lot_key] = 0.0
-                after_active = any(quantity > 0.000001 for quantity in quantity_map.values())
+                    quantity_map.clear()
+                    active_product_lot_count = 0
+                after_active = active_product_lot_count > 0
                 if event["is_source_package"] and event["source_inside"]:
                     location_key = (event["product_id"], event["lot_id"], event["source_location_id"])
                     location_quantity_map[location_key] -= event["move_quantity"]
@@ -417,8 +499,8 @@ class StockMoveLineHistorySummary(models.Model):
                 events.append(event)
             if not opening_captured:
                 opening_inbound_order_id = current_inbound_order_id
-                opening_active = any(quantity > 0.000001 for quantity in quantity_map.values())
-            closing_active = any(quantity > 0.000001 for quantity in quantity_map.values())
+                opening_active = active_product_lot_count > 0
+            closing_active = active_product_lot_count > 0
             closing_location_quantity_map = defaultdict(float)
             for location_key, quantity in location_quantity_map.items():
                 closing_location_quantity_map[location_key[2]] += quantity
@@ -477,7 +559,8 @@ class StockMoveLineHistorySummary(models.Model):
             return dict(lifecycle_result, movement_rows=[])
         date_from = lifecycle_result["date_from"]
         date_to = lifecycle_result["date_to"]
-        date_to_datetime = datetime.combine(date_to, time.max)
+        timezone = pytz.timezone(lifecycle_result["timezone_name"])
+        date_to_datetime = timezone.localize(datetime.combine(date_to + timedelta(days=1), time.min)).astimezone(pytz.UTC).replace(tzinfo=None)
         location_model = self.env["stock.location"].sudo()
         try:
             location_id = int(location_id)
@@ -501,15 +584,50 @@ class StockMoveLineHistorySummary(models.Model):
             for event in package_data["events"]
         }
         move_line_model = self.sudo()
+        loose_reset_by_location = {}
+        if has_blind_stock_count and project_category_ids and storage_date_mode != "business" and "blind.stock.count.clearance.batch" in self.env and "blind_stock_count_clearance_batch_id" in picking_model._fields:
+            batch_model = self.env["blind.stock.count.clearance.batch"].sudo()
+            batches = batch_model.search([("state", "=", "done"), ("work_package_id.category_id", "in", project_category_ids), ("write_date", "<", date_to_datetime)])
+            internal_location_ids = set(location_model.search([("id", "in", list(location_ids)), ("usage", "=", "internal")]).ids)
+            for batch in batches:
+                clearance_pickings = picking_model.search([("blind_stock_count_clearance_batch_id", "=", batch.id), ("is_blind_stock_count_clearance", "=", True)])
+                if not clearance_pickings or any(picking.state != "done" or not picking.date_done for picking in clearance_pickings):
+                    continue
+                reset_datetime = max(clearance_pickings.mapped("date_done"))
+                reset_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), reset_datetime).date()
+                if reset_date >= date_from or reset_datetime <= batch.write_date:
+                    continue
+                scope_ids = internal_location_ids & set(batch.work_package_id.location_line_ids.ids) if batch.work_package_id.location_line_ids else internal_location_ids
+                if not scope_ids:
+                    continue
+                interference_domain = [("state", "=", "done"), ("date", ">=", batch.write_date), ("date", "<=", reset_datetime), ("product_id.categ_id", "child_of", batch.work_package_id.category_id.id), ("picking_id", "not in", clearance_pickings.ids), "|", ("location_id", "in", list(scope_ids)), ("location_dest_id", "in", list(scope_ids)), "|", ("create_date", "!=", batch.write_date), "|", ("picking_id", "!=", False), ("location_id.usage", "!=", "inventory")]
+                if move_line_model.search(interference_domain, limit=1):
+                    continue
+                for scope_id in scope_ids:
+                    loose_reset_by_location[scope_id] = max(loose_reset_by_location.get(scope_id, reset_datetime), reset_datetime)
+        loose_reset_quantities = defaultdict(float)
+        if loose_reset_by_location:
+            reset_location_ids = list(loose_reset_by_location)
+            loose_quant_domain = [("package_id", "=", False), ("location_id", "in", reset_location_ids), ("product_id.categ_id", "in", project_category_ids), ("quantity", "!=", 0)]
+            for quant in self.env["stock.quant"].sudo().search(loose_quant_domain):
+                loose_reset_quantities[(quant.location_id.id, quant.owner_id.id, quant.product_id.id, quant.lot_id.id)] += quant.quantity
+            future_loose_domain = [("state", "=", "done"), ("date", ">", min(loose_reset_by_location.values())), ("date", "<=", fields.Datetime.now()), ("product_id.categ_id", "in", project_category_ids), "|", ("location_id", "in", reset_location_ids), ("location_dest_id", "in", reset_location_ids), "|", ("package_id", "=", False), ("result_package_id", "=", False)]
+            for move_line in move_line_model.search(future_loose_domain):
+                quantity = move_line.quantity_product_uom
+                if not move_line.package_id and move_line.location_id.id in loose_reset_by_location and move_line.date > loose_reset_by_location[move_line.location_id.id]:
+                    loose_reset_quantities[(move_line.location_id.id, move_line.owner_id.id, move_line.product_id.id, move_line.lot_id.id)] += quantity
+                if not move_line.result_package_id and move_line.location_dest_id.id in loose_reset_by_location and move_line.date > loose_reset_by_location[move_line.location_dest_id.id]:
+                    loose_reset_quantities[(move_line.location_dest_id.id, move_line.owner_id.id, move_line.product_id.id, move_line.lot_id.id)] -= quantity
         outbound_product_model = self.env["world.depot.outbound.order.product"].sudo()
         lifecycle_move_lines = move_line_model.search([("id", "in", list(lifecycle_move_line_ids))], order="date asc, id asc") if lifecycle_move_line_ids else move_line_model
         move_line_by_id = {move_line.id: move_line for move_line in lifecycle_move_lines}
         package_event_map = defaultdict(list)
+        package_lifecycle_map = {package_data["package_id"]: package_data for package_data in lifecycle_result["package_lifecycle_data"]}
         package_model = self.env["stock.quant.package"].sudo()
         for package_data in lifecycle_result["package_lifecycle_data"]:
             package = package_model.browse(package_data["package_id"])
             for lifecycle_event in package_data["events"]:
-                if lifecycle_event["direction"] == "internal" or not lifecycle_event["quantity"]:
+                if not lifecycle_event["quantity"]:
                     continue
                 move_line = move_line_by_id.get(lifecycle_event["move_line_id"])
                 if not move_line:
@@ -520,9 +638,9 @@ class StockMoveLineHistorySummary(models.Model):
                     "move_line": move_line,
                     "event_datetime": lifecycle_event["event_datetime"],
                     "event_date": lifecycle_event["event_date"],
-                    "direction": lifecycle_event["direction"],
+                    "direction": ("inbound" if lifecycle_event["quantity"] > 0 else "outbound") if lifecycle_event["direction"] == "internal" else lifecycle_event["direction"],
                     "signed_quantity": lifecycle_event["quantity"],
-                    "inside_location": move_line.location_dest_id if lifecycle_event["destination_inside"] else move_line.location_id,
+                    "inside_location": move_line.location_dest_id if lifecycle_event["quantity"] > 0 else move_line.location_id,
                     "clearance_snapshot_quantity_map": lifecycle_event.get("clearance_snapshot_quantity_map"),
                     "force_clear": lifecycle_event.get("force_clear"),
                     "is_virtual_clearance": lifecycle_event.get("is_virtual_clearance"),
@@ -540,11 +658,11 @@ class StockMoveLineHistorySummary(models.Model):
         if has_blind_stock_count and project_category_ids:
             blind_loose_project_domain = expression.AND([[("picking_id.blind_stock_count_work_package_id.category_id", "in", project_category_ids)], expression.OR([[("picking_id.is_blind_stock_count_clearance", "=", True)], [("picking_id.is_blind_stock_count_receipt", "=", True)]])])
             project_move_line_domain = expression.OR([project_move_line_domain, blind_loose_project_domain])
-        loose_move_lines = move_line_model.search(expression.AND([[
-            ("state", "=", "done"),
-            ("package_id", "=", False),
-            ("result_package_id", "=", False),
-        ] + loose_location_domain, project_move_line_domain]), order="date asc, id asc")
+        loose_domain = [("state", "=", "done"), "|", ("package_id", "=", False), ("result_package_id", "=", False)] + loose_location_domain
+        if storage_date_mode == "validation":
+            loose_domain.append(("date", "<", date_to_datetime))
+        loose_move_lines = move_line_model.search(expression.AND([loose_domain, project_move_line_domain]), order="date asc, id asc")
+        loose_reset_anchored_keys = set()
         for move_line in loose_move_lines:
             picking = move_line.picking_id
             inbound_order = picking.inbound_order_id
@@ -557,14 +675,14 @@ class StockMoveLineHistorySummary(models.Model):
             event_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), move_line.date).date()
             is_actual_inbound = move_line.location_id.usage != "internal" and move_line.location_dest_id.usage == "internal"
             is_actual_outbound = move_line.location_id.usage == "internal" and move_line.location_dest_id.usage != "internal"
-            event_uses_business_date = use_business_date and (is_actual_inbound or is_actual_outbound)
+            event_uses_business_date = use_business_date and bool(inbound_order or outbound_order) and (is_actual_inbound or is_actual_outbound)
             if event_uses_business_date:
                 business_datetime = inbound_order.actual_inbound_datetime if inbound_order else outbound_order.actual_outbound_datetime if outbound_order else False
                 business_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), business_datetime).date() if use_actual_datetime and business_datetime else inbound_order.actual_inbound_date if inbound_order else outbound_order.o_date if outbound_order else False
                 if use_actual_datetime and not business_datetime:
                     business_date = False
                 if not business_date:
-                    if move_line.date <= date_to_datetime:
+                    if move_line.date < date_to_datetime:
                         field_name = _("Actual Inbound Time") if inbound_order and use_actual_datetime else _("Actual Outbound Datetime") if use_actual_datetime else _("Manual Inbound Date") if inbound_order else _("Outbound Date")
                         order_name = inbound_order.display_name if inbound_order else outbound_order.display_name
                         raise ValidationError(_("%(field_name)s is required for order %(order_name)s.") % {"field_name": field_name, "order_name": order_name})
@@ -573,34 +691,33 @@ class StockMoveLineHistorySummary(models.Model):
                 event_date = business_date
             if event_uses_business_date and event_date > date_to:
                 continue
-            if not event_uses_business_date and event_datetime > date_to_datetime:
+            if not event_uses_business_date and event_datetime >= date_to_datetime:
                 continue
             source_inside = move_line.location_id.id in location_ids
             destination_inside = move_line.location_dest_id.id in location_ids
-            if source_inside == destination_inside:
-                continue
-            if destination_inside:
-                direction = "inbound"
-                signed_quantity = move_line.quantity
-                inside_location = move_line.location_dest_id
-            else:
-                direction = "outbound"
-                signed_quantity = -move_line.quantity
-                inside_location = move_line.location_id
-            if not signed_quantity:
-                continue
             lot_key = move_line.lot_id.id or move_line.lot_name or False
-            package_key = ("loose", move_line.product_id.id, lot_key, move_line.product_uom_id.id)
-            package_event_map[package_key].append({
-                "package": False,
-                "is_loose": True,
-                "move_line": move_line,
-                "event_datetime": event_datetime,
-                "event_date": event_date,
-                "direction": direction,
-                "signed_quantity": signed_quantity,
-                "inside_location": inside_location,
-            })
+            quantity = move_line.product_uom_id._compute_quantity(move_line.quantity, move_line.product_id.uom_id)
+            loose_changes = []
+            if source_inside and not move_line.package_id:
+                loose_changes.append((move_line.location_id, -quantity))
+            if destination_inside and not move_line.result_package_id:
+                loose_changes.append((move_line.location_dest_id, quantity))
+            if len(loose_changes) == 2 and loose_changes[0][0] == loose_changes[1][0]:
+                continue
+            for inside_location, signed_quantity in loose_changes:
+                if not signed_quantity:
+                    continue
+                package_key = ("loose", move_line.product_id.id, lot_key, move_line.product_id.uom_id.id, inside_location.id, move_line.owner_id.id)
+                reset_datetime = loose_reset_by_location.get(inside_location.id)
+                if reset_datetime and package_key not in loose_reset_anchored_keys:
+                    loose_reset_anchored_keys.add(package_key)
+                    reset_quantity = loose_reset_quantities[(inside_location.id, move_line.owner_id.id, move_line.product_id.id, move_line.lot_id.id)]
+                    if abs(reset_quantity) > 0.000001:
+                        reset_date = fields.Datetime.context_timestamp(self.with_context(tz=lifecycle_result["timezone_name"]), reset_datetime).date()
+                        package_event_map[package_key].append({"package": False, "is_loose": True, "move_line": move_line, "event_datetime": reset_datetime, "event_date": reset_date, "direction": "inbound" if reset_quantity > 0 else "outbound", "signed_quantity": reset_quantity, "inside_location": inside_location})
+                if reset_datetime and event_datetime <= reset_datetime:
+                    continue
+                package_event_map[package_key].append({"package": False, "is_loose": True, "move_line": move_line, "event_datetime": event_datetime, "event_date": event_date, "direction": "inbound" if signed_quantity > 0 else "outbound", "signed_quantity": signed_quantity, "inside_location": inside_location})
 
         rows = []
         package_ids = []
@@ -640,7 +757,7 @@ class StockMoveLineHistorySummary(models.Model):
                 event_date = package_event["event_date"]
                 product = move_line.product_id
                 lot = move_line.lot_id
-                uom = move_line.product_uom_id
+                uom = product.uom_id if is_loose else move_line.product_uom_id
                 product_display_name = format_product_template_name(product.product_tmpl_id)
                 product_key = (product.id, lot.id, uom.id)
                 product_data = product_data_map.setdefault(product_key, {
@@ -701,13 +818,13 @@ class StockMoveLineHistorySummary(models.Model):
                     continue
                 period_has_event = True
                 if package_event["direction"] == "inbound":
-                    product_data["inbound_quantity"] += move_line.quantity
+                    product_data["inbound_quantity"] += abs(package_event["signed_quantity"])
                     if not before_active and after_active:
                         if not is_loose:
                             inbound_pallet_count += 1
                         period_interval_start = event_datetime.date()
                 else:
-                    product_data["outbound_quantity"] += move_line.quantity
+                    product_data["outbound_quantity"] += abs(package_event["signed_quantity"])
                     if before_active and not after_active:
                         if not is_loose:
                             outbound_pallet_count += 1
@@ -748,7 +865,7 @@ class StockMoveLineHistorySummary(models.Model):
                     "lot_name": lot.name if lot else move_line.lot_name or "",
                     "planned_quantity": move_line.move_id.product_uom_qty,
                     "reserved_quantity": 0.0,
-                    "done_quantity": move_line.quantity,
+                    "done_quantity": abs(package_event["signed_quantity"]),
                     "uom_name": uom.name or "",
                     "operation_datetime": fields.Datetime.to_string(event_datetime),
                     "source_location_name": move_line.location_id.complete_name or move_line.location_id.display_name or "",
@@ -766,7 +883,7 @@ class StockMoveLineHistorySummary(models.Model):
                 opening_pallet_count = 1 if not is_loose and opening_has_stock else 0
                 if opening_has_stock:
                     period_interval_start = date_from
-            if not opening_has_stock and not period_has_event:
+            if not any(abs(quantity) > 0.000001 for quantity in opening_quantity_map.values()) and not any(abs(data["opening_quantity"]) > 0.000001 for data in product_data_map.values()) and not opening_has_stock and not period_has_event:
                 continue
             if any(quantity > 0.000001 for quantity in quantity_map.values()) and period_interval_start:
                 period_intervals.append((period_interval_start, date_to))
@@ -811,6 +928,8 @@ class StockMoveLineHistorySummary(models.Model):
                 "row_type": "loose" if is_loose else "package",
                 "package_id": package.id if package else False,
                 "package_name": "No Pallet" if is_loose else package.name or "",
+                "loose_location_id": package_events[0]["inside_location"].id if is_loose else False,
+                "loose_owner_id": first_move_line.owner_id.id if is_loose else False,
                 "pallet_no": pallet_no,
                 "product_id": first_move_line.product_id.id if is_loose else False,
                 "product_name": loose_product_name if is_loose else "",
@@ -822,7 +941,7 @@ class StockMoveLineHistorySummary(models.Model):
                 "lifecycle_start_datetime": fields.Datetime.to_string(lifecycle_start_datetime) if lifecycle_start_datetime else "",
                 "first_inbound_order_id": lifecycle_start_inbound_order_id,
                 "consumed_datetime": fields.Datetime.to_string(consumed_datetime) if consumed_datetime else "",
-                "anomaly_message": "",
+                "anomaly_message": _("Negative stock in movement history requires verification.") if any(quantity < -0.000001 for quantity in quantity_map.values()) else _("No verified pre-period clearance baseline; historical loose stock requires verification.") if is_loose and not loose_reset_by_location.get(package_events[0]["inside_location"].id) else "",
                 "inbound_order_names": ", ".join(dict.fromkeys(inbound_order_names)),
                 "outbound_order_names": ", ".join(dict.fromkeys(outbound_order_names)),
                 "inbound_picking_names": ", ".join(dict.fromkeys(inbound_picking_names)),
@@ -837,6 +956,15 @@ class StockMoveLineHistorySummary(models.Model):
                 "stock_line_ids": sorted(stock_line_ids, key=lambda line: (line["product_name"], line["lot_name"], line["uom_name"])),
                 "operation_line_ids": sorted(operation_line_ids, key=lambda line: line["operation_datetime"], reverse=True),
             }
+            if package:
+                package_lifecycle = package_lifecycle_map[package.id]
+                period_events = [event for event in package_lifecycle["events"] if event["event_date"] >= date_from]
+                row["opening_pallet_count"] = int(package_lifecycle["opening_active"])
+                row["inbound_pallet_count"] = sum(not event["before_active"] and event["after_active"] for event in period_events)
+                row["outbound_pallet_count"] = sum(event["before_active"] and not event["after_active"] for event in period_events)
+                row["closing_pallet_count"] = int(package_lifecycle["closing_active"])
+                if any(event.get("is_virtual_clearance") for event in package_lifecycle["events"]):
+                    row["anomaly_message"] = _("Pallet history contains an inferred clearance; product quantities require verification.")
             for summary_name, summary_by_uom in summary_map.items():
                 row[summary_name] = ", ".join(
                     "%s %s" % ("%g" % quantity, uom_name)
@@ -847,9 +975,12 @@ class StockMoveLineHistorySummary(models.Model):
             if package:
                 package_ids.append(package.id)
 
-        if date_to == fields.Date.context_today(self) and rows:
+        if date_to == fields.Date.context_today(self.with_context(tz=lifecycle_result["timezone_name"])):
             current_quantity_map = defaultdict(float)
             reserved_quantity_map = defaultdict(float)
+            loose_current_quantity_map = defaultdict(float)
+            loose_reserved_quantity_map = defaultdict(float)
+            loose_quant_by_key = {}
             if package_ids and filters.get("reconcile_current_quant"):
                 current_quant_domain = [("quantity", "!=", 0), ("package_id", "in", package_ids)]
                 if location_id:
@@ -864,8 +995,29 @@ class StockMoveLineHistorySummary(models.Model):
                 reserved_quants = self.env["stock.quant"].sudo().search(reserved_quant_domain)
                 for quant in reserved_quants:
                     reserved_quantity_map[(quant.package_id.id, quant.product_id.id, quant.lot_id.id)] += quant.reserved_quantity
+            if product_category_id or project_category_ids:
+                loose_quant_domain = [("package_id", "=", False), ("product_id.categ_id", "in", [product_category_id] if product_category_id else project_category_ids), ("location_id", "in", list(location_ids)), "|", ("quantity", "!=", 0), ("reserved_quantity", "!=", 0)]
+                for quant in self.env["stock.quant"].sudo().search(loose_quant_domain):
+                    quant_key = (quant.location_id.id, quant.owner_id.id, quant.product_id.id, quant.lot_id.id)
+                    loose_current_quantity_map[quant_key] += quant.quantity
+                    loose_reserved_quantity_map[quant_key] += quant.reserved_quantity
+                    loose_quant_by_key[quant_key] = quant
+            seen_loose_keys = set()
             for row in rows:
                 if not row["package_id"]:
+                    for stock_line in row["stock_line_ids"]:
+                        quant_key = (row["loose_location_id"], row["loose_owner_id"], stock_line["product_id"], stock_line["lot_id"])
+                        seen_loose_keys.add(quant_key)
+                        current_quantity = loose_current_quantity_map[quant_key]
+                        if filters.get("reconcile_current_quant"):
+                            if abs(stock_line["on_hand_quantity"] - current_quantity) > 0.000001:
+                                row["anomaly_message"] = _("Current quant differs from loose movement history.")
+                            stock_line["on_hand_quantity"] = current_quantity
+                        stock_line["reserved_quantity"] = loose_reserved_quantity_map[quant_key]
+                        stock_line["available_quantity"] = stock_line["on_hand_quantity"] - stock_line["reserved_quantity"]
+                        stock_line["reservation_note"] = ""
+                    if filters.get("reconcile_current_quant"):
+                        row["lifecycle_state"] = "active" if any(stock_line["on_hand_quantity"] > 0.000001 for stock_line in row["stock_line_ids"]) else "consumed"
                     continue
                 current_quant_differs = False
                 movement_quantity_map = {}
@@ -897,6 +1049,18 @@ class StockMoveLineHistorySummary(models.Model):
                             row["outbound_pallet_count"] += 1
                         row["consumed_datetime"] = fields.Datetime.to_string(blind_stock_count_reset_datetime)
                         row["anomaly_message"] = _("Blind stock count reset time was used.")
+            if filters.get("reconcile_current_quant"):
+                for quant_key in set(loose_quant_by_key) - seen_loose_keys:
+                    quant = loose_quant_by_key[quant_key]
+                    current_quantity = loose_current_quantity_map[quant_key]
+                    reserved_quantity = loose_reserved_quantity_map[quant_key]
+                    if not current_quantity and not reserved_quantity:
+                        continue
+                    product_name = format_product_template_name(quant.product_id.product_tmpl_id)
+                    uom_name = quant.product_id.uom_id.name or ""
+                    location_name = quant.location_id.complete_name or quant.location_id.display_name or ""
+                    stock_line = {"product_id": quant.product_id.id, "product_name": product_name, "product_code": quant.product_id.barcode or quant.product_id.default_code or "", "lot_id": quant.lot_id.id, "lot_name": quant.lot_id.name or "", "uom_name": uom_name, "opening_quantity": 0.0, "inbound_quantity": 0.0, "outbound_quantity": 0.0, "on_hand_quantity": current_quantity, "reserved_quantity": reserved_quantity, "available_quantity": current_quantity - reserved_quantity, "reservation_note": "", "closing_location_name": location_name}
+                    rows.append({"row_type": "loose", "package_id": False, "package_name": "No Pallet", "loose_location_id": quant.location_id.id, "loose_owner_id": quant.owner_id.id, "pallet_no": "", "product_id": quant.product_id.id, "product_name": product_name, "lot_name": quant.lot_id.name or "", "uom_name": uom_name, "lot_summary": quant.lot_id.name or "", "closing_location_name": location_name, "lifecycle_state": "active" if current_quantity > 0.000001 else "consumed", "lifecycle_start_datetime": "", "first_inbound_order_id": False, "consumed_datetime": "", "anomaly_message": _("Current loose stock has no matching movement history; opening and period quantities require verification."), "inbound_order_names": "", "outbound_order_names": "", "inbound_picking_names": "", "outbound_picking_names": "", "picking_state_summary": "", "opening_pallet_count": 0, "inbound_pallet_count": 0, "outbound_pallet_count": 0, "closing_pallet_count": 0, "period_stock_days": 0, "closing_age_days": 0, "opening_product_summary": "", "inbound_product_summary": "", "outbound_product_summary": "", "closing_product_summary": "%g %s" % (current_quantity, uom_name), "stock_line_ids": [stock_line], "operation_line_ids": []})
         rows = [row for row in rows if not row.get("exclude_after_blind_stock_count_reset")]
         return dict(lifecycle_result, movement_rows=sorted(rows, key=lambda row: (row["lifecycle_start_datetime"], row["package_name"]), reverse=True))
 

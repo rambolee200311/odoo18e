@@ -35,6 +35,7 @@
                             <field name="used_transport_pallet_count" readonly="1"/>
                             <field name="total_outbound_pallet_count" readonly="1"/>
                             <field name="new_transport_pallet_usage_count" readonly="1"/>
+                            <field name="reused_existing_pallet_count" readonly="1"/>
                             <field name="direct_outbound_pallet_count" readonly="1"/>
                             <field name="whole_and_loose_transport_pallet_count" readonly="1"/>
                         </group>
@@ -52,6 +53,8 @@
                                     <field name="name" readonly="1"/>
                                     <field name="barcode" readonly="1"/>
                                     <field name="reference" readonly="1"/>
+                                    <field name="vas_transport_pallet_batch_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="vas_transport_pallet_state" readonly="1"/>
                                 </list>
                             </field>
                         </page>

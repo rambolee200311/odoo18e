@@ -11,11 +11,11 @@ from .charge_item import OPERATION_TYPE
 
 OUTBOUND_PALLET_QUANTITY_SOURCE = [
     ("palletizing_count", "Palletizing Count"),
-    ("new_transport_pallet_usage_count", "New Transport Pallet Usage Count"),
+    ("new_transport_pallet_usage_count", "Transport Pallet Usage Count"),
     ("total_outbound_pallet_count", "Total Outbound Pallet Count"),
 ]
 
-STORAGE_CHARGE_ROLE = [("reserved_capacity", "Reserved Capacity Base Fee"), ("excess", "Excess Fee")]
+STORAGE_CHARGE_ROLE = [("reserved_capacity", "Reserved Capacity Base Fee"), ("excess", "Excess Fee"), ("direct_pallet", "Direct Pallet Fee")]
 STORAGE_BILLING_UNIT = [("pallet_day", "Pallet Day"), ("pallet_week", "Pallet Week")]
 STORAGE_PRICE_MODE = [("fixed", "Fixed"), ("tiered", "Tiered")]
 
@@ -71,6 +71,31 @@ class ChargeQuotation(models.Model):
                 continue
             base_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "reserved_capacity")
             excess_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "excess")
+            direct_lines = storage_lines.filtered(lambda line: line.storage_charge_role == "direct_pallet")
+            if direct_lines:
+                if base_lines or excess_lines:
+                    raise ValidationError(_("Direct pallet storage pricing cannot be mixed with reserved-capacity or excess storage pricing."))
+                direct_units = set(direct_lines.mapped("storage_billing_unit"))
+                direct_modes = set(direct_lines.mapped("storage_price_mode"))
+                if len(direct_units) != 1 or not direct_units.issubset({"pallet_day", "pallet_week"}) or len(direct_modes) != 1 or not direct_modes.issubset({"fixed", "tiered"}):
+                    raise ValidationError(_("Direct pallet storage pricing requires one billing unit and one price mode."))
+                direct_mode = next(iter(direct_modes))
+                if direct_mode == "fixed":
+                    if len(direct_lines) != 1 or any(line.storage_reserved_pallet_count or line.storage_minimum_quantity or line.storage_maximum_quantity for line in direct_lines):
+                        raise ValidationError(_("Fixed direct pallet pricing requires exactly one line without capacity or tier ranges."))
+                else:
+                    tier_lines = direct_lines.sorted(key=lambda line: (line.storage_minimum_quantity, line.id))
+                    expected_minimum = 0
+                    for index, line in enumerate(tier_lines):
+                        if line.storage_minimum_quantity != expected_minimum or line.storage_reserved_pallet_count:
+                            raise ValidationError(_("Direct pallet storage tiers must be continuous, start at 0, and have no reserved capacity."))
+                        if line.storage_maximum_quantity:
+                            if line.storage_maximum_quantity < line.storage_minimum_quantity or index == len(tier_lines) - 1:
+                                raise ValidationError(_("Only the final direct pallet storage tier may have no maximum quantity."))
+                            expected_minimum = line.storage_maximum_quantity + 1
+                        elif index != len(tier_lines) - 1:
+                            raise ValidationError(_("Only the final direct pallet storage tier may have no maximum quantity."))
+                continue
             if len(base_lines) != 1:
                 raise ValidationError(_("Storage pricing requires exactly one active reserved-capacity base-fee line."))
             base_line = base_lines[0]
@@ -220,5 +245,7 @@ class ChargeQuotationLine(models.Model):
             if rec.storage_charge_role == "reserved_capacity":
                 if rec.storage_price_mode != "fixed" or rec.storage_reserved_pallet_count <= 0 or rec.storage_minimum_quantity or rec.storage_maximum_quantity:
                     raise ValidationError(_("Reserved-capacity base fee must use Fixed price, a positive capacity, and no tier range."))
-            elif rec.storage_billing_unit not in {"pallet_day", "pallet_week"} or rec.storage_price_mode != "tiered" or rec.storage_reserved_pallet_count or rec.storage_minimum_quantity < 0 or rec.storage_maximum_quantity and rec.storage_maximum_quantity < rec.storage_minimum_quantity:
+            elif rec.storage_charge_role == "excess" and (rec.storage_billing_unit not in {"pallet_day", "pallet_week"} or rec.storage_price_mode != "tiered" or rec.storage_reserved_pallet_count or rec.storage_minimum_quantity < 0 or rec.storage_maximum_quantity and rec.storage_maximum_quantity < rec.storage_minimum_quantity):
                 raise ValidationError(_("Excess storage fee must use Pallet Day or Pallet Week, Tiered price, and a valid tier range."))
+            elif rec.storage_charge_role == "direct_pallet" and (rec.storage_billing_unit not in {"pallet_day", "pallet_week"} or rec.storage_price_mode not in {"fixed", "tiered"} or rec.storage_reserved_pallet_count or rec.storage_minimum_quantity < 0 or rec.storage_maximum_quantity and rec.storage_maximum_quantity < rec.storage_minimum_quantity or rec.storage_price_mode == "fixed" and (rec.storage_minimum_quantity or rec.storage_maximum_quantity)):
+                raise ValidationError(_("Direct pallet storage fees require Pallet Day or Pallet Week, a valid price mode, no reserved capacity, and valid tier ranges."))

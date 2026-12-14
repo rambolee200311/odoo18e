@@ -114,10 +114,10 @@
         <field name="inherit_id" ref="stock_barcode_lite.view_chenyang_chemical_inbound_order_form_inherit"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_print_system_pallet_labels']" position="attributes">
-                <attribute name="invisible">project_package_generation_mode == 'none'</attribute>
+                <attribute name="invisible">project_package_generation_mode in ('none', 'virtual_pallet')</attribute>
             </xpath>
             <xpath expr="//page[.//field[@name='inbound_order_product_ids']]" position="after">
-                <page string="Actual Pallets" invisible="project_pallet_structure_mode != 'unknown'">
+                <page string="Actual Pallets" invisible="project_pallet_structure_mode != 'unknown' or project_package_generation_mode == 'virtual_pallet'">
                     <field name="actual_pallet_structure_validated" invisible="1"/>
                     <field name="actual_pallet_difference_confirmed" invisible="1"/>
                     <field name="actual_pallet_structure_locked" invisible="1"/>

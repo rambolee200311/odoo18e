@@ -74,6 +74,47 @@ class StockPicking(models.Model):
         self.update_sunrise_inbound_pallet_locations()
         return result
 
+    def action_prepare_outbound_palletization_from_pda(self):
+        results = []
+        for rec in self:
+            if rec.picking_type_code != "outgoing" or not rec.project_id.outbound_palletization_enabled:
+                results.append(rec.button_validate())
+                continue
+            if rec.state in ("done", "cancel") or not rec.outbound_order_id:
+                raise UserError(_("An active outbound picking linked to an outbound order is required."))
+            vas_order_model = self.env["wd.vas.order"]
+            outbound_order = rec.outbound_order_id
+            vas_order_model.lock_warehouse_order(outbound_order)
+            if rec.outbound_preparation_state != "prepared":
+                validation_result = rec.button_validate()
+                rec.invalidate_recordset(["state", "outbound_preparation_state"])
+                if rec.outbound_preparation_state != "prepared":
+                    results.append(validation_result)
+                    continue
+            picking_model = self.env["stock.picking"]
+            active_picking_ids = picking_model.sudo().search([("outbound_order_id", "=", outbound_order.id), ("picking_type_id.code", "=", "outgoing"), ("state", "not in", ("done", "cancel"))], order="id").ids
+            unprepared_pickings = picking_model.browse(active_picking_ids).filtered(lambda picking: picking.outbound_preparation_state != "prepared")
+            if unprepared_pickings:
+                results.append({"success": True, "outbound_preparation_state": "prepared", "next_action": "wait_for_pickings", "pending_picking_ids": unprepared_pickings.ids})
+                continue
+            vas_order_ids = vas_order_model.sudo().search([("order_type", "=", "outbound"), ("outbound_order_id", "=", outbound_order.id), ("state", "=", "draft")], order="id desc", limit=1).ids
+            vas_order = vas_order_model.browse(vas_order_ids)
+            if vas_order:
+                vas_order.check_access_rights("write")
+                vas_order.check_access_rule("write")
+            else:
+                vas_order = vas_order_model.create({"order_type": "outbound", "warehouse_order_billno": outbound_order.billno})
+                vas_order.action_bind_warehouse_order("outbound", outbound_order.billno)
+            operation_type_ids = self.env["wd.vas.operation.type"].sudo().search([("active", "=", True), ("is_outbound_palletization", "=", True)], limit=1).ids
+            if not operation_type_ids:
+                raise UserError(_("Configure an active outbound palletization operation type before preparing this picking."))
+            operation_type = self.env["wd.vas.operation.type"].browse(operation_type_ids)
+            if not vas_order.line_ids.filtered(lambda line: line.operation_type_id.is_outbound_palletization):
+                self.env["wd.vas.order.line"].create({"order_id": vas_order.id, "operation_type_id": operation_type.id, "unit": operation_type.unit, "quantity_time": 0})
+            palletization_result = vas_order.action_start_outbound_palletization()
+            results.append({"success": True, "outbound_preparation_state": "prepared", "next_action": "open_palletization", "vas_order_id": vas_order.id, "palletization_id": palletization_result["palletization_id"], "palletization_state": palletization_result["state"]})
+        return results[0] if len(results) == 1 else results
+
     def update_sunrise_inbound_pallet_locations(self):
         move_line_model = self.env["stock.move.line"].sudo()
         pallet_model = self.env["world.depot.inbound.order.product"]
