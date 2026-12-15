@@ -52,7 +52,7 @@ export class VasPdaAction extends Component {
             this.state.operationTypes = await this.orm.searchRead(
                 "wd.vas.operation.type",
                 [["active", "=", true]],
-                ["id", "name", "unit", "is_outbound_palletization"],
+                ["id", "name", "unit", "warehouse_order_type", "is_outbound_palletization"],
                 { order: "sequence, name" }
             );
             const actionContext = this.props.action.context || {};
@@ -94,8 +94,12 @@ export class VasPdaAction extends Component {
         return this.state.order?.order_type === "outbound";
     }
 
+    get availableOperationTypes() {
+        return (this.state.operationTypes || []).filter((item) => !item.warehouse_order_type || item.warehouse_order_type === this.state.orderType);
+    }
+
     get isLineDraftOutboundPalletization() {
-        return this.state.operationTypes.some((item) => item.id === Number(this.state.lineDraft.operationTypeId) && item.is_outbound_palletization);
+        return (this.state.operationTypes || []).some((item) => item.id === Number(this.state.lineDraft.operationTypeId) && item.is_outbound_palletization);
     }
 
     async resolveWarehouseOrder(showWarning = true) {
@@ -176,13 +180,7 @@ export class VasPdaAction extends Component {
         );
         this.state.lines = lines.map((line) => {
             const operationTypeId = line.operation_type_id?.[0];
-            const operationTypes = this.state.operationTypes.some(
-                (item) => item.id === operationTypeId
-            ) ? this.state.operationTypes : [{
-                id: operationTypeId,
-                name: line.operation_type_id?.[1],
-                unit: line.unit,
-            }, ...this.state.operationTypes];
+            const operationTypes = this.availableOperationTypes;
             return {
                 ...line,
                 operationTypeId: operationTypeId?.toString() || "",
@@ -262,7 +260,7 @@ export class VasPdaAction extends Component {
     }
 
     onLineOperationTypeChange(line, event) {
-        const operationType = (line.operationTypes || this.state.operationTypes).find(
+        const operationType = (line.operationTypes || this.availableOperationTypes).find(
             (item) => item.id === Number(event.target.value)
         );
         line.operationTypeId = event.target.value;

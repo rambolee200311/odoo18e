@@ -22,6 +22,7 @@ class VasOperationType(models.Model):
     note = fields.Text(string='Note')
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
+    warehouse_order_type = fields.Selection([('inbound', 'Inbound'), ('outbound', 'Outbound'), ('transfer', 'Internal Transfer')], string='Warehouse Order Type', index=True)
     is_outbound_palletization = fields.Boolean(string='Outbound Palletization', default=False, index=True)
 
     def init(self):

@@ -9,6 +9,7 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="unit"/>
+                <field name="warehouse_order_type"/>
                 <field name="charge_item_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="is_outbound_palletization"/>
                 <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
@@ -28,6 +29,7 @@
                         <field name="name"/>
                         <field name="code"/>
                         <field name="unit"/>
+                        <field name="warehouse_order_type"/>
                         <field name="is_outbound_palletization"/>
                         <field name="charge_item_id" invisible="is_outbound_palletization" options="{'no_create': True, 'no_open': True}"/>
                         <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
@@ -48,6 +50,7 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="unit"/>
+                <field name="warehouse_order_type"/>
                 <field name="charge_item_id"/>
                 <field name="currency_id"/>
                 <field name="note"/>
