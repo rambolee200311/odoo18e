@@ -10,9 +10,24 @@
                          style="padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;">
                         <div class="card o_kanban_record"
                              style="padding: 16px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; background: #f8f9fa;"><h3>
-                            Shipping Line Agent</h3><p>Total: <field name="shipping_agent_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object"
+                            船公司</h3><p>合计：<field name="shipping_line_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object"
+                                                            string="待处理" class="btn btn-primary"
+                                                            context="{'contact_role_code': 'shipping_line', 'contact_role_name': '船公司'}"/></div>
+                        <div class="card o_kanban_record"
+                             style="padding: 16px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; background: #f8f9fa;"><h3>
+                            空运公司</h3><p>合计：<field name="airline_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object"
+                                                            string="待处理" class="btn btn-primary"
+                                                            context="{'contact_role_code': 'airline', 'contact_role_name': '空运公司'}"/></div>
+                        <div class="card o_kanban_record"
+                             style="padding: 16px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; background: #f8f9fa;"><h3>
+                            Shipping Agent / Vessel Agent</h3><p>Total: <field name="shipping_agent_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object"
                                                             string="Open" class="btn btn-primary"
-                                                            context="{'contact_role_code': 'shipping_agent', 'contact_role_name': 'Shipping Line Agent'}"/></div>
+                                                            context="{'contact_role_code': 'shipping_agent', 'contact_role_name': 'Shipping Agent / Vessel Agent'}"/></div>
+                        <div class="card o_kanban_record"
+                             style="padding: 16px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; background: #f8f9fa;"><h3>
+                            地面代理</h3><p>合计：<field name="ground_agent_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object"
+                                                            string="待处理" class="btn btn-primary"
+                                                            context="{'contact_role_code': 'ground_agent', 'contact_role_name': '地面代理'}"/></div>
                         <div class="card o_kanban_record"
                              style="padding: 16px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; background: #f8f9fa;"><h3>
                             Exporter</h3><p>Total: <field name="exporter_count" readonly="1"/></p><button name="action_open_contacts_by_role" type="object" string="Open"

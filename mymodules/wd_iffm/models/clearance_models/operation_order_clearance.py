@@ -77,7 +77,7 @@ class OperationOrderClearance(models.Model):
                                                  related="statement_period_id.state", store=True)
     handover_id = fields.Many2one("operation.order.handover", string="Handover")
 
-    shipping_line_id = fields.Many2one("res.partner",related="waybill_id.shipping", string="Shipping Line")
+    shipping_line_id = fields.Many2one("res.partner", related="waybill_id.shipping", string="Carrier")
     voyage_no = fields.Char(string="Voyage No.", index=True)
     shipper = fields.Many2one("res.partner", related='waybill_id.shipper', string="Shipper/Exporter")#装
     consignee = fields.Many2one("res.partner",related='waybill_id.consignee', string="Consignee/Importer")#卸
@@ -700,7 +700,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
 
     clearance_id = fields.Many2one("operation.order.clearance", string="Clearance", index=True)
     customs_broker_id = fields.Many2one("res.partner", string="Clearance broker", index=True)
-    vendor_partner_id = fields.Many2one("res.partner", string="Vendor (Shipping Line / Agent)",
+    vendor_partner_id = fields.Many2one("res.partner", string="Freight Forwarder",
                                         related='clearance_id.shipping_line_id', ondelete="restrict", store=True, index=True)
     vendor_invoice_id = fields.Many2one("account.move", string="Vendor Invoice (Optional)", ondelete="set null",
                                         index=True)
@@ -738,6 +738,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         [("draft", "Draft"), ("paying", "Paying"), ("paid", "Paid")],
         string="Payment State", default="draft", required=True, index=True)
     vendor_invoice_num = fields.Char(string="Vendor Invoice No")
+    reference = fields.Char(string="Reference")
     vendor_invoice_attachment_ids = fields.Many2many(
         "ir.attachment", "clearance_invoice_vendor_attachment_rel",
         "invoice_line_id", "attachment_id",
@@ -945,7 +946,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
                 "invoice_date": rec.invoice_date or fields.Date.context_today(rec),
                 "currency_id": rec.currency_id.id,
                 "journal_id": journal.id,
-                "ref": f"{rec.clearance_id.name}/{rec.id}",
+                "ref": rec.reference or f"{rec.clearance_id.name}/{rec.id}",
                 "waybill_bill_number": waybill_bill_number,
                 "project_id": rec.clearance_id.project_id.id,
                 "invoice_no": rec.vendor_invoice_num,

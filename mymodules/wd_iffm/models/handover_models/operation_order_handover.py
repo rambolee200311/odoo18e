@@ -66,7 +66,7 @@ class OperationOrderHandover(models.Model):
 
 
 
-    shipping_line_id = fields.Many2one("res.partner",related="waybill_id.shipping", string="Shipping Line")
+    shipping_line_id = fields.Many2one("res.partner", related="waybill_id.shipping", string="Carrier")
     voyage_no = fields.Char(string="Voyage No.", index=True)
     shipper = fields.Many2one("res.partner", related='waybill_id.shipper', string="Shipper/Exporter")#装
     consignee = fields.Many2one("res.partner",related='waybill_id.consignee', string="Consignee/Importer")#卸
@@ -452,7 +452,8 @@ class OperationOrderHandoverInvoiceLine(models.Model):
     _order = "id desc"
 
     handover_id = fields.Many2one("operation.order.handover", string="Handover", index=True)
-    shipping_line_id = fields.Many2one("res.partner", string="Vendor (Shipping Line / Agent)", domain=[("is_shipping_agent", "=", True)], index=True)
+    transport_mode = fields.Selection(related="handover_id.waybill_id.transport_mode", string="Transport Mode", store=True, readonly=True, index=True)
+    shipping_line_id = fields.Many2one("res.partner", string="Freight Forwarder", index=True)
     vendor_invoice_id = fields.Many2one("account.move", string="Vendor Invoice (Optional)", ondelete="set null", index=True)
     invoice_date = fields.Date(string="Invoice Date",required=True, default=fields.Date.context_today)
     currency_id = fields.Many2one("res.currency", string="Currency", required=True, index=True,
@@ -549,6 +550,14 @@ class OperationOrderHandoverInvoiceLine(models.Model):
     def onchange_shipping_line_id(self):
         for rec in self:
             rec.receipt_company_id = rec.shipping_line_id
+
+    @api.constrains("handover_id", "transport_mode", "shipping_line_id")
+    def check_vendor_agent_role(self):
+        for rec in self:
+            if rec.shipping_line_id and rec.transport_mode == "sea" and not rec.shipping_line_id.is_shipping_agent:
+                raise ValidationError(_("Sea freight handover vendors must be shipping agents or vessel agents."))
+            if rec.shipping_line_id and rec.transport_mode == "air" and not rec.shipping_line_id.is_ground_agent:
+                raise ValidationError(_("Air freight handover vendors must be ground agents."))
 
     def action_apply_vendor_cost_quotation(self):
         for rec in self:

@@ -110,7 +110,8 @@
                             <!-- Vendor Invoice Lines -->
                             <field name="invoice_line_ids" readonly="state == 'close'" context="{'default_handover_id': id}">
                                 <list>
-                                    <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="transport_mode" column_invisible="1"/>
+                                    <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}" domain="transport_mode == 'sea' and [('is_shipping_agent', '=', True)] or [('is_ground_agent', '=', True)]"/>
                                     <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="vendor_invoice_num"/>
@@ -246,7 +247,8 @@
                             <!-- Vendor Invoice Lines -->
                             <field name="invoice_line_ids" readonly="state == 'close'" context="{'default_handover_id': id}">
                                 <list>
-                                    <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="transport_mode" column_invisible="1"/>
+                                    <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}" domain="transport_mode == 'sea' and [('is_shipping_agent', '=', True)] or [('is_ground_agent', '=', True)]"/>
                                     <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="vendor_invoice_num"/>

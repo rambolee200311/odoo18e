@@ -7,6 +7,7 @@
             <list class="o_waybill_list">
                 <field name="billno"/>
                 <field name="project"/>
+                <field name="transport_mode"/>
                 <field name="bl_number"/>
                 <field name="eta"/>
                 <field name="state"/>
@@ -112,8 +113,9 @@
                             <field name="reference_number" readonly="state!='new'"/>
                             <field name="hs_code_qty" readonly="state != 'new'"/>
                             <field name="container_qty" readonly="1"/>
-                            <field name="shipping" readonly="state!='new'" required="1"
-                                   domain="[('is_shipping_line','=',True)]" options="{'no_create': True}"/>
+                            <field name="transport_mode" readonly="state != 'new'" required="1"/>
+                            <field name="shipping" readonly="state != 'new'" required="1"
+                                   domain="transport_mode == 'sea' and [('is_shipping_line', '=', True)] or [('is_airline', '=', True)]" options="{'no_create': True, 'no_open': True}"/>
                             <field name="shipper" readonly="state!='new'" domain="[('is_exporter','=',True)]"
                                    invisible="1"/>
                             <field name="voyage_no" readonly="state!='new'" invisible="1"/>
@@ -223,7 +225,8 @@
                                         <field name="handover_payable_state" widget="statusbar" statusbar_visible="not_applied,paying,paid" readonly="1"/>
                                         <field name="handover_invoice_lines" context="{'default_handover_id': handover_id}" readonly="handover_status == 'close'">
                                             <list>
-                                                <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                                <field name="transport_mode" column_invisible="1"/>
+                                                <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}" domain="transport_mode == 'sea' and [('is_shipping_agent', '=', True)] or [('is_ground_agent', '=', True)]"/>
                                                 <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="vendor_invoice_num"/>
@@ -299,6 +302,7 @@
                                                 <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="vendor_invoice_num"/>
+                                                <field name="reference"/>
                                                 <field name="vendor_invoice_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="clearance_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="invoice_date"/>
@@ -382,7 +386,8 @@
                                         <field name="selected_child_handover_payable_state" widget="statusbar" statusbar_visible="not_applied,paying,paid" readonly="1"/>
                                         <field name="selected_child_handover_invoice_lines" context="{'default_handover_id': selected_child_handover_id}" readonly="selected_child_handover_status == 'close'">
                                             <list>
-                                                <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                                <field name="transport_mode" column_invisible="1"/>
+                                                <field name="shipping_line_id" options="{'no_create': True, 'no_open': True}" domain="transport_mode == 'sea' and [('is_shipping_agent', '=', True)] or [('is_ground_agent', '=', True)]"/>
                                                 <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="vendor_invoice_num"/>
@@ -471,6 +476,7 @@
                                                 <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="vendor_invoice_num"/>
+                                                <field name="reference"/>
                                                 <field name="vendor_invoice_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="clearance_id" options="{'no_create': True, 'no_open': True}"/>
                                                 <field name="invoice_date"/>
