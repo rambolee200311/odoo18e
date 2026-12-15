@@ -96,7 +96,7 @@ class InboundOrder(models.Model):
 
     def action_confirm(self):
         for rec in self:
-            if rec.project.pallet_structure_mode == "unknown":
+            if rec.project.pallet_structure_mode == "unknown" and rec.project_package_generation_mode != "virtual_pallet":
                 rec.check_actual_pallet_structure_validated()
             elif rec.project_package_generation_mode == "inbound":
                 package_ids = set()
@@ -158,7 +158,7 @@ class InboundOrder(models.Model):
                 if pallet_missing_fields:
                     raise UserError(_("Sunrise inbound pallet line %s is missing required fields: %s") % (pallet_index, ", ".join(pallet_missing_fields)))
 
-                if rec.project_package_generation_mode == "none" and pallet_line.package_id:
+                if rec.project_package_generation_mode in ("none", "virtual_pallet") and pallet_line.package_id:
                     raise UserError(
                         _('Pallet "%s" has a package although Package Generation Mode is No Package.')
                         % pallet_line.pallet_no
@@ -561,7 +561,7 @@ class InboundOrder(models.Model):
                         % pallet_line.pallet_no
                     )
 
-                if record.project_package_generation_mode == "none" and pallet_line.package_id:
+                if record.project_package_generation_mode in ("none", "virtual_pallet") and pallet_line.package_id:
                     raise UserError(
                         _('Pallet "%s" has a package although Package Generation Mode is No Package.')
                         % pallet_line.pallet_no
@@ -679,7 +679,7 @@ class InboundOrder(models.Model):
                 if generation_mode == "picking" and not package:
                     package = pallet_line.create_sunrise_package()
                     created_package_count += 1
-                if generation_mode == "none" and package:
+                if generation_mode in ("none", "virtual_pallet") and package:
                     raise UserError(
                         _('Pallet "%s" has a package although Package Generation Mode is No Package.')
                         % pallet_line.pallet_no
