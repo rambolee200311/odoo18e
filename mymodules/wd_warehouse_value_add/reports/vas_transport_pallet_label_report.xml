@@ -39,10 +39,12 @@
                     <div class="vas-transport-pallet-label-title">Transport Pallet</div>
                     <div class="vas-transport-pallet-label-name" t-esc="package.name"/>
                     <table class="vas-transport-pallet-label-info">
-                        <tr><td class="label">Palletization No.</td><td t-esc="package.vas_outbound_palletization_id.name or ''"/></tr>
-                        <tr><td class="label">Work Order</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.name or ''"/></tr>
-                        <tr><td class="label">Order No.</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.source_document_number or package.reference or ''"/></tr>
-                        <tr><td class="label">Project</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.project_id.display_name or ''"/></tr>
+                        <tr t-if="package.is_vas_transport_pallet"><td class="label">Pallet Batch</td><td t-esc="package.vas_transport_pallet_batch_id.name or ''"/></tr>
+                        <tr t-if="package.is_vas_transport_pallet"><td class="label">Pallet Status</td><td t-esc="package.vas_transport_pallet_state or ''"/></tr>
+                        <tr t-if="not package.is_vas_transport_pallet"><td class="label">Palletization No.</td><td t-esc="package.vas_outbound_palletization_id.name or ''"/></tr>
+                        <tr t-if="not package.is_vas_transport_pallet"><td class="label">Work Order</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.name or ''"/></tr>
+                        <tr t-if="not package.is_vas_transport_pallet"><td class="label">Order No.</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.source_document_number or package.reference or ''"/></tr>
+                        <tr t-if="not package.is_vas_transport_pallet"><td class="label">Project</td><td t-esc="package.vas_outbound_palletization_id.vas_order_id.project_id.display_name or ''"/></tr>
                     </table>
                     <div class="vas-transport-pallet-label-barcode" t-if="package.barcode">
                         <div t-field="package.barcode" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 320, 'height': 320, 'img_style': 'width:220px;height:220px;'}"/>

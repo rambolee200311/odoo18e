@@ -30,6 +30,10 @@ class StockPalletDetailReport(models.Model):
     inbound_pallet_count = fields.Integer(string="Inbound Pallets", readonly=True, copy=False)
     outbound_pallet_count = fields.Integer(string="Outbound Pallets", readonly=True, copy=False)
     closing_pallet_count = fields.Integer(string="Closing Pallets", readonly=True, copy=False)
+    opening_product_summary = fields.Float(string="Opening Product Quantity", readonly=True, copy=False)
+    inbound_product_summary = fields.Float(string="Inbound Product Quantity", readonly=True, copy=False)
+    outbound_product_summary = fields.Float(string="Outbound Product Quantity", readonly=True, copy=False)
+    closing_product_summary = fields.Float(string="Closing Product Quantity", readonly=True, copy=False)
     line_ids = fields.One2many("stock.pallet.detail.report.line", "report_id", string="Detail Lines", readonly=True, copy=False)
 
     warehouse_id = fields.Many2one("stock.warehouse", string="Warehouse", required=True, ondelete="restrict", copy=False, index=True)
@@ -96,7 +100,7 @@ class StockPalletDetailReport(models.Model):
                 storage_week_count = 0
                 if lifecycle_start_datetime:
                     start_date = fields.Datetime.context_timestamp(rec, lifecycle_start_datetime).date()
-                    end_date = fields.Datetime.context_timestamp(rec, consumed_datetime).date() if consumed_datetime else rec.date_to if row["lifecycle_state"] == "consumed" else fields.Datetime.context_timestamp(rec, fields.Datetime.now()).date()
+                    end_date = fields.Datetime.context_timestamp(rec, consumed_datetime).date() if consumed_datetime else rec.date_to
                     start_week_date = start_date - timedelta(days=start_date.weekday())
                     end_week_date = end_date - timedelta(days=end_date.weekday())
                     storage_week_count = max(1, (end_week_date - start_week_date).days // 7 + 1)
@@ -147,6 +151,10 @@ class StockPalletDetailReport(models.Model):
                 "inbound_pallet_count": sum(row["inbound_pallet_count"] for row in row_data_list),
                 "outbound_pallet_count": sum(row["outbound_pallet_count"] for row in row_data_list),
                 "closing_pallet_count": sum(row["closing_pallet_count"] for row in row_data_list),
+                "opening_product_summary": sum(sum(stock_line["opening_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "inbound_product_summary": sum(sum(stock_line["inbound_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "outbound_product_summary": sum(sum(stock_line["outbound_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
+                "closing_product_summary": sum(sum(stock_line["on_hand_quantity"] for stock_line in row["stock_line_ids"]) for row in row_data_list),
             })
         return True
 
@@ -181,7 +189,7 @@ class StockPalletDetailReport(models.Model):
                 headers = ["Row Type", "Package", "Inbound Reference", "Product", "Product Code", "SN / Lot", "Unit", "Cutoff / Last Location", "Opening Quantity", "Inbound Quantity", "Outbound Quantity", "Closing Quantity", "Reserved Quantity", "Available Quantity", "Reservation Note"]
                 row_type_label_map = dict(report_line_model._fields["row_type"].selection)
                 stock_lines = stock_line_model.search([("report_line_id.report_id", "=", rec.id)], order="report_line_id, product_id, lot_id, id")
-                rows = [[row_type_label_map.get(line.report_line_id.row_type, ""), line.report_line_id.package_id.name or "", line.report_line_id.inbound_reference or "", line.product_name or "", line.product_code or "", line.lot_name or "", line.uom_name or "", line.closing_location_name or "", line.opening_quantity, line.inbound_quantity, line.outbound_quantity, line.on_hand_quantity, line.reserved_quantity, line.available_quantity, line.reservation_note or ""] for line in stock_lines]
+                rows = [[row_type_label_map.get(line.report_line_id.row_type, ""), line.report_line_id.package_id.name or "", line.report_line_id.inbound_reference or "", line.product_name or "", line.product_code or "", line.lot_name or "", line.uom_name or "", line.closing_location_name or "", line.opening_quantity, line.inbound_quantity, line.outbound_quantity, line.on_hand_quantity, line.reserved_quantity if not line.reservation_note else "", line.available_quantity if not line.reservation_note else "", line.reservation_note or ""] for line in stock_lines]
             elif export_type == "operation":
                 sheet_name = "Operations"
                 file_prefix = "Pallet_Detail_Stock_Operations"
@@ -208,6 +216,15 @@ class StockPalletDetailReport(models.Model):
             worksheet.merge_range(2, 1, 2, 3, "%s to %s" % (rec.date_from or "", rec.date_to or ""), value_format)
             worksheet.write(3, 0, "Location", label_format)
             worksheet.merge_range(3, 1, 3, 3, rec.location_id.complete_name or rec.warehouse_id.view_location_id.complete_name or _("All Internal Locations"), value_format)
+            if export_type == "summary":
+                worksheet.write(4, 0, "Opening Product Quantity", label_format)
+                worksheet.write_number(4, 1, rec.opening_product_summary or 0.0, number_format)
+                worksheet.write(4, 2, "Inbound Product Quantity", label_format)
+                worksheet.write_number(4, 3, rec.inbound_product_summary or 0.0, number_format)
+                worksheet.write(4, 4, "Outbound Product Quantity", label_format)
+                worksheet.write_number(4, 5, rec.outbound_product_summary or 0.0, number_format)
+                worksheet.write(4, 6, "Closing Product Quantity", label_format)
+                worksheet.write_number(4, 7, rec.closing_product_summary or 0.0, number_format)
             worksheet.write_row(5, 0, headers, header_format)
             worksheet.freeze_panes(6, 0)
             worksheet.autofilter(5, 0, 5 + len(rows), len(headers) - 1)

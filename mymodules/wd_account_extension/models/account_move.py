@@ -58,6 +58,8 @@ class AccountMoveLine(models.Model):
     project_id = fields.Many2one(related="move_id.project_id", string="Project", store=True, readonly=True, index=True)
     invoice_no = fields.Char(related="move_id.invoice_no", string="Invoice No", store=True, readonly=True, index=True)
     eta = fields.Date(related="move_id.eta", string="ETA", store=True, readonly=True, index=True)
+    move_status_in_payment = fields.Selection(related="move_id.status_in_payment", string="Status", store=True, readonly=True)
+    move_invoice_date_due = fields.Date(related="move_id.invoice_date_due", string="Invoice Due Date", store=True, readonly=True)
 
     def action_export_vendor_bill_line_xlsx(self):
         if not self:

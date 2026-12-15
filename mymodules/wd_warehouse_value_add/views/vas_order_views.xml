@@ -33,8 +33,6 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_transport_pallet_create_wizard" type="object" string="Create Transport Pallets" class="oe_stat_button" icon="fa-plus-square" invisible="not has_outbound_palletization_operation or state == 'cancelled'"/>
-                        <button name="action_print_transport_pallet_labels" type="object" string="Print Transport Pallet Labels" class="oe_stat_button" icon="fa-print" invisible="not has_outbound_palletization_operation or state == 'cancelled'"/>
                         <button name="action_open_outbound_palletization" type="object" string="Start Palletization" class="oe_stat_button" icon="fa-cubes" invisible="not has_outbound_palletization_operation or state == 'cancelled'"/>
                     </div>
                     <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>

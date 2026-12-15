@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fifo_storage_charge_report_list" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.list</field>
+        <field name="model">storage.charge.fifo.report</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="warehouse_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="storage_calculation_logic"/>
+                <field name="storage_billing_unit" readonly="1"/>
+                <field name="total_fee" sum="Total"/>
+                <field name="state"/>
+                <field name="calculated_datetime"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fifo_storage_charge_report_form" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.form</field>
+        <field name="model">storage.charge.fifo.report</field>
+        <field name="arch" type="xml">
+            <form string="FIFO Virtual Pallet Charge Report" duplicate="false">
+                <header>
+                    <button name="action_calculate_report" type="object" string="Calculate" class="btn-primary" invisible="state in ('queued', 'running')"/>
+                    <button name="action_export_excel" type="object" string="Export Excel" invisible="state != 'calculated'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state not in ('calculated', 'failed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,queued,running,calculated,failed" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_billing_lines" type="object" string="Billing Lines" invisible="state != 'calculated'"/>
+                        <button name="action_open_all_pallet_details" type="object" string="Pallet Details" invisible="state != 'calculated'"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="lifecycle_source" required="1" readonly="1"/>
+                            <field name="project_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="warehouse_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="state != 'draft'" invisible="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="date_from" required="1" readonly="state != 'draft'"/>
+                            <field name="date_to" required="1" readonly="state != 'draft'"/>
+                            <field name="week_from" widget="storage_charge_week_selector" invisible="storage_billing_unit != 'pallet_week'" readonly="state != 'draft'"/>
+                            <field name="week_to" widget="storage_charge_week_selector" invisible="storage_billing_unit != 'pallet_week'" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="quotation_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="quotation_name_snapshot" readonly="1"/>
+                            <field name="opening_balance_date_snapshot" readonly="1"/>
+                            <field name="stock_report_date_mode_snapshot" readonly="1"/>
+                            <field name="storage_calculation_logic" readonly="1"/>
+                            <field name="storage_billing_unit" readonly="state != 'draft'"/>
+                            <field name="currency_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="calculated_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="calculated_datetime" readonly="1"/>
+                            <field name="queue_job_id" readonly="1" groups="queue_job.group_queue_job_manager" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'failed'">
+                        <field name="calculation_error_message" readonly="1"/>
+                    </group>
+                    <group string="Charge Summary">
+                        <field name="base_fee" readonly="1"/>
+                        <field name="excess_fee" readonly="1"/>
+                        <field name="total_fee" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Billing Lines">
+                            <field name="line_ids" widget="storage_charge_report_lines" readonly="1">
+                                <list create="0" edit="0" delete="0" default_order="period_from asc, id asc">
+                                    <field name="billing_date" column_invisible="parent.storage_billing_unit != 'pallet_day'"/>
+                                    <field name="calendar_week_number" column_invisible="parent.storage_billing_unit != 'pallet_week'"/>
+                                    <field name="period_from" column_invisible="parent.storage_billing_unit == 'pallet_day'"/>
+                                    <field name="period_to" column_invisible="parent.storage_billing_unit == 'pallet_day'"/>
+                                    <field name="pallet_count" sum="Total"/>
+                                    <field name="reserved_pallet_count"/>
+                                    <field name="excess_pallet_count" sum="Total"/>
+                                    <field name="closing_pallet_count"/>
+                                    <field name="inbound_pallet_count"/>
+                                    <field name="outbound_pallet_count"/>
+                                    <field name="matched_outbound_pallet_count"/>
+                                    <field name="abnormal_outbound_pallet_count"/>
+                                    <field name="abnormal_outbound_dates"/>
+                                    <field name="excess_fee" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fifo_storage_charge_report_search" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.search</field>
+        <field name="model">storage.charge.fifo.report</field>
+        <field name="arch" type="xml">
+            <search string="FIFO Virtual Pallet Charge Reports">
+                <field name="project_id"/>
+                <field name="warehouse_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="state"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fifo_storage_charge_report_line_list" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.line.list</field>
+        <field name="model">storage.charge.fifo.report.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="period_from asc, id asc">
+                <field name="report_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="billing_date"/>
+                <field name="calendar_week_number"/>
+                <field name="period_from"/>
+                <field name="period_to"/>
+                <field name="pallet_count"/>
+                <field name="reserved_pallet_count"/>
+                <field name="excess_pallet_count"/>
+                <field name="closing_pallet_count"/>
+                <field name="inbound_pallet_count"/>
+                <field name="outbound_pallet_count"/>
+                <field name="matched_outbound_pallet_count"/>
+                <field name="abnormal_outbound_pallet_count"/>
+                <field name="abnormal_outbound_dates"/>
+                <field name="tier_quantity_summary"/>
+                <field name="excess_fee"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fifo_storage_charge_report_line_form" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.line.form</field>
+        <field name="model">storage.charge.fifo.report.line</field>
+        <field name="arch" type="xml">
+            <form string="FIFO Virtual Pallet Charge Line" duplicate="false" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="report_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="storage_billing_unit" invisible="1"/>
+                            <field name="billing_date" readonly="1" invisible="storage_billing_unit != 'pallet_day'"/>
+                            <field name="calendar_week_number" readonly="1" invisible="storage_billing_unit != 'pallet_week'"/>
+                            <field name="period_from" readonly="1" invisible="storage_billing_unit != 'pallet_week'"/>
+                            <field name="period_to" readonly="1" invisible="storage_billing_unit != 'pallet_week'"/>
+                        </group>
+                        <group>
+                            <field name="pallet_count" readonly="1"/>
+                            <field name="reserved_pallet_count" readonly="1"/>
+                            <field name="excess_pallet_count" readonly="1"/>
+                            <field name="closing_pallet_count" readonly="1"/>
+                            <field name="inbound_pallet_count" readonly="1"/>
+                            <field name="outbound_pallet_count" readonly="1"/>
+                            <field name="matched_outbound_pallet_count" readonly="1"/>
+                            <field name="abnormal_outbound_pallet_count" readonly="1"/>
+                            <field name="abnormal_outbound_dates" readonly="1"/>
+                            <field name="tier_quantity_summary" readonly="1"/>
+                            <field name="excess_fee" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="detail_line_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="billing_role"/>
+                            <field name="virtual_pallet_name_snapshot"/>
+                            <field name="virtual_pallet_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="virtual_start_date_snapshot"/>
+                            <field name="virtual_end_date_snapshot"/>
+                            <field name="actual_inbound_datetime"/>
+                            <field name="actual_outbound_datetime"/>
+                            <field name="inbound_order_name_snapshot"/>
+                            <field name="outbound_order_name_snapshot"/>
+                            <field name="cumulative_quantity"/>
+                            <field name="tier_name_snapshot"/>
+                            <field name="unit_price"/>
+                            <field name="amount" sum="Total"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fifo_storage_charge_report_detail_line_list" model="ir.ui.view">
+        <field name="name">storage.charge.fifo.report.detail.line.list</field>
+        <field name="model">storage.charge.fifo.report.detail.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="report_line_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="billing_role"/>
+                <field name="virtual_pallet_name_snapshot"/>
+                <field name="virtual_pallet_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="virtual_start_date_snapshot"/>
+                <field name="virtual_end_date_snapshot"/>
+                <field name="actual_inbound_datetime"/>
+                <field name="actual_outbound_datetime"/>
+                <field name="inbound_order_name_snapshot"/>
+                <field name="outbound_order_name_snapshot"/>
+                <field name="cumulative_quantity"/>
+                <field name="tier_name_snapshot"/>
+                <field name="unit_price"/>
+                <field name="amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fifo_virtual_pallet_charge_report" model="ir.actions.act_window">
+        <field name="name">FIFO Virtual Pallet Charge Reports</field>
+        <field name="res_model">storage.charge.fifo.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_fifo_storage_charge_report_list"/>
+        <field name="search_view_id" ref="view_fifo_storage_charge_report_search"/>
+        <field name="context">{'default_lifecycle_source': 'virtual_fifo'}</field>
+    </record>
+
+    <menuitem id="menu_fifo_virtual_pallet_charge_report" name="FIFO Virtual Pallet Charge Reports" parent="menu_storage_charge_report_root" action="action_fifo_virtual_pallet_charge_report" sequence="10"/>
+</odoo>

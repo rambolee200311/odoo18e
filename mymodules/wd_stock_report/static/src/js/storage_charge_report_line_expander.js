@@ -1,18 +1,92 @@
 /** @odoo-module **/
 
-import { onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, useEffect, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { deserializeDateTime } from "@web/core/l10n/dates";
+import { deserializeDateTime, serializeDate } from "@web/core/l10n/dates";
 import { formatDateTime, formatMonetary } from "@web/views/fields/formatters";
+import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
 import { ListRenderer } from "@web/views/list/list_renderer";
+
+export class StorageChargeWeekSelector extends Component {
+    static template = "wd_stock_report.StorageChargeWeekSelector";
+    static props = { ...standardFieldProps };
+
+    setup() {
+        this.orm = useService("orm");
+        this.state = useState({ weeks: [], loading: false });
+        this.week_request_id = 0;
+        useEffect(
+            (date_from, date_to) => {
+                this.load_weeks(date_from, date_to);
+            },
+            () => {
+                const { date_from, date_to } = this.props.record.data;
+                return [date_from ? serializeDate(date_from) : false, date_to ? serializeDate(date_to) : false];
+            }
+        );
+    }
+
+    async load_weeks(date_from, date_to) {
+        const request_id = ++this.week_request_id;
+        this.state.weeks = [];
+        this.state.loading = Boolean(date_from && date_to);
+        if (!date_from || !date_to) {
+            if (this.props.record.data[this.props.name]) {
+                this.props.record.update({ [this.props.name]: false });
+            }
+            this.state.loading = false;
+            return;
+        }
+        try {
+            const weeks = await this.orm.call("storage.charge.report", "get_available_billing_weeks", [date_from, date_to]);
+            if (request_id !== this.week_request_id) {
+                return;
+            }
+            this.state.weeks = weeks;
+            const selected_week = this.props.record.data[this.props.name];
+            if (selected_week && !weeks.some((week) => week.value === selected_week)) {
+                this.props.record.update({ [this.props.name]: false });
+            }
+        } catch (error) {
+            if (request_id === this.week_request_id) {
+                console.error("Could not load pallet-week options", error);
+            }
+        } finally {
+            if (request_id === this.week_request_id) {
+                this.state.loading = false;
+            }
+        }
+    }
+
+    on_change(event) {
+        const selected_week = event.target.value || false;
+        const updates = { [this.props.name]: selected_week };
+        const { week_from, week_to } = this.props.record.data;
+        if (this.props.name === "week_from" && selected_week && week_to && selected_week > week_to) {
+            updates.week_to = false;
+        } else if (this.props.name === "week_to" && selected_week && week_from && selected_week < week_from) {
+            updates.week_from = false;
+        }
+        this.props.record.update(updates);
+    }
+}
+
+registry.category("fields").add("storage_charge_week_selector", {
+    component: StorageChargeWeekSelector,
+    supportedTypes: ["char"],
+});
 
 export class StorageChargeReportLineListRenderer extends ListRenderer {
     static template = "wd_stock_report.StorageChargeReportLineListRenderer";
     static rowsTemplate = "wd_stock_report.StorageChargeReportLineListRenderer.Rows";
     static recordRowTemplate = "wd_stock_report.StorageChargeReportLineListRenderer.RecordRow";
     static props = [...ListRenderer.props, "tier_columns?", "tier_quantities?", "tier_totals?"];
+
+    get is_direct_pallet_report() {
+        return this.props.list.resModel === "storage.charge.direct.report.line";
+    }
 
     setup() {
         super.setup();
@@ -23,8 +97,11 @@ export class StorageChargeReportLineListRenderer extends ListRenderer {
     getActiveColumns(list) {
         const columns = super.getActiveColumns(list);
         const tier_columns = (this.props.tier_columns || []).map((tier) => ({ id: `tier_${tier.id}`, name: `tier_${tier.id}`, type: "tier", label: tier.label, quotation_line_id: tier.id, attrs: { width: "90px" } }));
-        const excess_index = columns.findIndex((column) => column.name === "excess_pallet_count");
-        columns.splice(excess_index < 0 ? columns.length : excess_index + 1, 0, ...tier_columns);
+        let tier_index = columns.findIndex((column) => column.name === "excess_pallet_count");
+        if (tier_index < 0) {
+            tier_index = columns.findIndex((column) => column.name === "pallet_count");
+        }
+        columns.splice(tier_index < 0 ? columns.length : tier_index + 1, 0, ...tier_columns);
         return columns;
     }
 
@@ -61,7 +138,7 @@ export class StorageChargeReportLineListRenderer extends ListRenderer {
         this.expanded_details.details = [];
         this.expanded_details.loading = true;
         try {
-            const page_data_by_line = await this.orm.call("storage.charge.report.line", "get_pallet_details_for_expansion", [[record.resId], requested_page]);
+            const page_data_by_line = await this.orm.call(this.props.list.resModel, "get_pallet_details_for_expansion", [[record.resId], requested_page]);
             const page_data = page_data_by_line[record.resId];
             if (this.expanded_details.report_line_id === record.resId && this.expanded_details.page === requested_page) {
                 this.expanded_details.total = page_data.total;
@@ -69,8 +146,9 @@ export class StorageChargeReportLineListRenderer extends ListRenderer {
                 this.expanded_details.details = page_data.details.map((detail) => {
                     return {
                         ...detail,
-                        inbound_datetime_display: detail.actual_inbound_datetime ? formatDateTime(deserializeDateTime(detail.actual_inbound_datetime)) : "",
-                        outbound_datetime_display: detail.actual_outbound_datetime ? formatDateTime(deserializeDateTime(detail.actual_outbound_datetime)) : "",
+                        display_name: detail.virtual_pallet_name || detail.package_name || "",
+                        inbound_datetime_display: detail.actual_inbound_datetime ? formatDateTime(deserializeDateTime(detail.actual_inbound_datetime)) : detail.virtual_start_date || "",
+                        outbound_datetime_display: detail.actual_outbound_datetime ? formatDateTime(deserializeDateTime(detail.actual_outbound_datetime)) : detail.virtual_end_date || "",
                         unit_price_display: formatMonetary(detail.unit_price, { currencyId: detail.currency_id }),
                         amount_display: formatMonetary(detail.amount, { currencyId: detail.currency_id }),
                     };
@@ -103,7 +181,7 @@ export class StorageChargeReportLinesField extends X2ManyField {
                 return;
             }
             try {
-                const matrix_by_report = await this.orm.call("storage.charge.report", "get_tier_matrix_for_billing_lines", [[this.props.record.resId]]);
+                const matrix_by_report = await this.orm.call(this.props.record.resModel, "get_tier_matrix_for_billing_lines", [[this.props.record.resId]]);
                 const matrix = matrix_by_report[this.props.record.resId] || {};
                 this.tier_matrix.columns = matrix.columns || [];
                 this.tier_matrix.quantities = matrix.quantities || {};

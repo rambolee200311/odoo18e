@@ -5,6 +5,7 @@ class ResPartnerInherit(models.Model):
 
     short_name = fields.Char(string="Short Name")
     eu_eori_no = fields.Char(string="EORI No")
+    x_kvknn = fields.Char(string="KvKnr")
     #vat_tax_no = fields.Char(string="VAT No")
 
     is_shipping_line = fields.Boolean(string="Shipping Line", index=True)

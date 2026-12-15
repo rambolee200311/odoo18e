@@ -12,11 +12,10 @@
                 <div class="o_row">
                     <field name="eu_eori_no"/>
                 </div>
-
-<!--                <label for="vat_tax_no"/>-->
-<!--                <div class="o_row">-->
-<!--                    <field name="vat_tax_no"/>-->
-<!--                </div>-->
+                <label for="x_kvknn"/>
+                <div class="o_row">
+                    <field name="x_kvknn"/>
+                </div>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Role">

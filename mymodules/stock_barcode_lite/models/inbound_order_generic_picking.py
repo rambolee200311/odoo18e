@@ -12,7 +12,7 @@ class InboundOrder(models.Model):
         if self.project.name == "IBS":
             raise UserError(_("IBS inbound orders must use Inbound Actual Pallet Binding."))
 
-        unknown_records = self.filtered(lambda record: record.project.pallet_structure_mode == "unknown")
+        unknown_records = self.filtered(lambda record: record.project.pallet_structure_mode == "unknown" and record.project.package_generation_mode != "virtual_pallet")
         if unknown_records:
             if self - unknown_records:
                 raise UserError(_("Create receipts for known and unknown pallet structure inbound orders separately."))
@@ -41,10 +41,10 @@ class InboundOrder(models.Model):
 
             generation_mode = record.project.package_generation_mode or "picking"
             scan_mode = record.project.barcode_scan_mode or "native"
-            if generation_mode not in ("inbound", "picking", "none"):
+            if generation_mode not in ("inbound", "picking", "none", "virtual_pallet"):
                 raise UserError(_("Invalid Package Generation Mode."))
-            if generation_mode == "none" and scan_mode == "custom":
-                raise UserError(_("Custom Barcode Lite inbound scanning requires Package Generation Mode to create packages."))
+            if generation_mode in ("none", "virtual_pallet") and scan_mode == "custom":
+                raise UserError(_("Custom Barcode Lite inbound scanning requires physical packages. Choose Inbound or Picking Package Generation Mode."))
             existing_picking = picking_model.sudo().search([
                 ("inbound_order_id", "=", record.id), ("state", "!=", "cancel"),
             ], limit=1)
@@ -62,6 +62,8 @@ class InboundOrder(models.Model):
                     raise UserError(_("Pallet line %s has no product details.") % pallet_line.display_name)
                 if generation_mode == "none" and pallet_line.package_id:
                     raise UserError(_("Pallet line %s has a package although Package Generation Mode is No Package.") % pallet_line.display_name)
+                if generation_mode == "virtual_pallet" and pallet_line.package_id:
+                    raise UserError(_("Pallet line %s has a real package although Package Generation Mode is Work Order Virtual Pallets.") % pallet_line.display_name)
                 if generation_mode == "inbound":
                     if pallet_count != 1:
                         raise UserError(_("Inbound-generated packages require one physical pallet per line. Split pallet line %s first.") % pallet_line.display_name)

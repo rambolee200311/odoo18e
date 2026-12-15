@@ -104,6 +104,7 @@ class BlindStockCountClearanceBatch(models.Model):
     outbound_picking_lines = fields.One2many("stock.picking", "blind_stock_count_clearance_batch_id", string="Outbound Pickings", copy=False)
     requested_by_id = fields.Many2one("res.users", string="Requested By", required=True, readonly=True, default=lambda self: self.env.user, copy=False, index=True)
     requested_at = fields.Datetime(string="Requested At", required=True, readonly=True, default=fields.Datetime.now, copy=False, index=True)
+    completed_at = fields.Datetime(string="Completed At", readonly=True, copy=False, index=True)
     state = fields.Selection([("queued", "Queued"), ("running", "Running"), ("done", "Done"), ("failed", "Failed")], string="Status", required=True, readonly=True, default="queued", copy=False, index=True, tracking=True)
     queue_job_id = fields.Many2one("queue.job", string="Queue Job", readonly=True, ondelete="set null", copy=False, index=True)
     error_message = fields.Text(string="Error Message", readonly=True, copy=False)
@@ -163,7 +164,7 @@ class BlindStockCountClearanceBatch(models.Model):
                     quant_lines = [(product, location, lot, package, owner, quantity) for product, location, lot, package, owner, quantity, group_quants in quant_groups if float_compare(quantity, 0, precision_rounding=product.uom_id.rounding) > 0]
                     if not quant_lines:
                         if negative_groups:
-                            rec.write({"state": "done", "source_quant_count": 0, "normalized_negative_quant_count": len(negative_groups), "released_orphan_reservation_quant_count": released_orphan_reservation_quant_count, "released_orphan_reservation_quantity": released_orphan_reservation_quantity, "error_message": False})
+                            rec.write({"state": "done", "completed_at": fields.Datetime.now(), "source_quant_count": 0, "normalized_negative_quant_count": len(negative_groups), "released_orphan_reservation_quant_count": released_orphan_reservation_quant_count, "released_orphan_reservation_quantity": released_orphan_reservation_quantity, "error_message": False})
                             message = _("Normalized %s negative stock dimension(s) to zero; no outbound pickings were needed.") % len(negative_groups)
                             rec.work_package_id.message_post(body=message)
                             rec.message_post(body=message)
