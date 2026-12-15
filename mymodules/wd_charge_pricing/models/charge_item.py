@@ -56,7 +56,7 @@ class ChargeItem(models.Model):
     is_weight_tier = fields.Boolean(string="Use Gross Weight Tier")
     minimum_gross_weight = fields.Float(string="Minimum Gross Weight (kg)", default=0.0)
     maximum_gross_weight = fields.Float(string="Maximum Gross Weight (kg, inclusive; 0/blank = no upper limit)")
-    is_leaf = fields.Boolean(string="Is Leaf", compute="_compute_is_leaf_data", store=True)
+    is_leaf = fields.Boolean(string="Is Leaf", compute="_compute_is_leaf_data", store=True, index=True)
     charge_based_on_max = fields.Boolean(string="Charge Based on Max Quantity container or hscode")
     active = fields.Boolean(string="Active", default=True, index=True)
 
