@@ -515,6 +515,10 @@ class OperationOrderHandoverInvoiceLine(models.Model):
         return records
 
     def write(self, vals):
+        if "handover_id" in vals:
+            for rec in self:
+                if vals["handover_id"] != rec.handover_id.id and (rec.vendor_invoice_id or rec.payment_state != "draft"):
+                    raise ValidationError(_("Cannot remove or move an invoice line after requesting payment. Revoke the payment request first."))
         result = super().write(vals)
         if {"vendor_invoice_attachment_ids", "bank_proof_attachment_ids"} & vals.keys():
             self.bind_unlinked_attachments()

@@ -21,7 +21,7 @@
                 <page string="Role">
                     <group col="2">
                         <group>
-<!--                            <field name="is_shipping_line"/>-->
+                            <field name="is_shipping_line"/>
                             <field name="is_shipping_agent"/>
                             <field name="is_exporter"/>
                             <field name="is_importer"/>

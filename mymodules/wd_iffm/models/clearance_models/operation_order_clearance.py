@@ -769,6 +769,10 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         return records
 
     def write(self, vals):
+        if "clearance_id" in vals:
+            for rec in self:
+                if vals["clearance_id"] != rec.clearance_id.id and (rec.vendor_invoice_id or rec.payment_state != "draft"):
+                    raise ValidationError(_("Cannot remove or move an invoice line after requesting payment. Revoke the payment request first."))
         result = super().write(vals)
         if {"vendor_invoice_attachment_ids", "bank_proof_attachment_ids"} & vals.keys():
             self.bind_unlinked_attachments()
