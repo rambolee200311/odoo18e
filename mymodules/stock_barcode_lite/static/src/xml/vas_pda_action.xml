@@ -192,7 +192,7 @@
                         <label>① Operation Type</label>
                         <select class="form-select" t-model="state.lineDraft.operationTypeId">
                             <option value="">Select an operation type</option>
-                            <option t-foreach="state.operationTypes" t-as="operation"
+                            <option t-foreach="availableOperationTypes" t-as="operation"
                                     t-key="operation.id" t-att-value="operation.id">
                                 <t t-esc="operation.name"/>
                             </option>
