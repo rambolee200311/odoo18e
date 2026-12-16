@@ -38,6 +38,8 @@ class BlindStockCount(models.Model):
         for rec in self:
             if rec.state != "done" or rec.is_replaced:
                 raise UserError(_("Only the current completed blind stock count can generate an inbound picking."))
+            if rec.work_package_id.inventory_method != "full_rebuild":
+                raise UserError(_("Inbound pickings are only available for Full Rebuild work packages."))
             if rec.work_package_id.state not in ("in_progress", "done"):
                 raise UserError(_("The work package must be in progress or completed before generating an inbound picking."))
             if not rec.work_package_id.receipt_picking_type_id or rec.work_package_id.receipt_picking_type_id.code != "incoming":
@@ -85,6 +87,7 @@ class BlindStockCount(models.Model):
 
     def job_create_inbound_picking(self):
         count_line_model = self.env["blind.stock.count.line"]
+        loose_line_model = self.env["blind.stock.count.loose.line"]
         lot_model = self.env["stock.lot"]
         move_line_model = self.env["stock.move.line"]
         move_model = self.env["stock.move"]
@@ -105,24 +108,27 @@ class BlindStockCount(models.Model):
                         if not clearance_pickings or clearance_pickings.filtered(lambda picking: picking.state != "done"):
                             raise UserError(_("Complete every clearance outbound picking before generating an inbound picking."))
                     count_lines = count_line_model.sudo().search([("blind_stock_count_id", "=", rec.id)], order="blind_stock_count_pallet_id, product_id, id")
-                    if not count_lines:
+                    loose_lines = loose_line_model.sudo().search([("blind_stock_count_id", "=", rec.id)], order="product_id, id")
+                    if not count_lines and not loose_lines:
                         raise UserError(_("The blind stock count has no product lines."))
                     picking = picking_model.create({"picking_type_id": work_package.receipt_picking_type_id.id, "location_id": work_package.receipt_source_location_id.id, "location_dest_id": rec.location_id.id, "origin": rec.name, "partner_id": work_package.owner_id.id, "is_blind_stock_count_receipt": True, "blind_stock_count_work_package_id": work_package.id, "blind_stock_count_id": rec.id})
                     product_line_groups = {}
                     for line in count_lines:
-                        product_line_groups.setdefault(line.product_id.id, []).append(line)
+                        product_line_groups.setdefault(line.product_id.id, []).append({"product": line.product_id, "quantity": line.counted_qty, "tracking": line.product_tracking, "lot_name": line.lot_name, "matched_lot": line.matched_lot_id, "package": line.blind_stock_count_pallet_id.package_id})
+                    for line in loose_lines:
+                        product_line_groups.setdefault(line.product_id.id, []).append({"product": line.product_id, "quantity": line.counted_qty, "tracking": line.product_tracking, "lot_name": line.lot_name, "matched_lot": line.matched_lot_id, "package": self.env["stock.quant.package"]})
                     for lines in product_line_groups.values():
                         first_line = lines[0]
-                        move = move_model.create({"name": first_line.product_id.display_name, "product_id": first_line.product_id.id, "product_uom_qty": sum(line.counted_qty for line in lines), "product_uom": first_line.product_id.uom_id.id, "picking_id": picking.id, "location_id": work_package.receipt_source_location_id.id, "location_dest_id": rec.location_id.id})
+                        move = move_model.create({"name": first_line["product"].display_name, "product_id": first_line["product"].id, "product_uom_qty": sum(line["quantity"] for line in lines), "product_uom": first_line["product"].uom_id.id, "picking_id": picking.id, "location_id": work_package.receipt_source_location_id.id, "location_dest_id": rec.location_id.id})
                         for line in lines:
-                            lot = line.matched_lot_id
-                            if line.product_tracking != "none" and not lot:
-                                lot = lot_model.sudo().search([("product_id", "=", line.product_id.id), ("name", "=", line.lot_name)], limit=1)
+                            lot = line["matched_lot"]
+                            if line["tracking"] != "none" and not lot:
+                                lot = lot_model.sudo().search([("product_id", "=", line["product"].id), ("name", "=", line["lot_name"])], limit=1)
                                 if not lot:
-                                    lot = lot_model.create({"name": line.lot_name, "product_id": line.product_id.id})
-                            if line.product_tracking != "none" and not lot:
-                                raise UserError(_("A lot or serial number is required for product %s.") % line.product_id.display_name)
-                            move_line_model.create({"move_id": move.id, "picking_id": picking.id, "product_id": line.product_id.id, "product_uom_id": line.product_id.uom_id.id, "quantity": line.counted_qty, "location_id": work_package.receipt_source_location_id.id, "location_dest_id": rec.location_id.id, "lot_id": lot.id, "result_package_id": line.blind_stock_count_pallet_id.package_id.id, "owner_id": work_package.owner_id.id})
+                                    lot = lot_model.create({"name": line["lot_name"], "product_id": line["product"].id})
+                            if line["tracking"] != "none" and not lot:
+                                raise UserError(_("A lot or serial number is required for product %s.") % line["product"].display_name)
+                            move_line_model.create({"move_id": move.id, "picking_id": picking.id, "product_id": line["product"].id, "product_uom_id": line["product"].uom_id.id, "quantity": line["quantity"], "location_id": work_package.receipt_source_location_id.id, "location_dest_id": rec.location_id.id, "lot_id": lot.id, "result_package_id": line["package"].id, "owner_id": work_package.owner_id.id})
                     rec.with_context(blind_stock_count_receipt_queue_action=True).write({"receipt_generation_state": "done", "receipt_generation_error": False})
                     rec.message_post(body=_("Created inbound picking %s directly from blind stock count lines.") % picking.display_name)
             except Exception as error:

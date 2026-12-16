@@ -2,7 +2,7 @@
 {
     "name": "Blind Stock Count",
     "summary": "Blind stock count scanning and pallet labels",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.11",
     "category": "Warehouse",
     "author": "World Depot B.V.",
     "depends": ["mail", "stock_barcode_lite", "queue_job"],
