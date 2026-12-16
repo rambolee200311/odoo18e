@@ -21,8 +21,10 @@
                 <page string="Role">
                     <group col="2">
                         <group>
-<!--                            <field name="is_shipping_line"/>-->
+                            <field name="is_shipping_line"/>
+                            <field name="is_airline"/>
                             <field name="is_shipping_agent"/>
+                            <field name="is_ground_agent"/>
                             <field name="is_exporter"/>
                             <field name="is_importer"/>
                         </group>
@@ -46,7 +48,9 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="is_airline"/>
                 <field name="is_shipping_agent"/>
+                <field name="is_ground_agent"/>
                 <field name="is_exporter"/>
                 <field name="is_importer"/>
                 <field name="is_customs_broker"/>
@@ -64,7 +68,9 @@
             <search>
                 <field name="name"/>
                 <separator/>
-                <filter name="shipping_agent" string="Shipping Line Agent" domain="[('is_shipping_agent', '=', True)]"/>
+                <filter name="shipping_agent" string="Shipping Agent / Vessel Agent" domain="[('is_shipping_agent', '=', True)]"/>
+                <filter name="ground_agent" string="GHA / Cargo Terminal" domain="[('is_ground_agent', '=', True)]"/>
+                <filter name="airline" string="Airline" domain="[('is_airline', '=', True)]"/>
                 <filter name="exporter" string="Exporter" domain="[('is_exporter', '=', True)]"/>
                 <filter name="importer" string="Importer" domain="[('is_importer', '=', True)]"/>
                 <filter name="customs_broker" string="Customs Broker" domain="[('is_customs_broker', '=', True)]"/>
@@ -73,7 +79,9 @@
                 <filter name="receipt_company" string="Receipt Company" domain="[('is_receipt', '=', True)]"/>
                 <group expand="0" string="Group By">
                     <filter name="group_by_shipping_line" string="Shipping Line" context="{'group_by': 'is_shipping_line'}"/>
-                    <filter name="group_by_shipping_agent" string="Shipping Line Agent" context="{'group_by': 'is_shipping_agent'}"/>
+                    <filter name="group_by_airline" string="Airline" context="{'group_by': 'is_airline'}"/>
+                    <filter name="group_by_shipping_agent" string="Shipping Agent / Vessel Agent" context="{'group_by': 'is_shipping_agent'}"/>
+                    <filter name="group_by_ground_agent" string="GHA / Cargo Terminal" context="{'group_by': 'is_ground_agent'}"/>
                     <filter name="group_by_exporter" string="Exporter" context="{'group_by': 'is_exporter'}"/>
                     <filter name="group_by_importer" string="Importer" context="{'group_by': 'is_importer'}"/>
                     <filter name="group_by_customs_broker" string="Customs Broker" context="{'group_by': 'is_customs_broker'}"/>

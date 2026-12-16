@@ -208,7 +208,7 @@ class StatementPeriod(models.Model):
     def build_handover_sheet(self, wb, rec, fmt):
         ws = wb.add_worksheet("Terminal Handling (THC)")
 
-        fixed_left = ["BL", "Container", "Shipping line", "Container amount"]
+        fixed_left = ["BL", "Container", "Carrier", "Container amount"]
         fixed_right = ["Amount", "Note"]
         fee_cols = self.collect_item_names(rec.handover_order_lines)
         headers = fixed_left + fee_cols + fixed_right

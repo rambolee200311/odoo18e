@@ -26,7 +26,7 @@
                                options="{'no_create': True, 'no_open': False}"/>
                         <field name="parent_id" required="node_type == 'terminal'"
                                options="{'no_create': True, 'no_open': True}" domain="[('node_type','=','port')]"
-                        invisible="node_type=='port'"/>
+                        invisible="node_type != 'terminal'"/>
                         <field name="terminal_address"/>
 <!--                        <field name="address"/>-->
                         <field name="street"/>

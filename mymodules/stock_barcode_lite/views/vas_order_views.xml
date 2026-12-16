@@ -20,6 +20,9 @@
                     <field name="source_picking_id" readonly="1" invisible="source_type in ('manual', 'inbound', 'outbound', 'transfer')" options="{'no_create': True, 'no_open': True}"/>
                 </group>
             </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='operation_type_id']" position="attributes">
+                <attribute name="domain">['|', ('warehouse_order_type', '=', False), ('warehouse_order_type', '=', parent.order_type)]</attribute>
+            </xpath>
         </field>
     </record>
 

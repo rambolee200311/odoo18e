@@ -12,6 +12,7 @@ class AccountMoveInherit(models.Model):
 
     handover_id = fields.Many2one("operation.order.handover", string="Handover", ondelete="set null", copy=False, index=True)
     clearance_id = fields.Many2one("operation.order.clearance", string="Clearance", ondelete="set null", copy=False, index=True)
+    clearance_invoice_reference = fields.Char(string="Clearance Invoice Reference", readonly=True, copy=False, index=True)
     def action_push_customer_invoice_files_to_period(self):
         for rec in self:
             if rec.move_type != "out_invoice":

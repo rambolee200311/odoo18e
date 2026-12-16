@@ -68,3 +68,17 @@ class OperationOrderClearanceCostLine(models.Model):
             for line in other_lines:
                 if line.charge_item_id and line.charge_item_id.id == rec.charge_item_id.id:
                     raise ValidationError(_("Charge item already exists in this invoice."))
+
+    def write(self, vals):
+        for rec in self:
+            invoice_line = rec.invoice_line_id
+            if invoice_line.vendor_invoice_id or invoice_line.payment_state != "draft":
+                raise ValidationError(_("Cost lines cannot be changed after requesting payment. Revoke the payment request first."))
+        return super().write(vals)
+
+    def unlink(self):
+        for rec in self:
+            invoice_line = rec.invoice_line_id
+            if invoice_line.vendor_invoice_id or invoice_line.payment_state != "draft":
+                raise ValidationError(_("Cost lines cannot be deleted after requesting payment. Revoke the payment request first."))
+        return super().unlink()
