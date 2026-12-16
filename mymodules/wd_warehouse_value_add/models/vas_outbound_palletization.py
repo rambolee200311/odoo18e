@@ -199,6 +199,7 @@ class VasOutboundPalletization(models.Model):
                 for row in rows[1:]:
                     values = move_line.copy_data()[0]
                     values.update({'picking_id': move_line.picking_id.id, 'move_id': move_line.move_id.id, 'product_id': move_line.product_id.id, 'product_uom_id': move_line.product_uom_id.id, 'location_id': move_line.location_id.id, 'location_dest_id': move_line.location_dest_id.id, 'package_id': move_line.package_id.id, 'lot_id': move_line.lot_id.id, 'lot_name': move_line.lot_name, 'owner_id': move_line.owner_id.id, 'quantity': row.quantity, 'outbound_scanned_quantity': row.quantity, 'result_package_id': row.destination_package_id.id, 'outbound_palletization_id': rec.id, 'outbound_palletization_type': row.handling_type})
+                    values.update({'is_outbound_scanned': move_line.is_outbound_scanned, 'outbound_scanned_by_id': move_line.outbound_scanned_by_id.id, 'outbound_scanned_datetime': move_line.outbound_scanned_datetime})
                     self.env['stock.move.line'].create(values)
             unused_packages = rec.transport_pallet_ids - target_packages
             if unused_packages:
@@ -235,6 +236,39 @@ class VasOutboundPalletization(models.Model):
                 raise UserError('Validated palletization cannot be cancelled.')
             rec.action_reset_palletization()
             rec.write({'state': 'cancelled'})
+        return True
+
+    def action_cancel_for_vas_order(self):
+        for rec in self:
+            rec.lock_for_update()
+            if rec.state in ('pending', 'in_progress'):
+                rec.action_cancel_palletization()
+                continue
+            packages = rec.transport_pallet_ids.filtered('is_vas_transport_pallet')
+            if packages:
+                self.env.cr.execute('SELECT id FROM stock_quant_package WHERE id IN %s FOR UPDATE', [tuple(sorted(packages.ids))])
+                packages.invalidate_recordset(['vas_transport_pallet_state', 'vas_outbound_palletization_id'])
+            active_picking_ids = rec.picking_ids.filtered(lambda picking: picking.state not in ('done', 'cancel')).ids
+            active_allocations = rec.palletization_lines.filtered(lambda line: line.source_move_line_id.picking_id.id in active_picking_ids)
+            if active_allocations:
+                source_move_lines = active_allocations.mapped('source_move_line_id')
+                source_move_line_ids = source_move_lines.ids
+                generated_line_ids = self.env['stock.move.line'].sudo().search([('picking_id', 'in', active_picking_ids), ('outbound_palletization_id', '=', rec.id), ('id', 'not in', source_move_line_ids), ('state', 'not in', ('done', 'cancel'))]).ids
+                self.env['stock.move.line'].browse(generated_line_ids).unlink()
+                for source_move_line in source_move_lines:
+                    rows = active_allocations.filtered(lambda line: line.source_move_line_id == source_move_line)
+                    quantity = sum(rows.mapped('quantity'))
+                    source_move_line.write({'quantity': quantity, 'outbound_scanned_quantity': quantity, 'result_package_id': False, 'outbound_palletization_id': False, 'outbound_palletization_type': False})
+                active_allocations.with_context(vas_palletization_reset=True).unlink()
+            package_ids = packages.ids
+            if package_ids:
+                move_line_model = self.env['stock.move.line']
+                used_move_lines = move_line_model.sudo().search(['&', ('state', '!=', 'cancel'), '|', ('package_id', 'in', package_ids), ('result_package_id', 'in', package_ids)])
+                used_package_ids = set(used_move_lines.mapped('package_id').ids + used_move_lines.mapped('result_package_id').ids)
+                used_package_ids.update(self.env['stock.quant'].sudo().search([('package_id', 'in', package_ids), ('quantity', '>', 0)]).mapped('package_id').ids)
+                packages.filtered(lambda package: package.vas_transport_pallet_state in ('reserved', 'used') and package.id not in used_package_ids).write({'vas_transport_pallet_state': 'available', 'vas_outbound_palletization_id': False, 'vas_transport_pallet_reserved_by_id': False, 'vas_transport_pallet_reserved_at': False, 'vas_transport_pallet_used_by_id': False, 'vas_transport_pallet_used_at': False})
+            if rec.state != 'cancelled':
+                rec.write({'state': 'cancelled'})
         return True
 
     def action_create_transport_pallets(self, pallet_count):
