@@ -248,13 +248,12 @@ class WarehouseValueAddScanService(models.AbstractModel):
     def process_vas_outbound_palletization_product_scan(self, code, palletization_id, destination_package_id=False):
         palletization = self.get_vas_outbound_palletization(palletization_id)
         self = self.with_context(vas_outbound_palletization_id=palletization.id, vas_outbound_palletization_barcode=code)
+        if self.get_outgoing_package_from_barcode(code):
+            return self.process_vas_outbound_palletization_destination_scan(code, palletization.id)
         if not destination_package_id:
             return self.build_vas_outbound_palletization_result(False, _('Select a destination pallet before scanning products.'), 'scan_destination_or_direct_outbound')
         products = self.get_outgoing_product_from_barcode(code)
         if len(products) != 1:
-            package = self.get_outgoing_package_from_barcode(code)
-            if package:
-                return self.process_vas_outbound_palletization_source_scan(code, palletization.id, destination_package_id)
             return self.build_vas_outbound_palletization_result(False, _('Product barcode is not unique or was not found.'), 'scan_product', {'destination_package_id': destination_package_id})
         move_lines = self.get_vas_outbound_palletization_available_move_lines(palletization, product_id=products.id)
         if not move_lines:
@@ -301,6 +300,15 @@ class WarehouseValueAddScanService(models.AbstractModel):
     def process_vas_outbound_palletization_lot_scan(self, code, palletization_id, product_id, destination_package_id=False):
         palletization = self.get_vas_outbound_palletization(palletization_id)
         self = self.with_context(vas_outbound_palletization_id=palletization.id, vas_outbound_palletization_barcode=code)
+        if self.get_outgoing_package_from_barcode(code):
+            destination_result = self.process_vas_outbound_palletization_destination_scan(code, palletization.id)
+            if not destination_result.get('success'):
+                return self.build_vas_outbound_palletization_result(False, destination_result.get('message'), 'scan_serial' if self.env['product.product'].browse(product_id).tracking == 'serial' else 'scan_lot', {'destination_package_id': destination_package_id, 'product_id': product_id})
+            destination_id = destination_result['current']['destination_package_id']
+            next_step, context = self.get_vas_outbound_palletization_next_step_after_allocation(palletization, destination_id, product_id)
+            if next_step in ('scan_lot', 'scan_serial'):
+                context['product_id'] = product_id
+            return self.build_vas_outbound_palletization_result(True, destination_result.get('message'), next_step, context)
         if not destination_package_id:
             return self.build_vas_outbound_palletization_result(False, _('Select a destination pallet before scanning lots or serial numbers.'), 'scan_destination_or_direct_outbound')
         lot_model = self.env['stock.lot']
