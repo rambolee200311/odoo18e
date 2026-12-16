@@ -57,11 +57,14 @@ class ReportOutboundOrderCodeCheck(models.AbstractModel):
                 remaining_quantity = line.quantity or 0.0
                 suggested_location_list = []
                 for location in location_list:
-                    if len(suggested_location_list) == 2 or remaining_quantity <= 0:
+                    if len(suggested_location_list) == 2:
                         break
                     key = (line.product_id.id, location.id)
                     available_quantity = available_quantity_by_key.get(key, 0.0)
                     if available_quantity <= 0:
+                        continue
+                    if remaining_quantity <= 0:
+                        suggested_location_list.append({"name": location.complete_name or location.display_name, "quantity": available_quantity, "is_alternative": True})
                         continue
                     suggested_quantity = min(available_quantity, remaining_quantity)
                     available_quantity_by_key[key] -= suggested_quantity

@@ -143,7 +143,7 @@
                                     <strong>Suggested Location:</strong>
                                     <t t-foreach="suggested_location_list" t-as="suggested_location">
                                         <span t-if="suggested_location_index">, </span>
-                                        <span t-esc="suggested_location['name']"/> (<span t-esc="suggested_location['quantity']"/>)
+                                        <span t-esc="suggested_location['name']"/> (<t t-if="suggested_location.get('is_alternative')">available </t><span t-esc="suggested_location['quantity']"/>)
                                     </t>
                                 </div>
                                 <table style="width:100%;border-collapse:collapse;font-size:18px;table-layout:fixed;margin-bottom:25px;border:2px solid #343a40;page-break-inside:avoid;">
