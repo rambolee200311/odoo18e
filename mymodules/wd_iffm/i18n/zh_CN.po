@@ -4645,6 +4645,16 @@ msgid "Port"
 msgstr "港口"
 
 #. module: wd_iffm
+#: model:ir.model.fields.selection,name:wd_iffm.selection__world_depot_port_node__node_type__airport
+msgid "Airport"
+msgstr "机场"
+
+#. module: wd_iffm
+#: model:ir.model.fields,field_description:wd_iffm.field_res_partner__is_ground_agent
+msgid "GHA / Cargo Terminal"
+msgstr "地面代理"
+
+#. module: wd_iffm
 #: model:ir.actions.act_window,name:wd_iffm.action_world_depot_port_node
 #: model:ir.model,name:wd_iffm.model_world_depot_port_node
 #: model:ir.ui.menu,name:wd_iffm.menu_world_depot_port_node
@@ -5319,9 +5329,13 @@ msgstr "发货人/出口商"
 #. module: wd_iffm
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance__shipping_line_id
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_handover__shipping_line_id
+#: model:ir.model.fields,field_description:wd_iffm.field_world_depot_waybill__shipping
+msgid "Carrier"
+msgstr "承运人"
+
+#. module: wd_iffm
 #: model:ir.model.fields,field_description:wd_iffm.field_res_partner__is_shipping_line
 #: model:ir.model.fields,field_description:wd_iffm.field_res_users__is_shipping_line
-#: model:ir.model.fields,field_description:wd_iffm.field_world_depot_waybill__shipping
 #: model_terms:ir.ui.view,arch_db:wd_iffm.view_wd_iffm_partner_search
 #: model_terms:ir.ui.view,arch_db:wd_iffm.view_wd_iffm_shipping_line_form
 msgid "Shipping Line"
@@ -5332,13 +5346,13 @@ msgstr "船公司"
 #: model:ir.model.fields,field_description:wd_iffm.field_res_users__is_shipping_agent
 #: model_terms:ir.ui.view,arch_db:wd_iffm.view_operation_contact_dashboard_form
 #: model_terms:ir.ui.view,arch_db:wd_iffm.view_wd_iffm_partner_search
-msgid "Shipping Line Agent"
-msgstr "船公司代理"
+msgid "Shipping Agent / Vessel Agent"
+msgstr "船代"
 
 #. module: wd_iffm
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_contact_dashboard__shipping_agent_count
-msgid "Shipping Line Agent Count"
-msgstr "船公司代理数量"
+msgid "Shipping Agent / Vessel Agent Count"
+msgstr "船代数量"
 
 #. module: wd_iffm
 #: model:ir.actions.act_window,name:wd_iffm.action_wd_iffm_shipping_lines
@@ -6024,8 +6038,13 @@ msgstr "增值税号"
 #. module: wd_iffm
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance_invoice_line__vendor_partner_id
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_handover_invoice_line__shipping_line_id
-msgid "Vendor (Shipping Line / Agent)"
-msgstr "供应商（船公司/代理）"
+msgid "Freight Forwarder"
+msgstr "货运代理"
+
+#. module: wd_iffm
+#: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance_invoice_line__reference
+msgid "Reference"
+msgstr "参考"
 
 #. module: wd_iffm
 #. odoo-python

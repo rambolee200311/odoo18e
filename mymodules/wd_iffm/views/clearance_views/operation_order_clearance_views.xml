@@ -116,7 +116,12 @@
                             <field name="invoice_line_ids" readonly="state == 'close'" context="{'default_clearance_id': id}">
                                 <list>
 
-                                    <field name="vendor_invoice_id"/>
+                                    <field name="customs_broker_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="vendor_invoice_num"/>
+                                    <field name="reference"/>
+                                    <field name="vendor_invoice_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="payment_state"/>
@@ -261,7 +266,13 @@
                             <field name="invoice_line_ids" readonly="state == 'close'" context="{'default_clearance_id': id}">
                                 <list>
 
-                                    <field name="vendor_invoice_id"/>
+                                    <field name="customs_broker_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="payment_company_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="receipt_company_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="vendor_invoice_num"/>
+                                    <field name="reference"/>
+                                    <field name="vendor_invoice_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="clearance_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="payment_state"/>
