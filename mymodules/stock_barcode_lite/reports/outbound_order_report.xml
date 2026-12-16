@@ -138,6 +138,14 @@
                                 </table>
                             </div>
                             <t t-foreach="o.outbound_order_product_ids" t-as="product">
+                                <t t-set="suggested_location_list" t-value="suggested_locations_by_line.get(product.id, [])"/>
+                                <div t-if="suggested_location_list" style="margin:0 0 6px 0;padding:7px 10px;background:#fff3cd;border:1px solid #ffe69c;border-radius:4px;font-size:16px;">
+                                    <strong>Suggested Location:</strong>
+                                    <t t-foreach="suggested_location_list" t-as="suggested_location">
+                                        <span t-if="suggested_location_index">, </span>
+                                        <span t-esc="suggested_location['name']"/> (<span t-esc="suggested_location['quantity']"/>)
+                                    </t>
+                                </div>
                                 <table style="width:100%;border-collapse:collapse;font-size:18px;table-layout:fixed;margin-bottom:25px;border:2px solid #343a40;page-break-inside:avoid;">
                                     <colgroup>
                                         <col style="width:25%;"/>
