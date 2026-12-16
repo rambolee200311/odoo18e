@@ -165,6 +165,8 @@ class VasOrder(models.Model):
             cancel_reason = (reason if reason is not None else rec.cancel_reason or '').strip()
             if not cancel_reason:
                 raise ValidationError('A cancellation reason is required.')
+            if rec.outbound_palletization_id:
+                rec.outbound_palletization_id.action_cancel_for_vas_order()
             rec.action_write({'cancel_reason': cancel_reason, 'cancelled_by': self.env.user.id, 'cancelled_at': fields.Datetime.now(), 'state': 'cancelled'})
         return True
 
@@ -172,6 +174,8 @@ class VasOrder(models.Model):
         for rec in self:
             if rec.state != 'cancelled':
                 raise UserError('Only cancelled VAS Orders can be deleted.')
+            if rec.outbound_palletization_id:
+                rec.outbound_palletization_id.action_cancel_for_vas_order()
         return super().unlink()
 
     def check_action_access(self):
