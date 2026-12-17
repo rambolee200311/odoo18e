@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="action_report_inbound_lot_code_label" model="ir.actions.report">
-        <field name="name">Inbound Product Lot Code Labels</field>
-        <field name="model">world.depot.inbound.order</field>
-        <field name="report_type">qweb-pdf</field>
-        <field name="report_name">stock_barcode_lite.report_inbound_lot_code_label</field>
-        <field name="report_file">stock_barcode_lite.report_inbound_lot_code_label</field>
-        <field name="print_report_name">'Inbound Lot Labels - %s' % (object.vsourcebillcode or object.billno or object.reference or object.id)</field>
-        <field name="paperformat_id" ref="paperformat_inbound_pallet_label"/>
-        <field name="binding_model_id" ref="worlddepot.model_world_depot_inbound_order"/>
-        <field name="binding_type">report</field>
-    </record>
+<!--    <record id="action_report_inbound_lot_code_label" model="ir.actions.report">-->
+<!--        <field name="name">Inbound Product Lot Code Labels</field>-->
+<!--        <field name="model">world.depot.inbound.order</field>-->
+<!--        <field name="report_type">qweb-pdf</field>-->
+<!--        <field name="report_name">stock_barcode_lite.report_inbound_lot_code_label</field>-->
+<!--        <field name="report_file">stock_barcode_lite.report_inbound_lot_code_label</field>-->
+<!--        <field name="print_report_name">'Inbound Lot Labels - %s' % (object.vsourcebillcode or object.billno or object.reference or object.id)</field>-->
+<!--        <field name="paperformat_id" ref="paperformat_inbound_pallet_label"/>-->
+<!--        <field name="binding_model_id" ref="worlddepot.model_world_depot_inbound_order"/>-->
+<!--        <field name="binding_type">report</field>-->
+<!--    </record>-->
 
     <template id="report_inbound_lot_code_label">
         <t t-set="data_report_margin_top" t-value="6"/>

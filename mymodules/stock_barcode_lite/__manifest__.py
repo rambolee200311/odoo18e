@@ -19,6 +19,7 @@ Chenyang Chemical warehouse customizations.
         "reports/system_pallet_label_report.xml",
         "reports/inbound_arrival_note_report.xml",
         "reports/inbound_order_report.xml",
+        "reports/inbound_product_qr_label_report.xml",
         "reports/outbound_lot_code_label_report.xml",
         "reports/outbound_order_report.xml",
         "reports/inbound_lot_code_label_report.xml",

@@ -37,6 +37,8 @@ class BlindStockCountWorkPackage(models.Model):
         picking_model = self.env["stock.picking"]
         pending_picking_list_view = self.env.ref("blind_stock_count.view_blind_stock_count_pending_picking_list")
         for rec in self:
+            if rec.inventory_method != "full_rebuild":
+                raise UserError(_("Clearance orders are only available for Full Rebuild work packages."))
             if rec.is_supplementary_count:
                 raise UserError(_("Supplementary work packages do not cancel pending pickings."))
             if not (self.env.user.has_group("blind_stock_count.group_blind_stock_count_administrator") or self.env.user.has_group("base.group_system")):
@@ -58,6 +60,8 @@ class BlindStockCountWorkPackage(models.Model):
         if not (self.env.user.has_group("blind_stock_count.group_blind_stock_count_administrator") or self.env.user.has_group("base.group_system")):
             raise UserError(_("Only a warehouse manager or system administrator can generate a clearance order."))
         for rec in self:
+            if rec.inventory_method != "full_rebuild":
+                raise UserError(_("Clearance orders are only available for Full Rebuild work packages."))
             if rec.is_supplementary_count:
                 raise UserError(_("Supplementary work packages do not generate clearance pickings."))
             if rec.state != "done":

@@ -102,7 +102,7 @@
                         <group col="2" string="Main">
                             <field name="type" readonly="state!='new'"/>
                             <field name="date" readonly="state!='new'"/>
-                            <field name="p_date" readonly="state!='new'"/>
+                            <field name="p_date" readonly="state!='new'" required="1"/>
                             <field name="project" readonly="state!='new'"/>
                             <field name="owner" readonly="state!='new'"/>
                             <field name="warehouse" readonly="state!='new'"/>

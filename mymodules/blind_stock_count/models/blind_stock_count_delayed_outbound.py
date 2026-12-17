@@ -14,6 +14,8 @@ class BlindStockCountWorkPackage(models.Model):
     def action_open_generate_delayed_outbound_wizard(self):
         wizard_model = self.env["blind.stock.count.generate.delayed.outbound.batch"]
         for rec in self:
+            if rec.inventory_method != "full_rebuild":
+                raise UserError(_("Delayed outbound pickings are only available for Full Rebuild work packages."))
             if rec.state != "done":
                 raise UserError(_("Delayed outbound pickings can only be generated from a completed work package."))
             if not rec.clearance_picking_type_id or rec.clearance_picking_type_id.code != "outgoing":
