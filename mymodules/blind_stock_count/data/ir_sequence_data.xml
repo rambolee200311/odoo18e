@@ -82,5 +82,14 @@
             <field name="number_increment">1</field>
             <field name="implementation">standard</field>
         </record>
+        <record id="sequence_blind_stock_count_variance_review" model="ir.sequence">
+            <field name="name">Blind Stock Count Variance Review</field>
+            <field name="code">blind.stock.count.variance.review</field>
+            <field name="prefix">BSCVR-%(year)s%(month)s%(day)s-</field>
+            <field name="padding">6</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">standard</field>
+        </record>
     </data>
 </odoo>

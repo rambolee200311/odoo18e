@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 class BlindStockCountPallet(models.Model):
     _name = "blind.stock.count.pallet"
     _description = "Blind Stock Count Pallet"
+    _rec_name = "package_id"
     _order = "id desc"
     _sql_constraints = [("blind_stock_count_package_unique", "unique(blind_stock_count_id, package_id)", "The pallet can only be recorded once on the same blind stock count.")]
 
@@ -24,10 +25,25 @@ class BlindStockCountPallet(models.Model):
         for rec in self:
             if not rec.blind_stock_count_id or not rec.package_id:
                 continue
-            used_pallet = pallet_model.sudo().search([("package_id", "=", rec.package_id.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "!=", "cancel")], limit=1)
+            work_package = rec.blind_stock_count_id.work_package_id
+            used_pallet_domain = [("package_id", "=", rec.package_id.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "in", ["draft", "counting"])] if work_package.inventory_method == "variance_review" else [("package_id", "=", rec.package_id.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "!=", "cancel")]
+            used_pallet = pallet_model.sudo().search(used_pallet_domain, limit=1)
             if used_pallet:
-                raise UserError(_("Pallet %s is already recorded on blind stock count %s.") % (rec.package_id.display_name, used_pallet.blind_stock_count_id.display_name))
-            stock_quant = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)], limit=1)
+                message = _("Pallet %s is already recorded on active blind stock count %s.") if work_package.inventory_method == "variance_review" else _("Pallet %s is already recorded on blind stock count %s.")
+                raise UserError(message % (rec.package_id.display_name, used_pallet.blind_stock_count_id.display_name))
+            stock_quants = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)])
+            if work_package.inventory_method == "variance_review":
+                if rec.package_id.blind_stock_count_project_id != work_package.project_id:
+                    raise UserError(_("Pallet %s does not belong to the selected project.") % rec.package_id.display_name)
+                if stock_quants.filtered(lambda quant: quant.location_id != rec.location_id):
+                    raise UserError(_("Pallet %s has stock outside the current count location.") % rec.package_id.display_name)
+                scoped_products = self.env["product.product"].sudo().search([("id", "in", stock_quants.mapped("product_id").ids), ("categ_id", "child_of", work_package.category_id.id)])
+                if stock_quants.filtered(lambda quant: quant.product_id not in scoped_products):
+                    raise UserError(_("Pallet %s contains stock outside the selected project category.") % rec.package_id.display_name)
+                if not stock_quants and rec.package_id.blind_stock_count_transport_pallet_batch_id.project_id != work_package.project_id:
+                    raise UserError(_("New pallets must be generated for the selected project before scanning."))
+                continue
+            stock_quant = stock_quants[:1]
             if stock_quant:
                 raise UserError(_("Pallet %s already has stock in %s.") % (rec.package_id.display_name, stock_quant.location_id.display_name))
             inbound_move_line = move_line_model.sudo().search([("result_package_id", "=", rec.package_id.id), ("picking_id.picking_type_id.code", "=", "incoming"), ("picking_id.state", "!=", "cancel")], limit=1)
@@ -53,6 +69,8 @@ class BlindStockCountPallet(models.Model):
             count = count_model.sudo().search([("id", "=", vals.get("blind_stock_count_id")), ("state", "=", "counting")], limit=1)
             if not count:
                 raise UserError(_("Pallets can only be added to an active blind stock count."))
+            if count.work_package_id.comparison_dimension != "pallet":
+                raise UserError(_("Pallets can only be recorded for a By Pallet work package."))
         return super().create(vals_list)
 
     def write(self, vals):

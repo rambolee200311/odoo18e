@@ -41,12 +41,14 @@ class BlindStockCount(models.Model):
             if rec.recounted_from_id and rec.location_id != rec.recounted_from_id.location_id:
                 raise ValidationError(_("A recount must use the same location as its source blind stock count."))
 
-    @api.depends("state", "is_replaced", "work_package_id.state", "recount_lines.state")
+    @api.depends("state", "is_replaced", "work_package_id.state", "work_package_id.inventory_method", "variance_review_id.state", "recount_lines.state")
     def compute_can_return_to_counting(self):
         active_recounted_ids = set(self.env["blind.stock.count"].sudo().search([("recounted_from_id", "in", self.ids), ("state", "!=", "cancel")]).mapped("recounted_from_id").ids) if self else set()
         can_manage = self.env.user.has_group("blind_stock_count.group_blind_stock_count_administrator") or self.env.user.has_group("base.group_system")
         for rec in self:
-            rec.can_return_to_counting = can_manage and rec.state == "done" and not rec.is_replaced and rec.id not in active_recounted_ids
+            can_return_before_review = rec.work_package_id.inventory_method == "full_rebuild" or (rec.work_package_id.inventory_method == "variance_review" and rec.work_package_id.state == "in_progress" and not rec.variance_review_id)
+            can_return_pending_review = rec.work_package_id.inventory_method == "variance_review" and rec.work_package_id.state in ("in_progress", "review") and rec.variance_review_id.state == "pending_review"
+            rec.can_return_to_counting = can_manage and rec.state == "done" and not rec.is_replaced and rec.id not in active_recounted_ids and (can_return_before_review or can_return_pending_review)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -175,19 +177,21 @@ class BlindStockCount(models.Model):
             return {"type": "ir.actions.act_window", "name": _("Blind Stock Count"), "res_model": "blind.stock.count", "view_mode": "form", "res_id": rec.id, "target": "current"}
 
     def write(self, vals):
-        pallet_model = self.env["blind.stock.count.pallet"]
         line_model = self.env["blind.stock.count.line"]
+        loose_line_model = self.env["blind.stock.count.loose.line"]
         changed_location_keys = set()
         for rec in self:
             is_replacement_update = set(vals) == {"is_replaced"} and self.env.context.get("blind_stock_count_recount_action")
             is_return_to_counting = set(vals) == {"state"} and vals.get("state") == "counting" and rec.state == "done"
             is_receipt_queue_update = set(vals).issubset({"receipt_generation_state", "receipt_generation_error", "receipt_queue_job_id"}) and self.env.context.get("blind_stock_count_receipt_queue_action")
+            is_variance_completion_update = set(vals).issubset({"completed_at", "completed_by_id"}) and self.env.context.get("blind_stock_count_variance_completion_action")
+            is_variance_review_update = set(vals) == {"variance_review_id"} and self.env.context.get("blind_stock_count_variance_review_action")
             if is_return_to_counting:
                 if not (self.env.user.has_group("blind_stock_count.group_blind_stock_count_administrator") or self.env.user.has_group("base.group_system")):
                     raise UserError(_("Only a warehouse manager or system administrator can return a completed blind stock count to counting."))
                 if rec.is_replaced or self.sudo().search_count([("recounted_from_id", "=", rec.id), ("state", "!=", "cancel")]):
                     raise UserError(_("A blind stock count with an active recount cannot be returned to counting."))
-            if rec.state in ("done", "cancel") and not (is_replacement_update or is_return_to_counting or is_receipt_queue_update):
+            if rec.state in ("done", "cancel") and not (is_replacement_update or is_return_to_counting or is_receipt_queue_update or is_variance_completion_update or is_variance_review_update):
                 raise UserError(_("Completed or cancelled blind stock counts cannot be changed."))
             if "is_replaced" in vals and not is_replacement_update:
                 raise UserError(_("The replacement status is managed by the recount completion action."))
@@ -204,9 +208,7 @@ class BlindStockCount(models.Model):
                 if active_count:
                     raise UserError(_("Blind stock count %s is already draft or counting for this work package and location. Continue that record instead.") % active_count.name)
                 changed_location_keys.add(location_key)
-            if vals.get("state") == "done" and not pallet_model.sudo().search_count([("blind_stock_count_id", "=", rec.id)]):
-                raise UserError(_("Record at least one pallet before completing the blind stock count."))
-            if vals.get("state") == "done" and not line_model.sudo().search_count([("blind_stock_count_id", "=", rec.id)]):
+            if vals.get("state") == "done" and not line_model.sudo().search_count([("blind_stock_count_id", "=", rec.id)]) and not loose_line_model.sudo().search_count([("blind_stock_count_id", "=", rec.id)]):
                 raise UserError(_("Record at least one product line before completing the blind stock count."))
             if vals.get("state") == "done" and self.get_effective_count(rec.work_package_id.id, rec.location_id.id, rec.id):
                 raise UserError(_("A completed blind stock count is already effective for this work package and location."))
@@ -221,7 +223,7 @@ class BlindStockCount(models.Model):
     @api.model
     def get_scannable_work_packages(self):
         work_packages = self.env["blind.stock.count.work.package"].sudo().search(["|", ("state", "=", "in_progress"), "&", ("state", "=", "done"), ("count_lines.state", "in", ["draft", "counting"])], order="id desc")
-        return [{"id": rec.id, "name": rec.display_name, "category_name": rec.category_id.display_name, "owner_name": rec.owner_id.display_name, "location_names": ", ".join(rec.location_line_ids.mapped("display_name"))} for rec in work_packages]
+        return [{"id": rec.id, "name": rec.display_name, "category_name": rec.category_id.display_name, "owner_name": rec.owner_id.display_name, "comparison_dimension": rec.comparison_dimension, "location_names": ", ".join(rec.location_line_ids.mapped("display_name"))} for rec in work_packages]
 
     @api.model
     def get_pda_home_access(self):
@@ -239,8 +241,9 @@ class BlindStockCount(models.Model):
             raise UserError(_("The work package is not active."))
         pallets = self.env["blind.stock.count.pallet"].sudo().search([("blind_stock_count_id", "=", count.id)], order="id desc")
         pallet_data = pallets.get_scan_data()
+        loose_lines = self.env["blind.stock.count.loose.line"].sudo().search([("blind_stock_count_id", "=", count.id)], order="id desc")
         can_return_to_counting = count.state == "done" and count.work_package_id.state == "in_progress" and not count.is_replaced and not self.env["blind.stock.count"].sudo().search_count([("recounted_from_id", "=", count.id), ("state", "!=", "cancel")]) and (self.env.user.has_group("blind_stock_count.group_blind_stock_count_administrator") or self.env.user.has_group("base.group_system"))
-        return {"work_package": {"id": count.work_package_id.id, "name": count.work_package_id.display_name}, "count": {"id": count.id, "name": count.name, "state": count.state, "location_name": count.location_id.display_name, "recount_round": count.recount_round, "can_return_to_counting": can_return_to_counting}, "pallets": pallet_data if isinstance(pallet_data, list) else [pallet_data] if pallet_data else []}
+        return {"work_package": {"id": count.work_package_id.id, "name": count.work_package_id.display_name, "comparison_dimension": count.comparison_dimension}, "count": {"id": count.id, "name": count.name, "state": count.state, "location_name": count.location_id.display_name, "recount_round": count.recount_round, "comparison_dimension": count.comparison_dimension, "can_return_to_counting": can_return_to_counting}, "pallets": pallet_data if isinstance(pallet_data, list) else [pallet_data] if pallet_data else [], "loose_lines": [{"id": line.id, "product_id": line.product_id.id, "name": line.product_id.display_name, "barcode": line.product_barcode or "", "tracking": line.product_tracking, "lot_name": line.lot_name or "", "counted_qty": line.counted_qty} for line in loose_lines]}
 
     @api.model
     def action_verify_count_location(self, count_id, barcode):
@@ -260,7 +263,8 @@ class BlindStockCount(models.Model):
         if count.state == "draft":
             self.browse(count.id).action_start_counting()
             count = self.sudo().browse(count.id)
-        return {"count": {"id": count.id, "name": count.name, "location_name": count.location_id.display_name, "recount_round": count.recount_round}, "message": _("Location verified. Now scan a pallet.")}
+        next_item = _("product") if count.comparison_dimension == "product" else _("pallet")
+        return {"count": {"id": count.id, "name": count.name, "location_name": count.location_id.display_name, "recount_round": count.recount_round, "comparison_dimension": count.comparison_dimension}, "message": _("Location verified. Now scan a %s.") % next_item}
 
     @api.model
     def get_pda_count_list(self, work_package_id):
@@ -270,7 +274,7 @@ class BlindStockCount(models.Model):
         if work_package.state not in ("in_progress", "done"):
             raise UserError(_("The work package is not active."))
         counts = self.sudo().search([("work_package_id", "=", work_package.id)], order="id desc")
-        return [{"id": rec.id, "name": rec.name, "date": rec.date, "work_package_name": rec.work_package_id.display_name, "location_id": rec.location_id.id, "location_name": rec.location_id.display_name, "recount_round": rec.recount_round, "recounted_from_name": rec.recounted_from_id.name or "", "is_replaced": rec.is_replaced, "state": rec.state} for rec in counts]
+        return [{"id": rec.id, "name": rec.name, "date": rec.date, "work_package_name": rec.work_package_id.display_name, "location_id": rec.location_id.id, "location_name": rec.location_id.display_name, "recount_round": rec.recount_round, "comparison_dimension": rec.comparison_dimension, "recounted_from_name": rec.recounted_from_id.name or "", "is_replaced": rec.is_replaced, "state": rec.state} for rec in counts]
 
     @api.model
     def search_pda_locations(self, work_package_id, search_term="", exact_match=False):
@@ -307,13 +311,16 @@ class BlindStockCount(models.Model):
         if work_package.location_line_ids and locations not in work_package.location_line_ids:
             raise UserError(_("The scanned location is outside the selected work package location scope."))
         count = self.create({"work_package_id": work_package.id, "location_id": locations.id, "state": "counting"})
-        return {"count": {"id": count.id, "name": count.name, "location_name": count.location_id.display_name, "recount_round": count.recount_round}, "message": _("Location scanned. Now scan a pallet.")}
+        next_item = _("product") if count.comparison_dimension == "product" else _("pallet")
+        return {"count": {"id": count.id, "name": count.name, "location_name": count.location_id.display_name, "recount_round": count.recount_round, "comparison_dimension": count.comparison_dimension}, "message": _("Location scanned. Now scan a %s.") % next_item}
 
     @api.model
     def action_scan_package(self, count_id, barcode):
         count = self.sudo().search([("id", "=", count_id), ("state", "=", "counting")], limit=1)
         if not count:
             raise UserError(_("The active blind stock count was not found."))
+        if count.comparison_dimension != "pallet":
+            raise UserError(_("This work package counts by product total. Scan a product instead."))
         barcode = (barcode or "").strip()
         if not barcode:
             raise UserError(_("Please scan a pallet."))
@@ -444,6 +451,88 @@ class BlindStockCount(models.Model):
         else:
             product_line = line_model.create({"blind_stock_count_pallet_id": pallet.id, "product_id": product.id, "counted_qty": quantity})
         return {"line_ids": product_line.ids, "pallet": pallet.get_scan_data(), "message": _("Quantity recorded.")}
+
+    @api.model
+    def classify_loose_scan_value(self, count_id, barcode):
+        count = self.sudo().search([("id", "=", count_id), ("state", "=", "counting")], limit=1)
+        barcode = (barcode or "").strip()
+        if not count or not barcode:
+            raise UserError(_("An active blind stock count and product barcode are required."))
+        if count.comparison_dimension != "product":
+            raise UserError(_("This work package counts by pallet. Scan a pallet instead."))
+        products = self.env["product.product"].sudo().search([("barcode", "=", barcode)], limit=2)
+        if not products:
+            return {"scan_type": "not_product"}
+        if len(products) > 1:
+            raise UserError(_("More than one product matches this barcode."))
+        product = products[0]
+        if not self.env["product.product"].sudo().search([("id", "=", product.id), ("categ_id", "child_of", count.product_category_id.id)], limit=1):
+            return {"scan_type": "out_of_scope", "product_name": product.display_name}
+        loose_line_model = self.env["blind.stock.count.loose.line"]
+        manual_line = loose_line_model.sudo().search([("blind_stock_count_id", "=", count.id), ("product_id", "=", product.id), ("lot_name", "=", False)], order="id desc", limit=1)
+        scanned_serial_count = loose_line_model.sudo().search_count([("blind_stock_count_id", "=", count.id), ("product_id", "=", product.id), ("lot_name", "!=", False)])
+        return {"scan_type": "product", "product": {"id": product.id, "name": product.display_name, "barcode": product.barcode or "", "tracking": product.tracking, "manual_line_id": manual_line.id if manual_line else False, "counted_qty": manual_line.counted_qty if manual_line else "", "scanned_serial_count": scanned_serial_count}}
+
+    @api.model
+    def action_scan_loose_serial_numbers(self, count_id, product_id, barcode):
+        count = self.sudo().search([("id", "=", count_id), ("state", "=", "counting")], limit=1)
+        product = self.env["product.product"].sudo().search([("id", "=", product_id)], limit=1)
+        if not count or not product or product.tracking != "serial":
+            raise UserError(_("An active blind stock count and serial-tracked product are required."))
+        if count.comparison_dimension != "product":
+            raise UserError(_("This work package counts by pallet. Scan a pallet instead."))
+        serial_numbers = [serial_number.strip() for serial_number in (barcode or "").replace("，", ",").split(",")]
+        if not serial_numbers or any(not serial_number for serial_number in serial_numbers) or len(serial_numbers) != len(set(serial_numbers)):
+            raise UserError(_("Enter unique serial numbers separated by commas."))
+        loose_lines = self.env["blind.stock.count.loose.line"].create([{"blind_stock_count_id": count.id, "product_id": product.id, "lot_name": serial_number, "counted_qty": 1.0} for serial_number in serial_numbers])
+        scan_data = self.get_continue_scan_data(count.id)
+        return {"line_ids": loose_lines.ids, "loose_lines": scan_data["loose_lines"], "message": _("%s product total serial number(s) recorded.") % len(serial_numbers)}
+
+    @api.model
+    def action_add_loose_lot_quantity(self, count_id, product_id, lot_name, quantity):
+        count = self.sudo().search([("id", "=", count_id), ("state", "=", "counting")], limit=1)
+        product = self.env["product.product"].sudo().search([("id", "=", product_id)], limit=1)
+        if not count or not product or product.tracking != "lot":
+            raise UserError(_("An active blind stock count and batch-tracked product are required."))
+        if count.comparison_dimension != "product":
+            raise UserError(_("This work package counts by pallet. Scan a pallet instead."))
+        try:
+            quantity = float(quantity)
+        except (TypeError, ValueError):
+            raise UserError(_("Enter a valid counted quantity."))
+        if quantity <= 0 or not (lot_name or "").strip():
+            raise UserError(_("Enter a batch number and a positive counted quantity."))
+        line_model = self.env["blind.stock.count.loose.line"]
+        product_line = line_model.sudo().search([("blind_stock_count_id", "=", count.id), ("product_id", "=", product.id), ("lot_name", "=", lot_name.strip()), ("state", "!=", "cancel")], limit=1)
+        if product_line:
+            product_line = line_model.browse(product_line.id)
+            product_line.write({"counted_qty": product_line.counted_qty + quantity})
+        else:
+            product_line = line_model.create({"blind_stock_count_id": count.id, "product_id": product.id, "lot_name": lot_name.strip(), "counted_qty": quantity})
+        return {"line_ids": product_line.ids, "loose_lines": self.get_continue_scan_data(count.id)["loose_lines"], "message": _("Product total batch quantity recorded.")}
+
+    @api.model
+    def action_add_loose_manual_quantity(self, count_id, product_id, quantity):
+        count = self.sudo().search([("id", "=", count_id), ("state", "=", "counting")], limit=1)
+        product = self.env["product.product"].sudo().search([("id", "=", product_id)], limit=1)
+        if not count or not product or product.tracking != "none":
+            raise UserError(_("An active blind stock count and non-tracked product are required."))
+        if count.comparison_dimension != "product":
+            raise UserError(_("This work package counts by pallet. Scan a pallet instead."))
+        try:
+            quantity = float(quantity)
+        except (TypeError, ValueError):
+            raise UserError(_("Enter a valid counted quantity."))
+        if quantity <= 0:
+            raise UserError(_("The counted quantity must be greater than zero."))
+        line_model = self.env["blind.stock.count.loose.line"]
+        product_line = line_model.sudo().search([("blind_stock_count_id", "=", count.id), ("product_id", "=", product.id), ("lot_name", "=", False), ("state", "!=", "cancel")], limit=1)
+        if product_line:
+            product_line = line_model.browse(product_line.id)
+            product_line.write({"counted_qty": quantity})
+        else:
+            product_line = line_model.create({"blind_stock_count_id": count.id, "product_id": product.id, "counted_qty": quantity})
+        return {"line_ids": product_line.ids, "loose_lines": self.get_continue_scan_data(count.id)["loose_lines"], "message": _("Product total quantity recorded.")}
 
     @api.model
     def action_delete_line(self, line_id):

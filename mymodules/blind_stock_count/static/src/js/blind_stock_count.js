@@ -29,7 +29,7 @@ export class BlindStockCountScan extends Component {
                 return;
             }
             const isEditingField = target?.closest("input:not(.o_hidden_barcode_input), textarea, select") || activeElement?.matches("input:not(.o_hidden_barcode_input), textarea, select");
-            if (!this.processing && this.state.count?.state !== "done" && !this.state.locationSelectorOpen && !isEditingField && !["select_work_package", "input_quantity", "input_lot_quantity"].includes(this.state.nextStep)) {
+            if (!this.processing && this.state.count?.state !== "done" && !this.state.locationSelectorOpen && !isEditingField && !["select_work_package", "input_quantity", "input_lot_quantity", "input_loose_quantity", "input_loose_lot_quantity"].includes(this.state.nextStep)) {
                 this.focusBarcodeInput();
             }
         };
@@ -40,10 +40,13 @@ export class BlindStockCountScan extends Component {
             workPackages: [],
             workPackageId: false,
             workPackageName: "",
+            comparisonDimension: "pallet",
             count: null,
             locationVerified: false,
             pallet: null,
             pallets: [],
+            looseLines: [],
+            looseMode: false,
             expandedPalletId: false,
             product: null,
             editingLineId: false,
@@ -65,9 +68,11 @@ export class BlindStockCountScan extends Component {
                 if (result) {
                     this.state.workPackageId = result.work_package.id;
                     this.state.workPackageName = result.work_package.name;
+                    this.state.comparisonDimension = result.count.comparison_dimension;
                     this.state.count = result.count;
                     const pallets = result.pallets || [];
                     this.state.pallets = pallets;
+                    this.state.looseLines = result.loose_lines || [];
                     this.state.pallet = null;
                     this.state.expandedPalletId = false;
                     this.state.locationVerified = result.count.state === "done";
@@ -80,6 +85,7 @@ export class BlindStockCountScan extends Component {
                 if (workPackage) {
                     this.state.workPackageId = workPackage.id;
                     this.state.workPackageName = workPackage.name;
+                    this.state.comparisonDimension = workPackage.comparison_dimension;
                     this.state.nextStep = "scan_location";
                     this.showMessage(_t("Work package selected. Now scan the internal location."));
                 }
@@ -151,6 +157,17 @@ export class BlindStockCountScan extends Component {
         return hasManualLine ? _t("Edit the counted quantity.") : product.tracking === "none" ? _t("Enter the counted quantity.") : product.tracking === "lot" ? _t("Now scan a batch number.") : _t("Now scan serial number(s).")
     }
 
+    selectLooseProduct(product) {
+        this.state.looseMode = true;
+        this.state.product = product;
+        this.state.editingLineId = product.tracking === "none" && product.manual_line_id || false;
+        this.state.lotName = "";
+        this.state.quantity = product.tracking === "none" ? product.counted_qty || "" : "";
+        this.state.lastScannedLineIds = [];
+        this.state.nextStep = product.tracking === "none" ? "input_loose_quantity" : product.tracking === "lot" ? "scan_loose_lot_name" : "scan_loose_serial_numbers";
+        return product.tracking === "none" ? _t("Enter the counted quantity.") : product.tracking === "lot" ? _t("Now scan a batch number.") : _t("Now scan serial number(s).")
+    }
+
     selectPallet(pallet) {
         if (this.state.count?.state === "done") {
             this.state.expandedPalletId = this.state.expandedPalletId === pallet.id ? false : pallet.id;
@@ -177,6 +194,7 @@ export class BlindStockCountScan extends Component {
             this.focusBarcodeInput();
             return;
         }
+        this.state.looseMode = false;
         this.setPallet(pallet);
         this.state.expandedPalletId = pallet.id;
         this.state.product = null;
@@ -192,6 +210,7 @@ export class BlindStockCountScan extends Component {
     onWorkPackageChange(event) {
         this.state.workPackageId = Number(event.target.value) || false;
         this.state.workPackageName = event.target.selectedOptions[0]?.dataset.name || "";
+        this.state.comparisonDimension = this.state.workPackages.find((item) => item.id === this.state.workPackageId)?.comparison_dimension || "pallet";
     }
 
     confirmWorkPackage() {
@@ -250,7 +269,22 @@ export class BlindStockCountScan extends Component {
         this.state.selectedLocation = location;
         this.state.locationSearchTerm = location.name;
         this.state.locationSelectorOpen = false;
-        this.showMessage(_t("Location selected. Scan a pallet to continue, or scan another location to change it."));
+        this.showMessage(this.state.comparisonDimension === "product" ? _t("Location selected. Start the count, then scan a product.") : _t("Location selected. Start the count, then scan a pallet."));
+    }
+
+    async startSelectedLocation() {
+        if (!this.state.selectedLocation || this.state.count) {
+            return;
+        }
+        const result = await this.call("action_scan_location", [this.state.workPackageId, "", this.state.selectedLocation.id]);
+        if (result) {
+            this.state.count = result.count;
+            this.state.locationVerified = true;
+            this.state.comparisonDimension = result.count.comparison_dimension;
+            this.state.looseMode = result.count.comparison_dimension === "product";
+            this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_pallet";
+            this.showMessage(result.message, "success");
+        }
     }
 
     onBarcodeKeydown(event) {
@@ -284,7 +318,7 @@ export class BlindStockCountScan extends Component {
         if (this.processing || this.state.count?.state === "done" || this.state.nextStep === "select_work_package") {
             return;
         }
-        if (["input_quantity", "input_lot_quantity"].includes(this.state.nextStep)) {
+        if (["input_quantity", "input_lot_quantity", "input_loose_quantity", "input_loose_lot_quantity"].includes(this.state.nextStep)) {
             this.showMessage(_t("Record or cancel the quantity before scanning the next product."), "warning");
             return;
         }
@@ -293,7 +327,9 @@ export class BlindStockCountScan extends Component {
                 const result = await this.call("action_verify_count_location", [this.state.count.id, barcode], barcode);
                 if (result) {
                     this.state.locationVerified = true;
-                    this.state.nextStep = "scan_pallet";
+                    this.state.comparisonDimension = result.count.comparison_dimension;
+                    this.state.looseMode = result.count.comparison_dimension === "product";
+                    this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_pallet";
                     this.showMessage(result.message, "success");
                 }
                 return;
@@ -304,7 +340,7 @@ export class BlindStockCountScan extends Component {
             }
             if (locations.length === 1) {
                 this.selectLocation(locations[0]);
-                this.showMessage(_t("Location scanned and selected. Scan a pallet to continue, or scan another location to change it."));
+                this.showMessage(this.state.comparisonDimension === "product" ? _t("Location scanned and selected. Scan a product to continue, or scan another location to change it.") : _t("Location scanned and selected. Scan a pallet to continue, or scan another location to change it."));
                 return;
             }
             if (locations.length > 1) {
@@ -319,7 +355,13 @@ export class BlindStockCountScan extends Component {
             if (result) {
                 this.state.count = result.count;
                 this.state.locationVerified = true;
-                this.state.nextStep = "scan_pallet";
+                this.state.comparisonDimension = result.count.comparison_dimension;
+                this.state.looseMode = result.count.comparison_dimension === "product";
+                this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_pallet";
+                if (this.state.looseMode) {
+                    await this.onBarcodeScanned(barcode);
+                    return;
+                }
                 const palletResult = await this.call("action_scan_package", [result.count.id, barcode], barcode);
                 if (palletResult) {
                     this.setPallet(palletResult.pallet, !this.state.pallets.some((item) => item.id === palletResult.pallet.id));
@@ -346,6 +388,38 @@ export class BlindStockCountScan extends Component {
                 this.state.nextStep = "scan_product";
                 this.showMessage(result.message, "success");
                 this.focusBarcodeInput();
+            }
+            return;
+        }
+        if (["scan_loose_product", "scan_loose_lot_name", "scan_loose_serial_numbers"].includes(this.state.nextStep)) {
+            if (this.state.nextStep === "scan_loose_product") {
+                const scanResult = await this.call("classify_loose_scan_value", [this.state.count.id, barcode], barcode);
+                if (!scanResult) {
+                    return;
+                }
+                if (scanResult.scan_type === "product") {
+                    this.showMessage(this.selectLooseProduct(scanResult.product), "success");
+                    return;
+                }
+                if (scanResult.scan_type === "out_of_scope") {
+                    this.showMessage(_t("Product %s does not belong to the current work package product category.", scanResult.product_name), "danger");
+                    return;
+                }
+                this.showMessage(_t("No product matches this barcode."), "danger");
+                return;
+            }
+            if (this.state.nextStep === "scan_loose_lot_name") {
+                this.state.lotName = barcode;
+                this.state.quantity = "";
+                this.state.nextStep = "input_loose_lot_quantity";
+                this.showMessage(_t("Batch number scanned. Enter the counted quantity."), "success");
+                return;
+            }
+            const result = await this.call("action_scan_loose_serial_numbers", [this.state.count.id, this.state.product.id, barcode], barcode);
+            if (result) {
+                this.state.looseLines = result.loose_lines || [];
+                this.state.lastScannedLineIds = result.line_ids || [];
+                this.showMessage(result.message, "success");
             }
             return;
         }
@@ -446,15 +520,19 @@ export class BlindStockCountScan extends Component {
             this.showMessage(_t("Enter the counted quantity."), "danger");
             return;
         }
-        const result = await this.call("action_add_manual_quantity", [this.state.pallet.id, this.state.product.id, this.state.quantity]);
+        const result = this.state.looseMode ? await this.call("action_add_loose_manual_quantity", [this.state.count.id, this.state.product.id, this.state.quantity]) : await this.call("action_add_manual_quantity", [this.state.pallet.id, this.state.product.id, this.state.quantity]);
         if (result) {
-            this.setPallet(result.pallet);
-            this.state.expandedPalletId = result.pallet.id;
+            if (this.state.looseMode) {
+                this.state.looseLines = result.loose_lines || [];
+            } else {
+                this.setPallet(result.pallet);
+                this.state.expandedPalletId = result.pallet.id;
+            }
             this.state.lastScannedLineIds = result.line_ids || [];
             this.state.quantity = "";
             this.state.product = null;
             this.state.editingLineId = false;
-            this.state.nextStep = "scan_product";
+            this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_product";
             this.showMessage(result.message, "success");
             this.focusBarcodeInput();
         }
@@ -469,16 +547,20 @@ export class BlindStockCountScan extends Component {
             this.showMessage(_t("Enter the counted quantity."), "danger");
             return;
         }
-        const result = await this.call("action_add_lot_quantity", [this.state.pallet.id, this.state.product.id, this.state.lotName, this.state.quantity]);
+        const result = this.state.looseMode ? await this.call("action_add_loose_lot_quantity", [this.state.count.id, this.state.product.id, this.state.lotName, this.state.quantity]) : await this.call("action_add_lot_quantity", [this.state.pallet.id, this.state.product.id, this.state.lotName, this.state.quantity]);
         if (result) {
-            this.setPallet(result.pallet);
-            this.state.expandedPalletId = result.pallet.id;
+            if (this.state.looseMode) {
+                this.state.looseLines = result.loose_lines || [];
+            } else {
+                this.setPallet(result.pallet);
+                this.state.expandedPalletId = result.pallet.id;
+            }
             this.state.lastScannedLineIds = result.line_ids || [];
             this.state.lotName = "";
             this.state.quantity = "";
             this.state.product = null;
             this.state.editingLineId = false;
-            this.state.nextStep = "scan_product";
+            this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_product";
             this.showMessage(result.message, "success");
             this.focusBarcodeInput();
         }
@@ -490,12 +572,13 @@ export class BlindStockCountScan extends Component {
         this.state.lastScannedLineIds = [];
         this.state.lotName = "";
         this.state.quantity = "";
-        this.state.nextStep = "scan_product";
+        this.state.nextStep = this.state.looseMode ? "scan_loose_product" : "scan_product";
         this.showMessage(_t("Now scan a product."));
         this.focusBarcodeInput();
     }
 
     switchPallet() {
+        this.state.looseMode = false;
         this.state.pallet = null;
         this.state.expandedPalletId = false;
         this.state.product = null;
@@ -518,6 +601,8 @@ export class BlindStockCountScan extends Component {
             this.state.locationVerified = false;
             this.state.pallet = null;
             this.state.pallets = [];
+            this.state.looseLines = [];
+            this.state.looseMode = false;
             this.state.expandedPalletId = false;
             this.state.product = null;
             this.state.editingLineId = false;
@@ -538,10 +623,13 @@ export class BlindStockCountScan extends Component {
         const scanData = result && await this.call("get_continue_scan_data", [this.state.count.id]);
         if (scanData) {
             this.state.count = scanData.count;
+            this.state.comparisonDimension = scanData.count.comparison_dimension;
             this.state.pallets = scanData.pallets || [];
             this.state.locationVerified = false;
             this.state.pallet = null;
             this.state.expandedPalletId = false;
+            this.state.looseLines = scanData.loose_lines || [];
+            this.state.looseMode = false;
             this.state.product = null;
             this.state.editingLineId = false;
             this.state.lastScannedLineIds = [];

@@ -82,6 +82,7 @@
     <record id="view_blind_stock_count_delayed_outbound_picking_list" model="ir.ui.view">
         <field name="name">blind.stock.count.delayed.outbound.picking.list</field>
         <field name="model">stock.picking</field>
+        <field name="priority">99</field>
         <field name="arch" type="xml">
             <list string="Generated Outbound Pickings" create="false" edit="false" delete="false">
                 <header>
