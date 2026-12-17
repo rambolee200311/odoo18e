@@ -32,14 +32,7 @@ class OperationOrderClearance(models.Model):
             "target": "current",
         }
 
-    clearance_type = fields.Selection(
-        [
-        ('general', 'General Trade'),
-         ('bonded_in', 'Bonded In'),
-         ('bonded_out', 'Bonded Out'),
-         ('t1_transit', 'T1 Transit'),
-         ('t1_bonded', 'T1 Bonded')], string="Clearance Type", default='general',
-        required=True)
+    clearance_type = fields.Selection([("general", "General Trade"), ("bonded_in", "Bonded In"), ("bonded_out", "Bonded Out"), ("t1_transit", "T1 Transit"), ("t1_bonded", "T1 Bonded")], string="Clearance Type", default="general", required=True)
 
     eu_eori_no = fields.Char(string="EORI No", related="waybill_id.consignee.eu_eori_no", store=True, readonly=True)
     vat_tax_no = fields.Char(string="VAT No", related="waybill_id.consignee.vat", store=True, readonly=True)
@@ -69,6 +62,7 @@ class OperationOrderClearance(models.Model):
         CLEARANCE_STATE,
         string="Status", default="open", required=True, tracking=True, index=True)
     active = fields.Boolean(string="Active", default=True, index=True)
+    is_bonded_clearance = fields.Boolean(string="Bonded Clearance", default=False, index=True, copy=False)
     receivable_state = fields.Selection([("draft", "Charge Unconfirmed"), ("confirmed", "Charge Confirmed")], string="Receivable Status", default="draft", required=True, tracking=True, index=True, copy=False)
     receivable_confirm_user_id = fields.Many2one("res.users", string="Receivable Confirmed By", readonly=True, copy=False, index=True)
     receivable_confirm_time = fields.Datetime(string="Receivable Confirmed On", readonly=True, copy=False, index=True)
@@ -77,7 +71,7 @@ class OperationOrderClearance(models.Model):
                                                  related="statement_period_id.state", store=True)
     handover_id = fields.Many2one("operation.order.handover", string="Handover")
 
-    shipping_line_id = fields.Many2one("res.partner",related="waybill_id.shipping", string="Shipping Line")
+    shipping_line_id = fields.Many2one("res.partner", related="waybill_id.shipping", string="Carrier")
     voyage_no = fields.Char(string="Voyage No.", index=True)
     shipper = fields.Many2one("res.partner", related='waybill_id.shipper', string="Shipper/Exporter")#装
     consignee = fields.Many2one("res.partner",related='waybill_id.consignee', string="Consignee/Importer")#卸
@@ -90,7 +84,7 @@ class OperationOrderClearance(models.Model):
 
     #container_line_ids = fields.One2many("", "waybill_id", string="Containers", related="waybill_id.container_ids", readonly=True)
 
-    container_qty = fields.Integer(string="Container Qty")
+    container_qty = fields.Integer(string="Container Qty", compute="_compute_container_qty", store=True, readonly=True)
     hs_code_qty = fields.Integer(string='HS Code Qty')
     clearance_container_line_ids = fields.One2many("operation.order.clearance.container.line", "clearance_id", string="Containers", copy=False)
     container_line_ids = fields.One2many("world.depot.waybill.container", "waybill_id", string="Containers",
@@ -102,6 +96,12 @@ class OperationOrderClearance(models.Model):
         "container_id",
         string="Clearance Containers",
     )
+
+    @api.depends("clearance_container_ids")
+    def _compute_container_qty(self):
+        for rec in self:
+            rec.container_qty = len(rec.clearance_container_ids)
+
     invoice_line_ids = fields.One2many("operation.order.clearance.invoice.line", "clearance_id", string="Accrued expenses", copy=False)
 
     attachment_line_ids = fields.One2many("operation.order.clearance.attachment.line", "clearance_id", string="Document Lines")
@@ -209,6 +209,12 @@ class OperationOrderClearance(models.Model):
                 })
                 for line in quotation.quotation_customs_lines
             ]
+
+    @api.constrains("is_bonded_clearance", "clearance_type")
+    def check_bonded_clearance_type(self):
+        for rec in self:
+            if rec.is_bonded_clearance and rec.clearance_type == "general":
+                raise ValidationError(_("Bonded clearance cannot use General Trade."))
     # @api.onchange(
     #     "clearance_receipt_no",
     #     "customs_release_datetime",
@@ -491,7 +497,7 @@ class OperationOrderClearance(models.Model):
                 raise ValidationError(_("Only Open clearance can be set to Clearanced."))
             if rec.waybill_id and not rec.waybill_id.ata:
                 raise ValidationError(_("Actual arrival time is required before clearance completion."))
-            if not rec.parent_id and not rec.waybill_id and not rec.clearance_container_ids:
+            if not rec.is_bonded_clearance and not rec.parent_id and not rec.waybill_id and not rec.clearance_container_ids:
                 raise ValidationError(_("At least one container is required before manual clearance completion."))
             finish_field = finish_field_map[rec.clearance_type]
             vals = {"state": "clearanced"}
@@ -621,8 +627,8 @@ class OperationOrderClearance(models.Model):
         env_clearance = self.env["operation.order.clearance"]
 
         for rec in self:
-            # if rec.state != "open":
-            #     raise ValidationError(_("Only Open orders can be deleted."))
+            if rec.state != "open":
+                raise ValidationError(_("Only Open orders can be deleted."))
 
             if rec.parent_id or rec.waybill_id or not rec.clearance_container_ids:
                 continue
@@ -700,7 +706,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
 
     clearance_id = fields.Many2one("operation.order.clearance", string="Clearance", index=True)
     customs_broker_id = fields.Many2one("res.partner", string="Clearance broker", index=True)
-    vendor_partner_id = fields.Many2one("res.partner", string="Vendor (Shipping Line / Agent)",
+    vendor_partner_id = fields.Many2one("res.partner", string="Freight Forwarder",
                                         related='clearance_id.shipping_line_id', ondelete="restrict", store=True, index=True)
     vendor_invoice_id = fields.Many2one("account.move", string="Vendor Invoice (Optional)", ondelete="set null",
                                         index=True)
@@ -738,6 +744,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         [("draft", "Draft"), ("paying", "Paying"), ("paid", "Paid")],
         string="Payment State", default="draft", required=True, index=True)
     vendor_invoice_num = fields.Char(string="Vendor Invoice No")
+    reference = fields.Char(string="Reference")
     vendor_invoice_attachment_ids = fields.Many2many(
         "ir.attachment", "clearance_invoice_vendor_attachment_rel",
         "invoice_line_id", "attachment_id",
@@ -769,6 +776,10 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         return records
 
     def write(self, vals):
+        if "clearance_id" in vals:
+            for rec in self:
+                if vals["clearance_id"] != rec.clearance_id.id and (rec.vendor_invoice_id or rec.payment_state != "draft"):
+                    raise ValidationError(_("Cannot remove or move an invoice line after requesting payment. Revoke the payment request first."))
         result = super().write(vals)
         if {"vendor_invoice_attachment_ids", "bank_proof_attachment_ids"} & vals.keys():
             self.bind_unlinked_attachments()
@@ -942,6 +953,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
                 "currency_id": rec.currency_id.id,
                 "journal_id": journal.id,
                 "ref": f"{rec.clearance_id.name}/{rec.id}",
+                "clearance_invoice_reference": rec.reference,
                 "waybill_bill_number": waybill_bill_number,
                 "project_id": rec.clearance_id.project_id.id,
                 "invoice_no": rec.vendor_invoice_num,

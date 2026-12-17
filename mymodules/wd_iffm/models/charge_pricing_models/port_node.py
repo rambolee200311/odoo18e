@@ -10,7 +10,7 @@ class WorldDepotPortNode(models.Model):
     _order = "id desc"
 
     name = fields.Char(string="Name", required=True, index=True, copy=False)
-    node_type = fields.Selection([("port", "Port"), ("terminal", "Terminal")], string="Node Type", required=True, default="port", index=True)
+    node_type = fields.Selection([("port", "Port"), ("airport", "Airport"), ("terminal", "Terminal")], string="Node Type", required=True, default="port", index=True)
     country_id = fields.Many2one("res.country", string="Country", required=True, index=True)
     parent_id = fields.Many2one("world.depot.port.node", string="Parent Node", index=True)
     parent_path = fields.Char(index=True, copy=False)
@@ -47,6 +47,6 @@ class WorldDepotPortNode(models.Model):
             #     raise ValidationError(_("Terminal parent must be a port node."))
             if rec.node_type == "terminal" and rec.child_lines:
                 raise ValidationError(_("Terminal node cannot have child nodes."))
-            if rec.node_type == "port" and rec.parent_id:
-                raise ValidationError(_("Port node cannot only be under another port node."))
+            if rec.node_type in ("port", "airport") and rec.parent_id:
+                raise ValidationError(_("Port and airport nodes cannot be under another node."))
 

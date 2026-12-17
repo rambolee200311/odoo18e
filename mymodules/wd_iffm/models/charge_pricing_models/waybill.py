@@ -27,8 +27,8 @@ class Waybill(models.Model):
     reference_number = fields.Char(string='Reference No')  # SHPR REF: AB20250404336
     hs_code_qty = fields.Integer(string='HS Code Qty')
     # ========== 参与方信息 ==========
-    shipping = fields.Many2one('res.partner', string='Shipping Line',
-                               tracking=True)
+    transport_mode = fields.Selection([("sea", "Sea Freight"), ("air", "Air Freight")], string="Transport Mode", default="sea", required=True, index=True, tracking=True)
+    shipping = fields.Many2one('res.partner', string='Carrier', index=True, tracking=True)
     shipper = fields.Many2one('res.partner', string='Shipper/Exporter',
                               tracking=True)
     voyage_no = fields.Char(string="Voyage No.", index=True)
@@ -274,6 +274,14 @@ class Waybill(models.Model):
     def _compute_is_arrived(self):
         for rec in self:
             rec.is_arrived = bool(rec.ata)
+
+    @api.constrains("transport_mode", "shipping")
+    def check_transport_mode_carrier(self):
+        for rec in self:
+            if rec.shipping and rec.transport_mode == "sea" and not rec.shipping.is_shipping_line:
+                raise ValidationError(_("Sea freight waybills must use a shipping line as carrier."))
+            if rec.shipping and rec.transport_mode == "air" and not rec.shipping.is_airline:
+                raise ValidationError(_("Air freight waybills must use an airline as carrier."))
 
     @api.constrains(
         "arrival_overdue_reason", "arrival_overdue_reason_note",
