@@ -58,7 +58,7 @@
                     <group>
                         <group>
                             <field name="item_name" required="1"/>
-                            <field name="parent_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="parent_id" domain="[('is_leaf', '=', False)]" options="{'no_create': True, 'no_open': True}"/>
                             <field name="operation_type"/>
 
                         </group>
