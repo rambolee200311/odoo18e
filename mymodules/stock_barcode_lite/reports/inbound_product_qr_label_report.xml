@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_inbound_product_qr_label" model="report.paperformat">
+        <field name="name">Inbound Product QR Label A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_inbound_product_qr_labels" model="ir.actions.report">
+        <field name="name">Inbound Product QR Labels</field>
+        <field name="model">world.depot.inbound.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_barcode_lite.report_inbound_product_qr_labels</field>
+        <field name="report_file">stock_barcode_lite.report_inbound_product_qr_labels</field>
+        <field name="print_report_name">'Inbound Product QR Labels - %s' % (object.billno or object.reference or object.id)</field>
+        <field name="paperformat_id" ref="paperformat_inbound_product_qr_label"/>
+        <field name="binding_model_id" ref="worlddepot.model_world_depot_inbound_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_inbound_product_qr_labels">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="order">
+                <t t-set="report_lang" t-value="order.env.user.lang or order.env.context.get('lang') or 'en_US'"/>
+                <t t-set="localized_order" t-value="order.with_context(lang=report_lang)"/>
+                <t t-foreach="localized_order.inbound_order_product_ids" t-as="pallet">
+                    <t t-foreach="pallet.inbound_order_product_pallet_ids" t-as="product_line">
+                        <t t-foreach="range(int(product_line.quantity * pallet.pallets))" t-as="unit_index">
+                            <div class="article" t-att-data-oe-model="localized_order._name" t-att-data-oe-id="localized_order.id" t-att-data-oe-lang="report_lang">
+                            <div class="page inbound-product-qr-label-page" style="box-sizing:border-box;padding:4mm 0;text-align:center;font-family:'Microsoft YaHei',SimSun,DengXian,Arial,sans-serif;page-break-inside:avoid;break-inside:avoid;">
+                                <style>
+                                    .inbound-label-header { min-height:31mm; margin-bottom:3mm; border-bottom:2px solid #111827; text-align:left; }
+                                    .inbound-label-title { margin:0 0 2px; font-size:22px; font-weight:bold; }
+                                    .inbound-label-subtitle { margin:0 0 3mm; font-size:16px; font-weight:bold; }
+                                    .inbound-label-info { width:100%; border-collapse:collapse; table-layout:fixed; font-size:18px; }
+                                    .inbound-label-info td { border:1px solid #111827; padding:5px 8px; vertical-align:top; }
+                                    .inbound-label-info td:not(.label) { word-break:break-word; overflow-wrap:anywhere; }
+                                    .inbound-label-info .label { width:48mm; font-weight:bold; white-space:nowrap; }
+                                    .inbound-product-qr-label-page, .inbound-product-qr-label-page * { page-break-inside:avoid !important; break-inside:avoid !important; }
+                                </style>
+                                <div class="inbound-label-header">
+                                    <p class="inbound-label-title"><span t-esc="localized_order.env.company.name"/></p>
+                                    <p class="inbound-label-subtitle">Inbound Order</p>
+                                    <table class="inbound-label-info">
+                                        <tr>
+                                            <td class="label">Container No</td>
+                                            <td colspan="3"><span t-field="localized_order.cntr_no"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Project</td>
+                                            <td colspan="3"><span t-field="localized_order.project.name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="label">Inbound Order No</td>
+                                            <td colspan="3"><span t-field="localized_order.billno"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div style="box-sizing:border-box;width:100%;margin:35mm auto 0;padding:0;border:2px solid #111827;text-align:center;page-break-inside:avoid;break-inside:avoid;">
+                                    <div style="padding:10mm;border-bottom:2px solid #111827;font-size:26px;font-weight:700;page-break-inside:avoid;break-inside:avoid;">
+                                        <span t-field="product_line.product_id.display_name"/>
+                                    </div>
+                                    <div style="padding:10mm;page-break-inside:avoid;break-inside:avoid;">
+                                        <div t-if="product_line.product_id.barcode"
+                                             t-field="product_line.product_id.barcode"
+                                             t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 300, 'height': 300, 'img_style': 'width:240px;height:240px;'}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

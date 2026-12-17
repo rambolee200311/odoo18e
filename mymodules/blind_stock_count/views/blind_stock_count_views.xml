@@ -8,7 +8,10 @@
                 <field name="name"/>
                 <field name="task_name"/>
                 <field name="date"/>
+                <field name="project_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="category_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="inventory_method"/>
+                <field name="comparison_dimension" optional="hide"/>
                 <field name="is_supplementary_count" optional="hide"/>
                 <field name="owner_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="location_line_ids" widget="many2many_tags" optional="hide" options="{'no_create': True, 'no_open': True}"/>
@@ -24,36 +27,54 @@
             <form string="Blind Stock Count Work Package" duplicate="false">
                 <header>
                     <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'draft'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <button name="action_done" type="object" string="Complete" class="btn-primary" invisible="state != 'in_progress'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <button name="action_mark_supplementary_count" type="object" string="Mark as Supplementary Count" class="btn-primary" invisible="state not in ('in_progress', 'done') or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <button name="action_open_cancel_pending_picking_list" type="object" string="Cancel Pending Pickings" invisible="state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <button name="action_create_clearance" type="object" string="Queue Clearance Pickings" invisible="state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_done" type="object" string="Complete" class="btn-primary" invisible="state != 'in_progress' or inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_submit_variance_review" type="object" string="Submit Difference Review" class="btn-primary" invisible="state != 'in_progress' or inventory_method != 'variance_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_open_variance_review_list" type="object" string="Open Difference Reviews" invisible="inventory_method != 'variance_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_mark_supplementary_count" type="object" string="Mark as Supplementary Count" class="btn-primary" invisible="inventory_method != 'full_rebuild' or state not in ('in_progress', 'done') or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_open_cancel_pending_picking_list" type="object" string="Cancel Pending Pickings" invisible="inventory_method != 'full_rebuild' or state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_create_clearance" type="object" string="Queue Clearance Pickings" invisible="inventory_method != 'full_rebuild' or state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'in_progress')" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done,cancel"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,review,done,cancel"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name" required="1" readonly="1"/>
                             <field name="task_name" required="1" readonly="state != 'draft'"/>
-                            <field name="date" required="1" readonly="state in ('done', 'cancel')"/>
-                            <field name="category_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="is_supplementary_count" readonly="state != 'draft'"/>
+                            <field name="date" required="1" readonly="state != 'draft'"/>
+                            <field name="project_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="category_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="inventory_method" required="1" readonly="state != 'draft'"/>
+                            <field name="comparison_dimension" required="1" readonly="state != 'draft'"/>
+                            <field name="is_supplementary_count" invisible="inventory_method != 'full_rebuild'" readonly="state != 'draft'"/>
                             <field name="owner_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                         </group>
                         <group>
                             <field name="location_line_ids" widget="many2many_tags" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" domain="[('usage', '=', 'internal')]"/>
-                            <field name="clearance_picking_type_id" readonly="state in ('done', 'cancel')" invisible="is_supplementary_count" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="clearance_destination_location_id" readonly="state in ('done', 'cancel')" invisible="is_supplementary_count" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="receipt_picking_type_id" readonly="state in ('done', 'cancel')" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="receipt_source_location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="clearance_picking_type_id" readonly="state in ('done', 'cancel')" invisible="inventory_method != 'full_rebuild' or is_supplementary_count" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="clearance_destination_location_id" readonly="state in ('done', 'cancel')" invisible="inventory_method != 'full_rebuild' or is_supplementary_count" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="receipt_picking_type_id" readonly="state in ('done', 'cancel')" invisible="inventory_method != 'full_rebuild'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="receipt_source_location_id" readonly="state in ('done', 'cancel')" invisible="inventory_method != 'full_rebuild'" options="{'no_create': True, 'no_open': True}"/>
                             <field name="create_uid" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="create_date" readonly="1"/>
                             <field name="note" readonly="state in ('done', 'cancel')"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Clearance Batches" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                        <page string="Difference Reviews" invisible="inventory_method != 'variance_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                            <field name="variance_review_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="blind_stock_count_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="submitted_by_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="submitted_at"/>
+                                    <field name="reviewed_by_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Clearance Batches" invisible="inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
                             <field name="clearance_batch_lines" readonly="1">
                                 <list create="false" edit="false" delete="false">
                                     <field name="name"/>
@@ -66,7 +87,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Queue Generate Outbound Pickings" invisible="state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                        <page string="Queue Generate Outbound Pickings" invisible="inventory_method != 'full_rebuild' or state != 'done' or is_supplementary_count" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
                             <button name="action_open_generate_delayed_outbound_wizard" type="object" string="Queue Generate Outbound Pickings" class="btn-primary"/>
                             <button name="action_open_delayed_outbound_picking_list" type="object" string="Open Generated Outbound Picking List" class="btn-secondary"/>
                             <field name="delayed_outbound_batch_lines" readonly="1">
@@ -98,7 +119,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Outbound Pickings" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                        <page string="Outbound Pickings" invisible="inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
                             <button name="action_open_outbound_picking_list" type="object" string="Open Outbound Picking List" class="btn-secondary"/>
                             <field name="outbound_picking_lines" readonly="1">
                                 <list create="false" edit="false" delete="false">
@@ -115,7 +136,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Cancelled Pickings" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                        <page string="Cancelled Pickings" invisible="inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
                             <field name="cancelled_picking_log_lines" readonly="1">
                                 <list create="false" edit="false" delete="false">
                                     <field name="picking_name"/>
@@ -129,7 +150,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Cancellation Batches" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                        <page string="Cancellation Batches" invisible="inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
                             <field name="cancel_picking_batch_lines" readonly="1">
                                 <list create="false" edit="false" delete="false">
                                     <field name="name"/>
@@ -192,13 +213,14 @@
                         <list string="Blind Stock Counts" default_group_by="location_id" default_order="location_id,recount_round desc" create="false" edit="false" delete="false">
                             <field name="name"/>
                             <field name="date"/>
+                            <field name="inventory_method" column_invisible="True"/>
                             <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="recount_round"/>
                             <field name="recounted_from_id" optional="hide" options="{'no_create': True, 'no_open': True}"/>
                             <field name="is_replaced"/>
                             <field name="state" widget="badge"/>
-                            <field name="receipt_generation_state" widget="badge"/>
-                            <field name="receipt_picking_state" widget="badge"/>
+                            <field name="receipt_generation_state" widget="badge" invisible="inventory_method != 'full_rebuild'"/>
+                            <field name="receipt_picking_state" widget="badge" invisible="inventory_method != 'full_rebuild'"/>
                             <button name="action_open_from_work_package" type="object" string="Open" icon="fa-external-link"/>
                         </list>
                     </field>
@@ -219,14 +241,15 @@
                 </header>
                 <field name="name"/>
                 <field name="date"/>
+                <field name="inventory_method" column_invisible="True"/>
                 <field name="work_package_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="recount_round"/>
                 <field name="recounted_from_id" optional="hide" options="{'no_create': True, 'no_open': True}"/>
                 <field name="is_replaced"/>
                 <field name="state" widget="badge"/>
-                <field name="receipt_generation_state" widget="badge"/>
-                <field name="receipt_picking_state" widget="badge"/>
+                <field name="receipt_generation_state" widget="badge" invisible="inventory_method != 'full_rebuild'"/>
+                <field name="receipt_picking_state" widget="badge" invisible="inventory_method != 'full_rebuild'"/>
             </list>
         </field>
     </record>
@@ -342,11 +365,11 @@
                     <group>
                         <group>
                             <field name="blind_stock_count_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="location_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="1" options="{'no_create': True, 'no_open': False}"/>
                         </group>
                         <group>
                             <field name="state" readonly="1" widget="badge"/>
-                            <field name="package_id" required="1" readonly="state != 'counting'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="package_id" required="1" readonly="state != 'counting'" options="{'no_create': True, 'no_open': False}"/>
                         </group>
                     </group>
                     <notebook>
@@ -444,11 +467,13 @@
             <form string="Blind Stock Count" duplicate="false">
                 <header>
                     <field name="can_return_to_counting" invisible="1" readonly="1"/>
+                    <field name="inventory_method" invisible="1" readonly="1"/>
+                    <field name="comparison_dimension" invisible="1" readonly="1"/>
                     <button name="action_start_counting" type="object" string="Start Counting" class="btn-primary" invisible="state != 'draft'" groups="blind_stock_count.group_blind_stock_count_user,base.group_system"/>
                     <button name="action_done" type="object" string="Complete" class="btn-primary" invisible="state != 'counting'" groups="blind_stock_count.group_blind_stock_count_user,base.group_system"/>
                     <button name="action_return_to_counting" type="object" string="Return to Counting" class="btn-secondary" invisible="not can_return_to_counting" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <button name="action_create_check" type="object" string="Create Check" invisible="state != 'done'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                    <button name="action_create_receipt" type="object" string="Queue Inbound Picking" invisible="state != 'done' or is_replaced" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_create_receipt" type="object" string="Queue Inbound Picking" invisible="state != 'done' or is_replaced or inventory_method != 'full_rebuild'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <button name="action_create_recount" type="object" string="Create Recount" invisible="state != 'done' or is_replaced" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'counting')" groups="blind_stock_count.group_blind_stock_count_user,base.group_system"/>
                     <field name="is_replaced" invisible="1" readonly="1"/>
@@ -460,12 +485,16 @@
                             <field name="name" readonly="1" required="1"/>
                             <field name="date" required="1" readonly="state in ('done', 'cancel')"/>
                             <field name="work_package_id" required="1" readonly="state in ('done', 'cancel') or (state == 'counting' and work_package_id)" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="comparison_dimension" readonly="1"/>
                             <field name="product_category_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="location_id" required="1" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" domain="[('usage', '=', 'internal')]" groups="blind_stock_count.group_blind_stock_count_user,!blind_stock_count.group_blind_stock_count_administrator,!base.group_system"/>
                             <field name="location_id" required="1" readonly="state not in ('draft', 'counting')" options="{'no_create': True, 'no_open': True}" domain="[('usage', '=', 'internal')]" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                             <field name="recount_round" required="1" readonly="1"/>
                             <field name="recounted_from_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="is_replaced" readonly="1"/>
+                            <field name="snapshot_started_at" readonly="1" invisible="not snapshot_started_at"/>
+                            <field name="completed_by_id" readonly="1" invisible="not completed_by_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="completed_at" readonly="1" invisible="not completed_at"/>
                         </group>
                         <group>
                             <field name="note" readonly="state in ('done', 'cancel')"/>
@@ -474,11 +503,52 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Pallets">
+                        <page string="Pallets" invisible="comparison_dimension != 'pallet'">
                             <field name="pallet_lines" context="{'form_view_ref': 'blind_stock_count.view_blind_stock_count_pallet_form'}" mode="list,form" readonly="state != 'counting'">
                                 <list>
                                     <field name="blind_stock_count_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="package_id" required="1" options="{'no_create': True, 'no_open': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Product Total Lines" invisible="comparison_dimension != 'product'">
+                            <field name="loose_line_ids" context="{'form_view_ref': 'blind_stock_count.view_blind_stock_count_loose_line_form'}" mode="list,form" readonly="state != 'counting'">
+                                <list editable="bottom">
+                                    <field name="blind_stock_count_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_category_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" required="1" options="{'no_create': True, 'no_open': True}" domain="[('categ_id', 'child_of', product_category_id)]"/>
+                                    <field name="product_tracking" column_invisible="True" readonly="1"/>
+                                    <field name="lot_name" required="product_tracking != 'none'"/>
+                                    <field name="counted_qty" required="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Inventory Snapshot" invisible="not snapshot_started_at" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                            <field name="snapshot_line_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="blind_stock_count_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="owner_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Inventory Movement Logs" invisible="not snapshot_started_at" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system">
+                            <field name="movement_log_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="blind_stock_count_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="stock_move_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="direction"/>
+                                    <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="owner_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="moved_at"/>
                                 </list>
                             </field>
                         </page>
@@ -515,6 +585,164 @@
                                     <field name="date"/>
                                     <field name="recount_round"/>
                                     <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_blind_stock_count_loose_line_form" model="ir.ui.view">
+        <field name="name">blind.stock.count.loose.line.form</field>
+        <field name="model">blind.stock.count.loose.line</field>
+        <field name="arch" type="xml">
+            <form string="Product Total Line" duplicate="false">
+                <sheet>
+                    <group>
+                        <field name="blind_stock_count_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="product_category_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="product_id" required="1" readonly="state != 'counting'" options="{'no_create': True, 'no_open': True}" domain="[('categ_id', 'child_of', product_category_id)]"/>
+                        <field name="product_barcode" readonly="1"/>
+                        <field name="product_tracking" readonly="1"/>
+                        <field name="lot_name" required="product_tracking != 'none'" readonly="state != 'counting'"/>
+                        <field name="counted_qty" required="1" readonly="state != 'counting'"/>
+                        <field name="counted_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="counted_at" readonly="1"/>
+                        <field name="matched_lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_blind_stock_count_variance_review_list" model="ir.ui.view">
+        <field name="name">blind.stock.count.variance.review.list</field>
+        <field name="model">blind.stock.count.variance.review</field>
+        <field name="arch" type="xml">
+            <list string="Blind Stock Count Difference Reviews" create="false" delete="false">
+                <field name="name"/>
+                <field name="work_package_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="project_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="comparison_dimension"/>
+                <field name="submitted_by_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="submitted_at"/>
+                <field name="reviewed_by_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_blind_stock_count_variance_line_list" model="ir.ui.view">
+        <field name="name">blind.stock.count.variance.line.list</field>
+        <field name="model">blind.stock.count.variance.line</field>
+        <field name="arch" type="xml">
+            <list string="Difference Lines" default_group_by="package_id" create="false" delete="false" editable="bottom">
+                <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="location_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="comparison_dimension" column_invisible="True" readonly="1"/>
+                <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="lot_name" readonly="1"/>
+                <field name="package_id" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                <field name="snapshot_quantity" readonly="1"/>
+                <field name="movement_quantity" readonly="1"/>
+                <field name="system_quantity" readonly="1"/>
+                <field name="counted_quantity" readonly="1"/>
+                <field name="difference_quantity" readonly="1"/>
+                <field name="resolution"/>
+                <field name="adjusted_quantity" invisible="resolution != 'manual_adjust'"/>
+                <field name="final_quantity" readonly="1"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_blind_stock_count_variance_review_form" model="ir.ui.view">
+        <field name="name">blind.stock.count.variance.review.form</field>
+        <field name="model">blind.stock.count.variance.review</field>
+        <field name="arch" type="xml">
+            <form string="Blind Stock Count Difference Review" duplicate="false">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_reject" type="object" string="Reject and Create Recount" class="btn-secondary" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending_review,approved,rejected,cancel"/>
+                </header>
+                <sheet>
+                       <div class="oe_button_box" name="button_box">
+                        <button name="action_open_count_detail_lines" type="object" string="Open Difference Lines" class="btn-secondary"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" required="1" readonly="1"/>
+                            <field name="work_package_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="blind_stock_count_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="project_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="comparison_dimension" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="submitted_by_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="submitted_at" required="1" readonly="1"/>
+                            <field name="reviewed_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="reviewed_at" readonly="1"/>
+                            <field name="review_note" readonly="state != 'pending_review'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Differences">
+                            <button name="action_bulk_set_resolution" type="object" string="Keep System for All Differences" context="{'bulk_resolution': 'keep_system'}" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                            <button name="action_bulk_set_resolution" type="object" string="Keep Count for All Differences" context="{'bulk_resolution': 'keep_count'}" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                            <field name="line_ids" readonly="state != 'pending_review'">
+                                <list editable="bottom" create="false" delete="false" default_group_by="package_id">
+                                    <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="comparison_dimension" column_invisible="True" readonly="1"/>
+                                    <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_name" readonly="1"/>
+                                    <field name="package_id" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="owner_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="snapshot_quantity" readonly="1"/>
+                                    <field name="movement_quantity" readonly="1"/>
+                                    <field name="system_quantity" readonly="1"/>
+                                    <field name="counted_quantity" readonly="1"/>
+                                    <field name="difference_quantity" readonly="1"/>
+                                    <field name="resolution"/>
+                                    <field name="adjusted_quantity" invisible="resolution != 'manual_adjust'"/>
+                                    <field name="final_quantity" readonly="1"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Product Total Allocations" invisible="comparison_dimension != 'product'">
+                            <field name="allocation_ids" readonly="state != 'pending_review'">
+                                <list editable="bottom">
+                                    <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="variance_line_id" required="1" domain="[('variance_review_id', '=', parent.id)]" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_name" readonly="1"/>
+                                    <field name="owner_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="quantity" required="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Posted Inventory Adjustments">
+                            <field name="adjustment_ids" readonly="1">
+                                <list create="false" edit="false" delete="false">
+                                    <field name="variance_line_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="target_quantity"/>
+                                    <button name="action_open_inventory_moves" type="object" string="Open Inventory Moves" class="btn-secondary"/>
                                 </list>
                             </field>
                         </page>
@@ -610,6 +838,13 @@
         <field name="res_model">blind.stock.count.check</field>
         <field name="view_mode">list,form</field>
         <field name="groups_id" eval="[(6, 0, [ref('blind_stock_count.group_blind_stock_count_checker'), ref('base.group_system')])]"/>
+    </record>
+
+    <record id="action_blind_stock_count_variance_review" model="ir.actions.act_window">
+        <field name="name">Difference Reviews</field>
+        <field name="res_model">blind.stock.count.variance.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="groups_id" eval="[(6, 0, [ref('blind_stock_count.group_blind_stock_count_administrator'), ref('base.group_system')])]"/>
     </record>
 
     <record id="view_blind_stock_count_pending_picking_list" model="ir.ui.view">
