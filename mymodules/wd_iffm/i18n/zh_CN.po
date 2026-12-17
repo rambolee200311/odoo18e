@@ -764,6 +764,20 @@ msgid "Bonded In"
 msgstr "进保税"
 
 #. module: wd_iffm
+#: model:ir.actions.act_window,name:wd_iffm.action_operation_order_bonded_clearance
+#: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance__is_bonded_clearance
+#: model_terms:ir.ui.view,arch_db:wd_iffm.view_operation_order_bonded_clearance_list
+#: model:ir.ui.menu,name:wd_iffm.menu_operation_order_bonded_clearance
+msgid "Bonded Clearance"
+msgstr "保税清关"
+
+#. module: wd_iffm
+#. odoo-python
+#: code:addons/wd_iffm/models/clearance_models/operation_order_clearance.py:0
+msgid "Bonded clearance cannot use General Trade."
+msgstr "保税清关不能选择一般贸易。"
+
+#. module: wd_iffm
 #: model:ir.model.fields.selection,name:wd_iffm.selection__operation_order_clearance__clearance_type__bonded_out
 msgid "Bonded Out"
 msgstr "出保税"
@@ -6045,6 +6059,11 @@ msgstr "货运代理"
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance_invoice_line__reference
 msgid "Reference"
 msgstr "参考"
+
+#. module: wd_iffm
+#: model:ir.model.fields,field_description:wd_iffm.field_account_move__clearance_invoice_reference
+msgid "Clearance Invoice Reference"
+msgstr "清关申请发票参考"
 
 #. module: wd_iffm
 #. odoo-python
