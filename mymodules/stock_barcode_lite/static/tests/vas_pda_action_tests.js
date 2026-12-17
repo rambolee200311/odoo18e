@@ -52,6 +52,20 @@ test("PDA status labels follow the server state", () => {
     expect(action.statusLabel).toBe("Cancelled");
 });
 
+test("PDA filters operation types by work order type or blank type", () => {
+    const action = makeAction({
+        orderType: "outbound",
+        operationTypes: [
+            { id: 1, warehouse_order_type: "inbound" },
+            { id: 2, warehouse_order_type: "outbound" },
+            { id: 3, warehouse_order_type: "transfer" },
+            { id: 4, warehouse_order_type: false },
+        ],
+    });
+
+    expect(action.availableOperationTypes.map((item) => item.id)).toEqual([2, 4]);
+});
+
 test("PDA new order clears the current draft state", () => {
     const action = makeAction({
         order: { id: 7, state: "draft" },
