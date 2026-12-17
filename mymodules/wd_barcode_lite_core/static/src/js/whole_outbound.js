@@ -179,15 +179,7 @@ export class WholePalletOutboundPage extends BaseBarcodePage {
 
         this.state.loading = true;
         try {
-            const result = await this.orm.call("stock.picking", "button_validate", [[this.state.order.id]]);
-            if (this._isDestroyed) return;
-            if (result?.type) {
-                await this.action.doAction(result);
-                return;
-            }
-            this.showMessage(_t("Outbound confirmed successfully!"), "success");
-            this._flashScreen([100, 300, 100], true);
-            this._safeSetTimeout(() => this.resetScan(), 2000);
+            await this.prepareOutboundPalletizationFromPda(this.state.order.id);
         } catch (error) {
             this.showMessage(this.formatError(error), "danger");
         } finally {

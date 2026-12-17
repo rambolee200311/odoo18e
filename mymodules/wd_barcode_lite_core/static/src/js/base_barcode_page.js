@@ -112,6 +112,56 @@ export class BaseBarcodePage extends Component {
     // 通知和提示
     // ═══════════════════════════════════════════════════════════════
 
+    async prepareOutboundPalletizationFromPda(pickingId) {
+        const result = await this.orm.call(
+            "stock.picking",
+            "action_prepare_outbound_palletization_from_pda",
+            [[pickingId]]
+        );
+        if (this._isDestroyed) {
+            return;
+        }
+
+        if (result?.type) {
+            await this.action.doAction(result);
+            return;
+        }
+
+        if (result?.next_action === "wait_for_pickings") {
+            const pendingCount = result.pending_picking_ids?.length || 0;
+            let message = _t("This picking is prepared. Other outbound pickings must be prepared before palletization can start.");
+            if (pendingCount === 1) {
+                message = _t("This picking is prepared. Prepare the remaining outbound picking before palletization can start.");
+            } else if (pendingCount > 1) {
+                message = _t("This picking is prepared. Prepare the remaining ") + pendingCount + _t(" outbound pickings before palletization can start.");
+            }
+            this.resetScan();
+            this.showMessage(message, "info");
+            this._flashScreen([100, 200, 100], false);
+            return;
+        }
+
+        if (result?.next_action === "open_palletization") {
+            if (!result.vas_order_id) {
+                this.showMessage(_t("Palletization was prepared, but its VAS order could not be opened."), "danger");
+                return;
+            }
+            await this.action.doAction({
+                type: "ir.actions.client",
+                tag: "wd_warehouse_value_add.pda",
+                context: {
+                    vas_order_id: result.vas_order_id,
+                    auto_open_palletization_dialog: true,
+                },
+            });
+            return;
+        }
+
+        this.showMessage(_t("Outbound confirmed successfully!"), "success");
+        this._flashScreen([100, 300, 100], true);
+        this._safeSetTimeout(() => this.resetScan(), 2000);
+    }
+
     showMessage(text, type = "info") {
         if (this._isDestroyed) {
             return;
