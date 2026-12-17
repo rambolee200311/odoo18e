@@ -40,8 +40,13 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
     }
 
     _onBarcodeBlur(ev) {
-        // 数量录入时，允许数量框持有焦点
+        // 数量输入的手动模式允许数字框持有焦点；扫码计数模式保留扫码框焦点。
         if (this.isScanQuantityStep) {
+            this._safeSetTimeout(() => {
+                if (this.isScanQuantityStep && this.state.quantityInputMode === "scan") {
+                    this._focusBarcodeInput();
+                }
+            }, 0);
             return;
         }
         super._onBarcodeBlur(ev);
@@ -53,14 +58,14 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
         requestAnimationFrame(() => {
             if (this._isDestroyed) return;
             if (this.isScanQuantityStep) {
-                const qtyInput = this.el?.querySelector('.o_sbl_quantity_panel input[type="number"]');
-                if (qtyInput) qtyInput.focus();
-            } else {
-                const input = this.barcodeInputRef.el;
-                if (input) {
-                    input.focus();
-                    input.value = "";
+                if (this.state.quantityInputMode === "scan") {
+                    this._focusBarcodeInput();
+                } else {
+                    const qtyInput = this.el?.querySelector('.o_sbl_quantity_panel input[type="number"]');
+                    if (qtyInput) qtyInput.focus();
                 }
+            } else {
+                this._focusBarcodeInput();
             }
         });
     }
@@ -90,11 +95,39 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
             }
 
             if (this.state.nextStep === "input_quantity") {
+                const product = this.state.currentProduct || {};
+                const productCodes = [product.barcode, product.default_code, product.name]
+                    .map((value) => (value || "").trim())
+                    .filter(Boolean);
+                const canCountByProductScan =
+                    this.state.quantityInputMode === "scan" &&
+                    product.tracking === "none" &&
+                    productCodes.includes(barcode.trim());
+
+                if (this.state.quantityInputMode === "scan" && product.tracking === "none") {
+                    if (!canCountByProductScan) {
+                        this.showMessage(
+                            _t("Scan the current product barcode to add one to the quantity."),
+                            "danger"
+                        );
+                        this._flashScreen([200, 100, 100], true);
+                        return;
+                    }
+
+                    const currentQuantity = Number.parseFloat(this.state.quantityInput || "0");
+                    if (!Number.isFinite(currentQuantity) || currentQuantity < 0) {
+                        this.showMessage(_t("Please enter a valid quantity before counting scans."), "danger");
+                        return;
+                    }
+                    this.state.quantityInput = String(currentQuantity + 1);
+                    this.showMessage(_t("Product barcode counted. Quantity increased by 1."), "success");
+                    return;
+                }
+
                 this.showMessage(
                     _t("Please use the quantity input to confirm the scanned quantity."),
                     "danger"
                 );
-                this._focusBarcodeInput();
                 return;
             }
 
@@ -353,6 +386,7 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
             this.state.currentLot = scanState.current_lot
                 ? { ...scanState.current_lot }
                 : this.state.currentLot;
+            this.state.quantityInputMode = this.state.currentProduct?.tracking === "none" ? "scan" : "manual";
             this.state.quantityInput = "";
 
             // 后端 current_product 缺少 move_line_id，需要从 pallets 中补全
@@ -400,6 +434,7 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
         // 离开数量输入模式时，清理当前产品/批次
         // 但保留 move_line_id 供后续使用（后端会清空 product_id）
         if (this.state.nextStep !== "input_quantity") {
+            this.state.quantityInputMode = "manual";
             // 保存当前 move_line_id，清理后需要恢复
             const preservedMoveLineId = this.state.currentProduct?.move_line_id;
 
@@ -433,7 +468,22 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
     // ═══════════════════════════════════════════════════════════════
 
     onQuantityInput(ev) {
+        this.state.quantityInputMode = "manual";
         this.state.quantityInput = ev.target.value;
+    }
+
+    onQuantityFieldFocus() {
+        if (this.isScanQuantityStep) {
+            this.state.quantityInputMode = "manual";
+        }
+    }
+
+    toggleQuantityInputMode() {
+        if (!this.isScanQuantityStep || this.state.currentProduct?.tracking !== "none") {
+            return;
+        }
+        this.state.quantityInputMode = this.state.quantityInputMode === "scan" ? "manual" : "scan";
+        this._reconcileFocus();
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -460,7 +510,7 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
         if (!qty || qty <= 0) {
             this.showMessage(_t("Please input a valid positive quantity."), "danger");
             this._flashScreen([200, 100, 100], true);
-            this._focusBarcodeInput();
+            this._reconcileFocus();
             return;
         }
 
@@ -487,7 +537,6 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
             if (result.success === false) {
                 this.showMessage(result.message || _t("Quantity error"), "danger");
                 this._flashScreen([200, 100, 100], true);
-                this.state.quantityInput = "";
                 return;
             }
 
@@ -598,6 +647,7 @@ export class DisassemblyOutboundPage extends BaseBarcodePage {
             lotId: false,
             pendingOperation: false,
         };
+        this.state.quantityInputMode = "manual";
         this.state.orderProductDetailsExpanded = false;
         this.state.demandProducts = [];
         this.state.stepProgress = {
