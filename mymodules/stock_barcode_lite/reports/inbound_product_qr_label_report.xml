@@ -30,10 +30,10 @@
             <t t-foreach="docs" t-as="order">
                 <t t-set="report_lang" t-value="order.env.user.lang or order.env.context.get('lang') or 'en_US'"/>
                 <t t-set="localized_order" t-value="order.with_context(lang=report_lang)"/>
+                <div class="article" t-att-data-oe-model="localized_order._name" t-att-data-oe-id="localized_order.id" t-att-data-oe-lang="report_lang">
                 <t t-foreach="localized_order.inbound_order_product_ids" t-as="pallet">
                     <t t-foreach="pallet.inbound_order_product_pallet_ids" t-as="product_line">
                         <t t-foreach="range(int(product_line.quantity * pallet.pallets))" t-as="unit_index">
-                            <div class="article" t-att-data-oe-model="localized_order._name" t-att-data-oe-id="localized_order.id" t-att-data-oe-lang="report_lang">
                             <div class="page inbound-product-qr-label-page" style="box-sizing:border-box;padding:4mm 0;text-align:center;font-family:'Microsoft YaHei',SimSun,DengXian,Arial,sans-serif;page-break-inside:avoid;break-inside:avoid;">
                                 <style>
                                     .inbound-label-header { min-height:31mm; margin-bottom:3mm; border-bottom:2px solid #111827; text-align:left; }
@@ -74,10 +74,10 @@
                                     </div>
                                 </div>
                             </div>
-                            </div>
                         </t>
                     </t>
                 </t>
+                </div>
             </t>
         </t>
     </template>

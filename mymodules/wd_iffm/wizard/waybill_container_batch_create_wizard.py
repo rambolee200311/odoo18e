@@ -96,9 +96,6 @@ class WaybillContainerBatchCreateWizard(models.TransientModel):
             clearance.write({
                 "clearance_container_ids": [(4, container.id) for container in new_container_ids],
             })
-            clearance.write({
-                "container_qty": len(clearance.clearance_container_ids),
-            })
             created_count += len(new_container_ids)
 
         return {
