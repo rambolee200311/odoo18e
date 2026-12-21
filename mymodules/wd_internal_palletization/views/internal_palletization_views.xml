@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wd_internal_palletization_list" model="ir.ui.view">
+        <field name="name">wd.internal.palletization.list</field>
+        <field name="model">wd.internal.palletization</field>
+        <field name="arch" type="xml">
+            <list string="Internal Palletizations" create="true" edit="true" delete="false">
+                <field name="name" readonly="1"/>
+                <field name="state" widget="badge" readonly="1"/>
+                <field name="location_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                <field name="picking_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="created_by_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="confirmed_at" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_internal_palletization_form" model="ir.ui.view">
+        <field name="name">wd.internal.palletization.form</field>
+        <field name="model">wd.internal.palletization</field>
+        <field name="arch" type="xml">
+            <form string="Internal Palletization" create="true" edit="true" delete="false" duplicate="false">
+                <header>
+                    <button name="action_confirm_palletization_from_form" type="object" string="Confirm Palletization" class="oe_highlight" icon="fa-check" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done,cancel" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="location_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="created_by_id" options="{'no_create': True, 'no_open': True}" readonly="1"/>
+                            <field name="picking_id" options="{'no_create': True, 'no_open': True}" readonly="1"/>
+                            <field name="confirmed_by_id" options="{'no_create': True, 'no_open': True}" readonly="1"/>
+                            <field name="confirmed_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Scans">
+                            <field name="scan_lines" readonly="state != 'draft'">
+                                <list string="Scans" editable="bottom" create="true" edit="true" delete="true">
+                                    <field name="palletization_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="destination_package_id" readonly="parent.state != 'draft'" domain="[('lifecycle_state', '=', False), ('quant_ids', '=', False), ('is_vas_transport_pallet', '=', False)]" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="quantity" readonly="parent.state != 'draft'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Source Allocations">
+                            <field name="allocation_lines" readonly="state != 'draft'">
+                                <list string="Source Allocations" editable="bottom" create="true" edit="true" delete="true">
+                                    <field name="palletization_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="scan_line_id" readonly="parent.state != 'draft'" domain="[('palletization_id', '=', parent.id)]" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_quant_id" readonly="parent.state != 'draft'" domain="[('location_id', '=', parent.location_id), ('product_id', '=', product_id), ('lot_id', '=', lot_id)]" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_package_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="destination_package_id" readonly="parent.state != 'draft'" domain="[('lifecycle_state', '=', False), ('quant_ids', '=', False), ('is_vas_transport_pallet', '=', False)]" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="owner_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_company_id" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_in_date" readonly="parent.state != 'draft'"/>
+                                    <field name="source_quantity" readonly="parent.state != 'draft'"/>
+                                    <field name="source_reserved_quantity" readonly="parent.state != 'draft'"/>
+                                    <field name="quantity" readonly="parent.state != 'draft'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_internal_palletization" model="ir.actions.act_window">
+        <field name="name">Internal Palletizations</field>
+        <field name="res_model">wd.internal.palletization</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_wd_internal_palletization_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_wd_internal_palletization_list"/>
+        <field name="act_window_id" ref="action_wd_internal_palletization"/>
+    </record>
+
+    <record id="action_wd_internal_palletization_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wd_internal_palletization_form"/>
+        <field name="act_window_id" ref="action_wd_internal_palletization"/>
+    </record>
+
+    <record id="action_wd_internal_pallet_batch" model="ir.actions.act_window">
+        <field name="name">Internal Pallet Batches</field>
+        <field name="res_model">wd.vas.transport.pallet.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('pallet_type', '=', 'internal')]</field>
+        <field name="context">{'default_pallet_type': 'internal'}</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_wd_internal_pallet_batch_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_batch_list"/>
+        <field name="act_window_id" ref="action_wd_internal_pallet_batch"/>
+    </record>
+
+    <record id="action_wd_internal_pallet_batch_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_batch_form"/>
+        <field name="act_window_id" ref="action_wd_internal_pallet_batch"/>
+    </record>
+
+    <record id="action_wd_internal_pallet_code" model="ir.actions.act_window">
+        <field name="name">Internal Pallet Codes</field>
+        <field name="res_model">stock.quant.package</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('vas_transport_pallet_batch_id.pallet_type', '=', 'internal')]</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_wd_internal_pallet_code_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_code_list"/>
+        <field name="act_window_id" ref="action_wd_internal_pallet_code"/>
+    </record>
+
+    <record id="action_wd_internal_pallet_code_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_code_form"/>
+        <field name="act_window_id" ref="action_wd_internal_pallet_code"/>
+    </record>
+
+    <record id="view_wd_internal_pallet_code_list" model="ir.ui.view">
+        <field name="name">stock.quant.package.internal.pallet.list</field>
+        <field name="model">stock.quant.package</field>
+        <field name="inherit_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_code_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vas_transport_pallet_batch_id']" position="after">
+                <field name="internal_palletization_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_wd_internal_pallet_code_form" model="ir.ui.view">
+        <field name="name">stock.quant.package.internal.pallet.form</field>
+        <field name="model">stock.quant.package</field>
+        <field name="inherit_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_code_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vas_transport_pallet_batch_id']" position="after">
+                <field name="internal_palletization_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_wd_internal_pallet_batch_form" model="ir.ui.view">
+        <field name="name">wd.vas.transport.pallet.batch.internal.form</field>
+        <field name="model">wd.vas.transport.pallet.batch</field>
+        <field name="inherit_id" ref="wd_warehouse_value_add.view_vas_transport_pallet_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='transport_pallet_lines']/list/field[@name='vas_transport_pallet_state']" position="after">
+                <field name="internal_palletization_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='transport_pallet_lines']/form/sheet/group/field[@name='vas_transport_pallet_state']" position="after">
+                <field name="internal_palletization_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <template id="report_wd_internal_pallet_label" inherit_id="wd_warehouse_value_add.report_vas_transport_pallet_label">
+        <xpath expr="//table[@class='vas-transport-pallet-label-info']" position="inside">
+            <tr t-if="package.internal_palletization_id"><td class="label">Internal Palletization No.</td><td t-esc="package.internal_palletization_id.name or ''"/></tr>
+        </xpath>
+    </template>
+
+    <menuitem id="menu_wd_internal_palletization" name="Internal Palletization" parent="stock_barcode_lite.menu_stock_barcode_lite_root" action="action_wd_internal_palletization" sequence="46"/>
+    <menuitem id="menu_wd_internal_pallet_codes" name="Internal Pallets" parent="stock_barcode_lite.menu_stock_barcode_lite_root" sequence="47"/>
+    <menuitem id="menu_wd_internal_pallet_batch" name="Pallet Batches" parent="menu_wd_internal_pallet_codes" action="action_wd_internal_pallet_batch" sequence="1"/>
+    <menuitem id="menu_wd_internal_pallet_code" name="Pallet Codes" parent="menu_wd_internal_pallet_codes" action="action_wd_internal_pallet_code" sequence="2"/>
+</odoo>

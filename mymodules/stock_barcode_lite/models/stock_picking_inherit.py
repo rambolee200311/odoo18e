@@ -105,7 +105,7 @@ class StockPicking(models.Model):
             else:
                 vas_order = vas_order_model.create({"order_type": "outbound", "warehouse_order_billno": outbound_order.billno})
                 vas_order.action_bind_warehouse_order("outbound", outbound_order.billno)
-            operation_type_ids = self.env["wd.vas.operation.type"].sudo().search([("active", "=", True), ("is_outbound_palletization", "=", True)], limit=1).ids
+            operation_type_ids = self.env["wd.vas.operation.type"].sudo().search([("active", "=", True), ("is_outbound_palletization", "=", True), "|", ("warehouse_order_type", "=", False), ("warehouse_order_type", "=", "outbound")], limit=1).ids
             if not operation_type_ids:
                 raise UserError(_("Configure an active outbound palletization operation type before preparing this picking."))
             operation_type = self.env["wd.vas.operation.type"].browse(operation_type_ids)
