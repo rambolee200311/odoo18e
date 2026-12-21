@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wd_internal_palletization,wd.internal.palletization,model_wd_internal_palletization,,1,1,1,0
+access_wd_internal_palletization_scan,wd.internal.palletization.scan,model_wd_internal_palletization_scan,,1,1,1,1
+access_wd_internal_palletization_line,wd.internal.palletization.line,model_wd_internal_palletization_line,,1,1,1,1
+access_wd_vas_transport_pallet_batch_internal,wd.vas.transport.pallet.batch internal user,wd_warehouse_value_add.model_wd_vas_transport_pallet_batch,,1,1,1,0
