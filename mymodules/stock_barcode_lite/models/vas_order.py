@@ -24,6 +24,39 @@ class VasOrder(models.Model):
                 vals.setdefault('source_document_number', vals['warehouse_order_billno'].strip())
         return super().create(vals_list)
 
+    @api.model
+    def action_start_outbound_palletization_by_barcode(self, barcode):
+        barcode = (barcode or '').strip()
+        if not barcode:
+            raise UserError(_('Please scan an outbound order number.'))
+        outbound_order_model = self.env['world.depot.outbound.order']
+        outbound_orders = outbound_order_model.sudo().search([('billno', '=', barcode)], limit=2)
+        if not outbound_orders:
+            raise UserError(_('No outbound order matches barcode %(barcode)s.') % {'barcode': barcode})
+        if len(outbound_orders) > 1:
+            raise UserError(_('Multiple outbound orders match barcode %(barcode)s.') % {'barcode': barcode})
+        outbound_order = outbound_order_model.browse(outbound_orders.id)
+        outbound_order.check_access_rights('read')
+        outbound_order.check_access_rule('read')
+        self.lock_warehouse_order(outbound_order)
+        vas_order_ids = self.sudo().search([('order_type', '=', 'outbound'), ('outbound_order_id', '=', outbound_order.id), ('state', '=', 'draft')], order='id desc', limit=1).ids
+        vas_order = self.browse(vas_order_ids)
+        if vas_order:
+            vas_order.check_access_rights('write')
+            vas_order.check_access_rule('write')
+        else:
+            vas_order = self.create({'order_type': 'outbound', 'warehouse_order_billno': outbound_order.billno})
+            vas_order.action_bind_warehouse_order('outbound', outbound_order.billno)
+        operation_type_ids = self.env['wd.vas.operation.type'].sudo().search([('active', '=', True), ('is_outbound_palletization', '=', True), '|', ('warehouse_order_type', '=', False), ('warehouse_order_type', '=', 'outbound')], limit=1).ids
+        if not operation_type_ids:
+            raise UserError(_('Configure an active outbound palletization operation type before starting palletization.'))
+        operation_type = self.env['wd.vas.operation.type'].browse(operation_type_ids)
+        palletization_line = self.env['wd.vas.order.line'].sudo().search([('order_id', '=', vas_order.id), ('operation_type_id.is_outbound_palletization', '=', True)], limit=1)
+        if not palletization_line:
+            self.env['wd.vas.order.line'].create({'order_id': vas_order.id, 'operation_type_id': operation_type.id, 'unit': operation_type.unit, 'quantity_time': 0})
+        palletization_result = vas_order.action_start_outbound_palletization()
+        return {'success': True, 'next_action': 'open_palletization', 'vas_order_id': vas_order.id, 'palletization_id': palletization_result['palletization_id'], 'palletization_state': palletization_result['state']}
+
     @api.onchange('order_type', 'warehouse_order_billno')
     def onchange_warehouse_order_billno(self):
         for rec in self:
