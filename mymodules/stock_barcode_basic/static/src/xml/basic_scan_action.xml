@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_barcode_basic.ScanAction">
+        <input
+            t-ref="barcodeInput"
+            type="text"
+            class="o_barcode_basic_hidden_input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="none"
+        />
+
+        <main class="o_barcode_basic_page">
+            <header class="o_barcode_basic_header">
+                <div class="o_barcode_basic_title">简易扫码</div>
+                <div class="text-muted">普通收货、发货和内部调拨</div>
+            </header>
+
+            <div t-if="state.message" t-attf-class="alert alert-{{ state.messageType }}" role="status">
+                <t t-esc="state.message"/>
+            </div>
+
+            <section t-if="!state.operation" class="o_barcode_basic_operations">
+                <button type="button" class="btn btn-primary o_barcode_basic_operation" t-on-click="() => this.startOperation('incoming')">
+                    <i class="fa fa-sign-in me-2"/>
+                    入库收货
+                </button>
+                <button type="button" class="btn btn-success o_barcode_basic_operation" t-on-click="() => this.startOperation('outgoing')">
+                    <i class="fa fa-sign-out me-2"/>
+                    出库发货
+                </button>
+                <button type="button" class="btn btn-info o_barcode_basic_operation" t-on-click="() => this.startOperation('internal')">
+                    <i class="fa fa-arrows-alt me-2"/>
+                    内部调拨
+                </button>
+            </section>
+
+            <section t-if="state.operation" class="o_barcode_basic_scan_panel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h4 mb-0"><t t-esc="operationLabel"/></h2>
+                    <button type="button" class="btn btn-outline-secondary" t-on-click="chooseAnotherOperation" t-att-disabled="state.loading">
+                        返回
+                    </button>
+                </div>
+                <div class="o_barcode_basic_prompt">
+                    <i class="fa fa-qrcode"/>
+                    <span>扫描调拨单条码</span>
+                </div>
+                <p class="text-muted mt-3 mb-0">
+                    找到有效单据后，将进入 Odoo 原生扫码页面继续扫描产品并确认。
+                </p>
+                <button type="button" class="btn btn-link mt-3" t-on-click="_focusInput" t-att-disabled="state.loading">
+                    点击此处重新聚焦扫码框
+                </button>
+            </section>
+        </main>
+    </t>
+</templates>
