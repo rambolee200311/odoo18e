@@ -4441,6 +4441,11 @@ msgid "Payload"
 msgstr "有效载荷"
 
 #. module: wd_iffm
+#: code:addons/wd_iffm/models/clearance_models/operation_order_clearance.py:0
+msgid "Payable detail must be linked to a clearance before requesting payment."
+msgstr "申请付款前，应付明细必须关联清关单。"
+
+#. module: wd_iffm
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_clearance_invoice_line__payment_id
 #: model:ir.model.fields,field_description:wd_iffm.field_operation_order_handover_invoice_line__payment_id
 msgid "Payment"

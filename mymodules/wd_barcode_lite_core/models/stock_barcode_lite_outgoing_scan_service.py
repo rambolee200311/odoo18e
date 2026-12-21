@@ -1317,6 +1317,9 @@ class StockBarcodeLiteOutgoingScanService(models.AbstractModel):
 
         _moves, _remaining_by_move, remaining_qty = self.get_unspecified_pallet_outgoing_demand(picking, product)
         serial_name_list = [serial_name.strip() for serial_name in (code or "").replace("，", ",").split(",") if serial_name.strip()]
+        skip_pytes_prefix = picking.project_id.name == "PYTES" and self.env["ir.config_parameter"].sudo().get_param("stock_barcode_patch.pytes_aggregate_serial_skip_enabled", "1") == "1"
+        if skip_pytes_prefix and len(serial_name_list) > 3:
+            serial_name_list = serial_name_list[3:]
         if not serial_name_list:
             return self.build_outgoing_scan_result("error", _("Error"), _("Serial number is required."), barcode=code, picking_id=picking.id, location_id=current_location_id, package_id=package.id, product_id=product.id, action_name="serial_empty", success=False, next_step="scan_serial")
         if len(set(serial_name_list)) != len(serial_name_list):

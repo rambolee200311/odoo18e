@@ -416,8 +416,8 @@
               parent="menu_operation_handover_root" action="action_operation_order_clearance" sequence="20"/>
     <menuitem id="menu_operation_order_clearance_child_invoices" name="Child Clearance"
               parent="menu_operation_handover_root" action="operation_order_child_clearance_action" sequence="21"/>
-<!--    <menuitem id="menu_operation_order_bonded_clearance" name="Bonded Clearance" parent="menu_wd_charge_root"-->
-<!--              action="action_operation_order_bonded_clearance" sequence="41"/>-->
+    <menuitem id="menu_operation_order_bonded_clearance" name="Bonded Clearance" parent="menu_wd_charge_root"
+              action="action_operation_order_bonded_clearance" sequence="41"/>
 </odoo>
 
 
