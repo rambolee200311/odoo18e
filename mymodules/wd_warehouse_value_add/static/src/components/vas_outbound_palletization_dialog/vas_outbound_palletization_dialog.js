@@ -12,6 +12,7 @@ export class VasOutboundPalletizationDialog extends Component {
     static props = {
         mode: String,
         orderId: Number,
+        palletizationId: { type: Number, optional: true },
         onClose: Function,
         onOrderUpdated: Function,
     };
@@ -64,7 +65,7 @@ export class VasOutboundPalletizationDialog extends Component {
             document.addEventListener("visibilitychange", this._boundVisibilityChange);
             this._reconcileFocus();
             if (this.props.mode === "manage") {
-                this.startOutboundPalletization();
+                this.loadOrStartPalletization(this.props.palletizationId);
             }
         });
 
@@ -396,23 +397,33 @@ export class VasOutboundPalletizationDialog extends Component {
         }
     }
 
-    async startOutboundPalletization() {
+    async loadOrStartPalletization(palletizationId = this.props.palletizationId) {
         if (!this.props.orderId || this.state.busy) {
             return;
         }
         this.state.busy = true;
         this.state.loading = true;
         this.state.errorMessage = "";
+        const fallbackErrorMessage = palletizationId
+            ? _t("Palletization could not be loaded.")
+            : _t("Palletization could not be started.");
         try {
-            const result = await this.orm.call(
-                "wd.vas.order",
-                "action_start_outbound_palletization",
-                [[this.props.orderId]]
-            );
-            await this.refreshPalletizationState(result.palletization_id);
+            let targetPalletizationId = palletizationId;
+            if (!targetPalletizationId) {
+                const result = await this.orm.call(
+                    "wd.vas.order",
+                    "action_start_outbound_palletization",
+                    [[this.props.orderId]]
+                );
+                targetPalletizationId = result.palletization_id;
+            }
+            await this.refreshPalletizationState(targetPalletizationId);
             this.state.unassignedExpanded = false;
         } catch (error) {
-            this.state.errorMessage = error.data?.arguments?.[0] || error.message || _t("Palletization could not be started.");
+            this.state.errorMessage =
+                error.data?.arguments?.[0] ||
+                error.message ||
+                fallbackErrorMessage;
             this.notification.add(this.state.errorMessage, { type: "danger" });
             this._clearQueuedBarcodes();
         } finally {
