@@ -1,0 +1,76 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#   * stock_barcode_lite
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_dashboard.xml:0
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+#: model:ir.actions.client,name:stock_barcode_lite.action_vas_palletization_scan
+msgid "Scan to View Palletization"
+msgstr "扫码查看组托"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_dashboard.xml:0
+#: code:addons/stock_barcode_lite/static/src/js/vas_palletization_scan.js:0
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+msgid "Scan an outbound order barcode to open its palletization record"
+msgstr "扫描出库单条码，打开对应组托单"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/js/vas_palletization_scan.js:0
+msgid "Scan the outbound order barcode to open its palletization record."
+msgstr "扫描出库单条码，打开对应组托单。"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/js/vas_palletization_scan.js:0
+msgid "Looking up the outbound order..."
+msgstr "正在查询出库单……"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/js/vas_palletization_scan.js:0
+msgid "The palletization record could not be opened."
+msgstr "无法打开对应的组托单。"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/js/vas_palletization_scan.js:0
+msgid "Outbound Palletization"
+msgstr "出库组托"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+msgid "Processing"
+msgstr "处理中"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+msgid "Scan Order"
+msgstr "扫描出库单"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+msgid "Ready to Scan"
+msgstr "等待扫码"
+
+#. module: stock_barcode_lite
+#. odoo-javascript
+#: code:addons/stock_barcode_lite/static/src/xml/vas_palletization_scan.xml:0
+msgid "Scan the outbound order barcode"
+msgstr "请扫描出库单条码"

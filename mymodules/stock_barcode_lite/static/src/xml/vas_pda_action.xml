@@ -179,6 +179,7 @@
                 t-if="state.palletizationDialogMode"
                 mode="state.palletizationDialogMode"
                 orderId="state.order.id"
+                palletizationId="state.initialPalletizationId"
                 onClose.bind="closePalletizationDialog"
                 onOrderUpdated.bind="reloadOrder"
             />

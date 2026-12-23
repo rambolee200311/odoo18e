@@ -851,6 +851,8 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         move_model = self.env["account.move"]
         move_model.check_invoice_applicant_permission()
         for rec in self:
+            if not rec.clearance_id:
+                raise ValidationError(_("Payable detail must be linked to a clearance before requesting payment."))
             quotation = rec.clearance_id.project_id.vendor_cost_quotation_id
             if quotation and not rec.cost_line_ids:
                 rec.action_apply_vendor_cost_quotation()

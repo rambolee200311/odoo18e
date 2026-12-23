@@ -8,6 +8,12 @@
                     <span class="text-muted">On-site entry, scanning, photos, and work order submission</span>
                 </button>
             </div>
+            <div class="col-12 col-md-6">
+                <button class="o_wd_vas_entry card w-100 text-start p-4" t-on-click="openPalletizationScan">
+                    <strong class="fs-4 d-block">Scan to View Palletization</strong>
+                    <span class="text-muted">Scan an outbound order barcode to open its palletization record</span>
+                </button>
+            </div>
         </xpath>
     </t>
 </templates>
