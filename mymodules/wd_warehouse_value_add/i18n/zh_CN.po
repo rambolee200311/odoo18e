@@ -843,3 +843,9 @@ msgstr "作业单已作废。"
 #: code:addons/wd_warehouse_value_add/static/src/js/vas_pda_action.js:0
 msgid "Cancellation failed."
 msgstr "作废失败。"
+
+#. module: wd_warehouse_value_add
+#. odoo-javascript
+#: code:addons/wd_warehouse_value_add/static/src/components/vas_outbound_palletization_dialog/vas_outbound_palletization_dialog.js:0
+msgid "Palletization could not be loaded."
+msgstr "无法加载组托数据。"

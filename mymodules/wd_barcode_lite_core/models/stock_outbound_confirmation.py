@@ -33,11 +33,18 @@ class StockOutboundConfirmation(models.Model):
             domain = [('picking_id', 'in', rec.picking_line_ids.ids), ('result_package_id', '=', False), ('state', '!=', 'cancel'), ('quantity', '>', 0), ('secondary_outbound_confirmed', '=', False)]
             rec.available_unpackaged_move_line_ids = [(6, 0, move_line_model.sudo().search(domain).ids)] if rec.picking_line_ids else [(6, 0, [])]
 
-    def action_add_all_unpackaged_move_lines(self):
+    def action_add_all_eligible_lines(self):
         for rec in self:
             if rec.state != 'scanning':
-                raise UserError(_('Only scanning confirmations can add unpackaged move lines.'))
+                raise UserError(_('Only scanning confirmations can add eligible lines.'))
             rec.write({'unpackaged_move_line_ids': [(6, 0, rec.available_unpackaged_move_line_ids.ids)]})
+            missing_packages = rec.available_destination_package_line_ids - rec.confirmation_lines.mapped('destination_package_id')
+            added_lines = self.env['stock.outbound.confirmation.line']
+            if missing_packages:
+                added_lines = self.env['stock.outbound.confirmation.line'].create([{'confirmation_id': rec.id, 'destination_package_id': package.id} for package in missing_packages])
+            eligible_package_ids = rec.available_destination_package_line_ids.ids
+            pending_lines = (rec.confirmation_lines | added_lines).filtered(lambda line: line.state == 'pending' and line.destination_package_id.id in eligible_package_ids)
+            pending_lines.write({'state': 'scanned', 'scanned_by_id': self.env.user.id, 'scanned_datetime': fields.Datetime.now()})
         return True
 
     def write(self, vals):
@@ -130,6 +137,11 @@ class StockOutboundConfirmation(models.Model):
             rec.picking_line_ids.action_validate_secondary_outbound()
             results.append({'confirmation_id': rec.id, 'is_final_batch': True, 'next_confirmation_id': False})
         return results[0] if len(results) == 1 else results
+
+    def action_validate_secondary_outbound_from_backend(self):
+        for rec in self:
+            rec.action_confirm_secondary_outbound(include_unpacked_lines=bool(rec.unpackaged_move_line_ids))
+        return {'type': 'ir.actions.client', 'tag': 'reload'}
 
     def has_pending_move_lines(self, pickings):
         move_line_model = self.env['stock.move.line']
