@@ -201,9 +201,22 @@
                             placeholder="Quantity"
                             t-att-value="state.quantityInput"
                             t-on-input="onQuantityInput"
+                            t-on-focus="onQuantityFieldFocus"
                             t-on-keydown="submitQuantity"
-                            autofocus="autofocus"
                         />
+                        <button t-if="state.currentProduct?.tracking === 'none'"
+                                type="button"
+                                class="btn btn-outline-primary"
+                                t-on-click="toggleQuantityInputMode"
+                                t-att-title="state.quantityInputMode === 'scan' ? 'Switch to manual quantity entry' : 'Switch to product scan counting'"
+                                t-att-disabled="state.loading">
+                            <t t-if="state.quantityInputMode === 'scan'">
+                                <i class="fa fa-keyboard-o me-1"/>Manual
+                            </t>
+                            <t t-else="">
+                                <i class="fa fa-barcode me-1"/>Scan count
+                            </t>
+                        </button>
                         <button class="btn btn-primary"
                                 style="background-color: #0d6efd; border-color: #0d6efd; color: white;"
                                 t-on-click="submitQuantity"
@@ -211,6 +224,14 @@
                             <i class="fa fa-check me-1"/>Confirm
                         </button>
                     </div>
+                    <small t-if="state.currentProduct?.tracking === 'none'" class="form-text text-muted d-block mt-1">
+                        <t t-if="state.quantityInputMode === 'scan'">
+                            Scan this product barcode once for each unit.
+                        </t>
+                        <t t-else="">
+                            Type a quantity or switch to scan counting.
+                        </t>
+                    </small>
                 </div>
             </div>
 

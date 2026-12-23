@@ -46,6 +46,7 @@ export class VasPdaAction extends Component {
                 note: "",
             },
             palletizationDialogMode: null,
+            initialPalletizationId: undefined,
             busy: false,
         });
         onWillStart(async () => {
@@ -64,6 +65,11 @@ export class VasPdaAction extends Component {
                     this.hasOutboundPalletization &&
                     this.isOutboundOrder
                 ) {
+                    const palletizationId = Number(actionContext.palletization_id);
+                    this.state.initialPalletizationId =
+                        Number.isInteger(palletizationId) && palletizationId > 0
+                            ? palletizationId
+                            : undefined;
                     this.state.palletizationDialogMode = "manage";
                 }
             }
@@ -355,6 +361,7 @@ export class VasPdaAction extends Component {
 
     closePalletizationDialog() {
         this.state.palletizationDialogMode = null;
+        this.state.initialPalletizationId = undefined;
     }
 
     async startOutboundPalletization() {

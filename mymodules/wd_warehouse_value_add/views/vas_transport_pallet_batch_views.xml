@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="pallet_type"/>
                 <field name="pallet_quantity"/>
                 <field name="state"/>
                 <field name="printed_by_id"/>
@@ -21,13 +22,14 @@
         <field name="arch" type="xml">
             <form duplicate="false">
                 <header>
-                    <button name="action_print_transport_pallet_labels" type="object" string="Print Transport Pallet Labels" class="oe_highlight" invisible="not id"/>
+                    <button name="action_print_transport_pallet_labels" type="object" string="Print Pallet Labels" class="oe_highlight" invisible="not id"/>
                     <field name="state" widget="statusbar" statusbar_visible="created,printed"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
+                            <field name="pallet_type" readonly="1"/>
                             <field name="pallet_quantity" readonly="id"/>
                         </group>
                         <group>
@@ -41,7 +43,7 @@
                         <list create="false" edit="false" delete="false">
                             <field name="name" readonly="1"/>
                             <field name="barcode" readonly="1"/>
-                            <field name="vas_transport_pallet_state" readonly="1"/>
+                            <field name="vas_transport_pallet_state" readonly="1" invisible="parent.pallet_type != 'transport'"/>
                             <field name="vas_outbound_palletization_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                         </list>
                         <form create="false" edit="false" delete="false" duplicate="false">

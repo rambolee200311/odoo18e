@@ -6,13 +6,14 @@ from odoo.exceptions import UserError, ValidationError
 
 class VasTransportPalletBatch(models.Model):
     _name = 'wd.vas.transport.pallet.batch'
-    _description = 'VAS Transport Pallet Batch'
+    _description = 'Pallet Batch'
     _order = 'id desc'
 
     name = fields.Char(string='Batch Number', required=True, readonly=True, copy=False, default='New')
+    pallet_type = fields.Selection([('transport', 'Transport Pallet'), ('internal', 'Internal Pallet')], string='Pallet Type', required=True, readonly=True, copy=False, index=True, default='transport')
     pallet_quantity = fields.Integer(string='Pallet Quantity', required=True, default=1, copy=False)
     state = fields.Selection([('created', 'Created'), ('printed', 'Printed')], string='Status', required=True, default='created', readonly=True, copy=False, index=True)
-    transport_pallet_lines = fields.One2many('stock.quant.package', 'vas_transport_pallet_batch_id', string='Transport Pallet Codes', readonly=True, copy=False)
+    transport_pallet_lines = fields.One2many('stock.quant.package', 'vas_transport_pallet_batch_id', string='Pallet Codes', readonly=True, copy=False)
     printed_by_id = fields.Many2one('res.users', string='Printed By', readonly=True, copy=False, ondelete='restrict')
     printed_at = fields.Datetime(string='Printed At', readonly=True, copy=False)
 
@@ -23,16 +24,19 @@ class VasTransportPalletBatch(models.Model):
         for vals in vals_list:
             if vals.get('pallet_quantity', 1) <= 0:
                 raise ValidationError(_('Pallet quantity must be greater than zero.'))
+            vals['pallet_type'] = vals.get('pallet_type') or self.env.context.get('default_pallet_type') or 'transport'
             if vals.get('name', 'New') == 'New':
-                vals['name'] = sequence.next_by_code('wd.vas.transport.pallet.batch') or 'New'
+                sequence_code = 'wd.internal.pallet.batch' if vals['pallet_type'] == 'internal' else 'wd.vas.transport.pallet.batch'
+                vals['name'] = sequence.next_by_code(sequence_code) or 'New'
         records = super().create(vals_list)
         for rec in records:
             values_list = []
             for number in range(rec.pallet_quantity):
-                barcode = sequence.next_by_code('wd.vas.transport.pallet')
+                sequence_code = 'wd.internal.pallet' if rec.pallet_type == 'internal' else 'wd.vas.transport.pallet'
+                barcode = sequence.next_by_code(sequence_code)
                 if not barcode:
-                    raise UserError(_('Transport pallet code sequence is not configured.'))
-                values_list.append({'name': barcode, 'barcode': barcode, 'reference': rec.name, 'is_vas_transport_pallet': True, 'vas_transport_pallet_state': 'available', 'vas_transport_pallet_batch_id': rec.id})
+                    raise UserError(_('Pallet code sequence is not configured.'))
+                values_list.append({'name': barcode, 'barcode': barcode, 'reference': rec.name, 'is_vas_transport_pallet': rec.pallet_type == 'transport', 'vas_transport_pallet_state': 'available' if rec.pallet_type == 'transport' else False, 'vas_transport_pallet_batch_id': rec.id})
             package_model.create(values_list)
         return records
 
@@ -46,7 +50,7 @@ class VasTransportPalletBatch(models.Model):
         packages = self.env['stock.quant.package']
         for rec in self:
             if not rec.transport_pallet_lines:
-                raise UserError(_('Create transport pallet codes before printing labels.'))
+                raise UserError(_('Create pallet codes before printing labels.'))
             packages |= rec.transport_pallet_lines
             rec.write({'state': 'printed', 'printed_by_id': self.env.user.id, 'printed_at': fields.Datetime.now()})
         return self.env.ref('wd_warehouse_value_add.action_report_vas_transport_pallet_label').report_action(packages)
@@ -57,7 +61,7 @@ class StockQuantPackage(models.Model):
 
     is_vas_transport_pallet = fields.Boolean(string='Is VAS Transport Pallet', readonly=True, copy=False, index=True)
     vas_transport_pallet_state = fields.Selection([('available', 'Available'), ('reserved', 'Reserved'), ('used', 'Used'), ('void', 'Void')], string='VAS Transport Pallet Status', readonly=True, copy=False, index=True)
-    vas_transport_pallet_batch_id = fields.Many2one('wd.vas.transport.pallet.batch', string='VAS Transport Pallet Batch', readonly=True, copy=False, ondelete='restrict', index=True)
+    vas_transport_pallet_batch_id = fields.Many2one('wd.vas.transport.pallet.batch', string='Pallet Batch', readonly=True, copy=False, ondelete='restrict', index=True)
     vas_transport_pallet_reserved_by_id = fields.Many2one('res.users', string='Reserved By', readonly=True, copy=False, ondelete='restrict')
     vas_transport_pallet_reserved_at = fields.Datetime(string='Reserved At', readonly=True, copy=False)
     vas_transport_pallet_used_by_id = fields.Many2one('res.users', string='Used By', readonly=True, copy=False, ondelete='restrict')
@@ -65,15 +69,17 @@ class StockQuantPackage(models.Model):
 
     def write(self, vals):
         for rec in self:
-            if rec.is_vas_transport_pallet and any(field_name in vals and vals[field_name] != rec[field_name] for field_name in ('name', 'barcode')):
-                raise UserError(_('VAS transport pallet code and barcode cannot be changed.'))
+            if rec.vas_transport_pallet_batch_id and any(field_name in vals and vals[field_name] != rec[field_name] for field_name in ('name', 'barcode')):
+                raise UserError(_('Generated pallet code and barcode cannot be changed.'))
         return super().write(vals)
 
     def action_print_selected_transport_pallet_labels(self):
         if not self:
-            raise UserError(_('Select at least one available transport pallet code.'))
+            raise UserError(_('Select at least one available pallet code.'))
         for rec in self:
-            if not rec.is_vas_transport_pallet or rec.vas_transport_pallet_state != 'available':
+            if not rec.vas_transport_pallet_batch_id:
+                raise UserError(_('Only pallet codes from a pallet batch can be printed.'))
+            if rec.vas_transport_pallet_batch_id.pallet_type != 'internal' and (not rec.is_vas_transport_pallet or rec.vas_transport_pallet_state != 'available'):
                 raise UserError(_('Only available transport pallet codes can be printed.'))
         return self.env.ref('wd_warehouse_value_add.action_report_vas_transport_pallet_label').report_action(self)
 

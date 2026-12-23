@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_stock_barcode_basic" model="ir.actions.client">
+        <field name="name">简易扫码</field>
+        <field name="tag">stock_barcode_basic.scan_action</field>
+        <field name="target">main</field>
+    </record>
+
+    <menuitem
+        id="menu_stock_barcode_basic"
+        name="简易扫码"
+        action="action_stock_barcode_basic"
+        sequence="35"
+        groups="stock.group_stock_user"/>
+</odoo>

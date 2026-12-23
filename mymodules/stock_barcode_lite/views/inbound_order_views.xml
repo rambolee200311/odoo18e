@@ -197,7 +197,7 @@
                 <field name="castunitid" optional="hide" column_invisible="parent.project_name !='SUNRISE'"/>
                 <field name="u8_aux_uom_name" optional="hide" column_invisible="parent.project_name !='SUNRISE'"/>
                 <field name="is_lot" optional="hide" column_invisible="parent.project_name !='SUNRISE'"/>
-                <field name="lot_name" optional="show" column_invisible="parent.project_name !='SUNRISE'"/>
+                <field name="lot_name" optional="show"/>
                 <field name="gross_weight" optional="show"/>
                 <field name="pallet_dimensions" optional="show" column_invisible="parent.project_name !='SUNRISE'"/>
                 <field name="m_date" optional="hide" column_invisible="parent.project_name !='SUNRISE'"/>

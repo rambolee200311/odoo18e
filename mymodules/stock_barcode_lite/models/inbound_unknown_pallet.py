@@ -881,6 +881,9 @@ class StockBarcodeLiteScanService(models.AbstractModel):
         if product.tracking == "serial":
             serial_next_step = "scan_ibs_product_sn" if is_ibs else "scan_serial"
             serial_numbers = [serial_number.strip() for serial_number in re.split(r"[,，\r\n]+", code) if serial_number.strip()]
+            skip_pytes_prefix = inbound_order.project.name == "PYTES" and self.env["ir.config_parameter"].sudo().get_param("stock_barcode_patch.pytes_aggregate_serial_skip_enabled", "1") == "1"
+            if skip_pytes_prefix and len(serial_numbers) > 3:
+                serial_numbers = serial_numbers[3:]
             if not serial_numbers:
                 return self.build_actual_pallet_binding_result("error", _("Serial Number"), _("Please scan a serial number."), barcode=code, inbound_order=inbound_order, actual_pallet_id=actual_pallet.id, product_id=product.id, action_name="scan_serial", success=False, next_step=serial_next_step)
             if len(serial_numbers) != len(set(serial_numbers)):

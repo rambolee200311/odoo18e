@@ -14,10 +14,10 @@ class ReportInboundLotCodeLabel(models.AbstractModel):
         lines_by_order = {}
 
         for rec in docs:
-            if rec.state != "confirm":
-                raise UserError(
-                    _('Only confirmed inbound orders can print "Inbound Product Lot Code Labels".')
-                )
+            # if rec.state != "confirm":
+            #     raise UserError(
+            #         _('Only confirmed inbound orders can print "Inbound Product Lot Code Labels".')
+            #     )
 
             lines_by_order[rec.id] = rec.inbound_order_product_ids.mapped("inbound_order_product_pallet_ids")
 

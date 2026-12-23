@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="stock_barcode_lite.VasPalletizationScanPage">
+        <input
+            t-ref="barcodeInput"
+            type="text"
+            class="o_hidden_barcode_input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="none"
+            touch-action="none"
+        />
+
+        <div class="o_sbl_inbound o_sbl_vas_palletization_scan">
+            <div class="o_sbl_header">
+                <button type="button" class="btn btn-link text-dark p-1" t-on-click="exit" title="Home">
+                    <i class="fa fa-arrow-left"/>
+                </button>
+                <div class="o_sbl_header_title">
+                    <i class="fa fa-cubes text-primary me-1"/>
+                    Scan to View Palletization
+                </div>
+                <div class="o_sbl_header_mode">
+                    <t t-if="state.loading">Processing</t>
+                    <t t-else="">Scan Order</t>
+                </div>
+            </div>
+
+            <div t-if="state.message" t-attf-class="o_sbl_alert alert alert-{{ state.messageType }}">
+                <t t-esc="state.message"/>
+            </div>
+
+            <div class="o_sbl_step_hint">
+                <i class="fa fa-qrcode me-2"/>
+                <t t-esc="stepHint"/>
+            </div>
+
+            <div class="o_sbl_vas_palletization_scan_empty">
+                <i class="fa fa-truck fa-4x mb-3 opacity-25"/>
+                <p class="mb-1 fw-bold">Ready to Scan</p>
+                <p class="small text-muted mb-0">Scan the outbound order barcode</p>
+            </div>
+        </div>
+    </t>
+</templates>

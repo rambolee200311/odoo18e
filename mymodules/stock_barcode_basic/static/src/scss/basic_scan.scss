@@ -1,0 +1,72 @@
+.o_barcode_basic_hidden_input {
+    position: fixed;
+    inset-inline-start: -10000px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.o_barcode_basic_page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.o_barcode_basic_header {
+    margin-bottom: 1.5rem;
+}
+
+.o_barcode_basic_title {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.o_barcode_basic_operations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.o_barcode_basic_operation {
+    min-height: 110px;
+    font-size: 1.2rem;
+}
+
+.o_barcode_basic_scan_panel {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 0.75rem;
+    background: var(--body-bg, #fff);
+    text-align: center;
+}
+
+.o_barcode_basic_prompt {
+    display: flex;
+    min-height: 180px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border: 2px dashed #adb5bd;
+    border-radius: 0.75rem;
+    color: #495057;
+    font-size: 1.35rem;
+
+    .fa {
+        color: #0d6efd;
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .o_barcode_basic_page {
+        padding: 1rem;
+    }
+
+    .o_barcode_basic_operation {
+        min-height: 82px;
+    }
+}
