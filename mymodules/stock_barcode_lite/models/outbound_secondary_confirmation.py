@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class StockOutboundConfirmation(models.Model):
@@ -41,11 +41,39 @@ class StockBarcodeLiteScanService(models.AbstractModel):
 
     @api.model
     def process_outbound_confirmation_scan(self, code, confirmation_id=False):
+        code = (code or '').strip()
+        outbound_order_model = self.env['world.depot.outbound.order']
+        outbound_order_ids = []
+        if not confirmation_id and code:
+            outbound_order_ids = outbound_order_model.sudo().search([('billno', '=', code)], limit=1).ids
+            if outbound_order_ids:
+                outbound_order = outbound_order_model.browse(outbound_order_ids)
+                outbound_order.check_access_rights('read')
+                outbound_order.check_access_rule('read')
+                outbound_pickings = outbound_order.outgoing_picking_lines.filtered(lambda picking: picking.state != 'cancel')
+                pending_move_line_ids = self.env['stock.move.line'].sudo().search(
+                    [
+                        ('picking_id', 'in', outbound_pickings.ids),
+                        ('state', '!=', 'cancel'),
+                        ('quantity', '>', 0),
+                        ('secondary_outbound_confirmed', '=', False),
+                    ],
+                    limit=1,
+                ).ids
+                if outbound_pickings and all(picking.state == 'done' for picking in outbound_pickings) and not pending_move_line_ids:
+                    return {
+                        'success': True,
+                        'type': 'outbound_confirmation',
+                        'message': _(
+                            'All goods on this outbound order have already been shipped. No further scanning is needed.'
+                        ),
+                        'next_step': 'complete',
+                    }
         result = super().process_outbound_confirmation_scan(code, confirmation_id=confirmation_id)
         if confirmation_id or not result.get('success'):
             return result
-        outbound_order_model = self.env['world.depot.outbound.order']
-        outbound_order_ids = outbound_order_model.sudo().search([('billno', '=', (code or '').strip())], limit=1).ids
+        if not outbound_order_ids:
+            outbound_order_ids = outbound_order_model.sudo().search([('billno', '=', code)], limit=1).ids
         confirmation_id = result.get('confirmation', {}).get('id')
         if not outbound_order_ids or not confirmation_id:
             return result
