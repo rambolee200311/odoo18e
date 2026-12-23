@@ -9,6 +9,36 @@ class WarehouseValueAddScanService(models.AbstractModel):
     _inherit = 'stock.barcode.lite.scan.service'
 
     @api.model
+    def process_outbound_confirmation_scan(self, code, confirmation_id=False):
+        code = (code or '').strip()
+        if not confirmation_id and code:
+            pickings = self.get_outbound_confirmation_pickings_from_barcode(code)
+            palletization_model = self.env['wd.vas.outbound.palletization']
+            palletization_ids = []
+            if pickings:
+                palletization_ids = palletization_model.sudo().search(
+                    [('picking_ids', 'in', pickings.ids), ('state', '=', 'in_progress')], limit=2
+                ).ids
+            if len(palletization_ids) == 1:
+                palletization = palletization_model.browse(palletization_ids)
+                palletization.check_access_rights('read')
+                palletization.check_access_rule('read')
+                vas_order = palletization.vas_order_id
+                vas_order.check_access_rights('read')
+                vas_order.check_access_rule('read')
+                vas_order.check_action_access()
+                return {
+                    'success': True,
+                    'type': 'resume_palletization',
+                    'message': _('Continue this outbound palletization before secondary outbound confirmation.'),
+                    'next_step': 'resume_palletization',
+                    'vas_order_id': vas_order.id,
+                    'palletization_id': palletization.id,
+                    'palletization_name': palletization.name,
+                }
+        return super().process_outbound_confirmation_scan(code, confirmation_id)
+
+    @api.model
     def get_vas_outbound_palletization(self, palletization_id):
         palletization_model = self.env['wd.vas.outbound.palletization']
         palletization_ids = palletization_model.sudo().search([('id', '=', palletization_id)], limit=1).ids
