@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 价格按生效日期保留历史修订，界面不提供覆盖既有修订的编辑入口。 -->
+    <record id="view_wd_agent_price_list" model="ir.ui.view">
+        <field name="name">wd.agent.price.list</field>
+        <field name="model">wd.agent.price</field>
+        <field name="arch" type="xml">
+            <list string="Agent Prices" create="1" edit="0" delete="0">
+                <field name="provider"/>
+                <field name="model_key"/>
+                <field name="condition_key"/>
+                <field name="metric"/>
+                <field name="currency"/>
+                <field name="rate_usd_decimal"/>
+                <field name="unit_divisor_decimal"/>
+                <field name="unit_label"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
+                <field name="revision"/>
+                <field name="checked_at"/>
+                <field name="checked_by"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_price_form" model="ir.ui.view">
+        <field name="name">wd.agent.price.form</field>
+        <field name="model">wd.agent.price</field>
+        <field name="arch" type="xml">
+            <form string="Agent Price Revision" create="1" edit="0" delete="0">
+                <header>
+                    <button name="action_recalculate_missing_rates"
+                            type="object"
+                            string="Recalculate Missing Rates"
+                            class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="provider"/>
+                            <field name="model_key"/>
+                            <field name="condition_key"/>
+                            <field name="metric"/>
+                            <field name="currency"/>
+                        </group>
+                        <group>
+                            <field name="rate_usd_decimal"/>
+                            <field name="unit_divisor_decimal"/>
+                            <field name="unit_label"/>
+                            <field name="valid_from"/>
+                            <field name="valid_to"/>
+                        </group>
+                    </group>
+                    <group string="Price Verification">
+                        <field name="source_url"/>
+                        <field name="checked_at" readonly="1"/>
+                        <field name="checked_by" readonly="1"/>
+                        <field name="revision" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_price" model="ir.actions.act_window">
+        <field name="name">Agent Prices</field>
+        <field name="res_model">wd.agent.price</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_wd_agent_price_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_wd_agent_price_form')})]"/>
+    </record>
+
+    <menuitem id="menu_wd_agent_price"
+              name="Price Catalog"
+              parent="menu_wd_agent_root"
+              action="action_wd_agent_price"
+              sequence="80"
+              groups="base.group_system"/>
+</odoo>

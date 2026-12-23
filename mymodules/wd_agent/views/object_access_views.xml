@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Object Access 配置入口受系统管理员组限制；Technical Name 是技术目录的只读关联显示。 -->
+    <record id="view_wd_agent_object_access_search" model="ir.ui.view">
+        <field name="name">wd.agent.access.search</field>
+        <field name="model">wd.agent.access</field>
+        <field name="arch" type="xml">
+            <search string="Object Access Rights">
+                <field name="model_id"/>
+                <field name="technical_name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_object_access_rights" model="ir.actions.act_window">
+        <field name="name">Object Access Rights</field>
+        <field name="res_model">wd.agent.access</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_wd_agent_object_access_search"/>
+        <field name="context">{'active_test': False}</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="view_wd_agent_object_access_list" model="ir.ui.view">
+        <field name="name">wd.agent.access.list</field>
+        <field name="model">wd.agent.access</field>
+        <field name="arch" type="xml">
+            <list string="Object Access Rights" default_order="model_id, id">
+                <field name="model_id"/>
+                <field name="technical_name"/>
+                <field name="perm_read"/>
+                <field name="perm_create"/>
+                <field name="perm_write"/>
+                <field name="perm_unlink"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_object_access_form" model="ir.ui.view">
+        <field name="name">wd.agent.access.form</field>
+        <field name="model">wd.agent.access</field>
+        <field name="arch" type="xml">
+            <form string="Object Access Rights">
+                <sheet>
+                    <group>
+                        <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="technical_name"/>
+                        <field name="name" invisible="1"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Agent Global Operations">
+                        <field name="perm_read"/>
+                        <field name="perm_create"/>
+                        <field name="perm_write"/>
+                        <field name="perm_unlink"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_wd_agent_configuration"
+              name="Configuration"
+              parent="menu_wd_agent_root"
+              sequence="40"
+              groups="base.group_system"/>
+    <menuitem id="menu_wd_agent_security"
+              name="Agent Security"
+              parent="menu_wd_agent_configuration"
+              sequence="10"
+              groups="base.group_system"/>
+    <menuitem id="menu_wd_agent_object_access_rights"
+              name="Object Access Rights"
+              parent="menu_wd_agent_security"
+              action="action_wd_agent_object_access_rights"
+              sequence="10"
+              groups="base.group_system"/>
+</odoo>

@@ -1,0 +1,215 @@
+.o_wd_agent {
+    display: flex;
+    height: calc(100vh - 46px);
+    min-height: 420px;
+    background: var(--o-view-background-color, #fff);
+}
+
+.o_wd_agent_sidebar {
+    width: 280px;
+    border-right: 1px solid var(--border-color, #ddd);
+    overflow: auto;
+    flex-shrink: 0;
+}
+
+.o_wd_agent_sidebar_header,
+.o_wd_agent_header,
+.o_wd_agent_composer_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.o_wd_agent_sidebar_header,
+.o_wd_agent_header {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border-color, #ddd);
+}
+
+.o_wd_agent_context {
+    padding: 0.7rem 1rem;
+    color: #666;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.o_wd_agent_thread {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 0;
+    background: transparent;
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+}
+
+.o_wd_agent_thread.active { background: #eef3f8; }
+.o_wd_agent_thread_archive { color: #888; }
+
+.o_wd_agent_thread_title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.o_wd_agent_thread_title strong {
+    overflow-wrap: anywhere;
+}
+
+.o_wd_agent_thread_title input {
+    min-width: 12rem;
+    max-width: 32rem;
+}
+
+.o_wd_agent_header_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.o_wd_agent_skill_regeneration_select {
+    width: 13rem;
+    min-width: 10rem;
+}
+
+.o_wd_agent_main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.o_wd_agent_messages {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 8vw;
+}
+
+.o_wd_agent_message {
+    max-width: 900px;
+    margin: 0 auto 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.6rem;
+    background: #f5f6f7;
+}
+
+.o_wd_agent_message.user { background: #edf4ff; }
+.o_wd_agent_message_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    margin-bottom: 0.55rem;
+}
+.o_wd_agent_message_role {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+}
+
+.o_wd_agent_avatar {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+}
+.o_wd_agent_avatar_initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: #5b6acb;
+    font-size: 0.75rem;
+}
+.o_wd_agent_message_metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+    color: #777;
+    font-size: 0.75rem;
+}
+.o_wd_agent_message_metadata time { white-space: nowrap; }
+.o_wd_agent_message_body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.o_wd_agent_messages .o-mail-AttachmentList { max-width: 100%; }
+
+.o_wd_agent_composer {
+    padding: 0.8rem 8vw;
+    border-top: 1px solid var(--border-color, #ddd);
+}
+
+.o_wd_agent_composer textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    padding: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.o_wd_agent_composer_hint {
+    display: inline-block;
+    margin-left: 0.7rem;
+    color: #777;
+    vertical-align: middle;
+}
+
+.o_wd_agent_knowledge_controls {
+    display: grid;
+    grid-template-columns: 1fr minmax(180px, 280px);
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.7rem;
+}
+
+.o_wd_agent_knowledge_choices {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    max-height: 110px;
+    overflow: auto;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 0.3rem;
+}
+
+.o_wd_agent_knowledge_group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.o_wd_agent_knowledge_group_title {
+    color: #666;
+    font-size: 0.75rem;
+}
+
+.o_wd_agent_knowledge_choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+.o_wd_agent_knowledge_choice small {
+    color: #777;
+}
+
+.o_wd_agent_file_chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.4rem;
+    background: #f1f1f1;
+    border-radius: 0.3rem;
+}

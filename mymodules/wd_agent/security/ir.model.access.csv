@@ -1,0 +1,33 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wd_agent_thread_user,wd.agent.thread user,model_wd_agent_thread,base.group_user,1,1,1,1
+access_wd_agent_message_user,wd.agent.message user,model_wd_agent_message,base.group_user,1,1,1,1
+access_wd_agent_usage_run_user,wd.agent.usage.run user,model_wd_agent_usage_run,base.group_user,1,0,0,0
+access_wd_agent_usage_response_user,wd.agent.usage.response user,model_wd_agent_usage_response,base.group_user,1,0,0,0
+access_wd_agent_price_user,wd.agent.price user,model_wd_agent_price,base.group_user,1,0,0,0
+access_wd_agent_price_admin_create,wd.agent.price admin maintain,model_wd_agent_price,base.group_system,0,1,1,0
+access_wd_agent_usage_cost_snapshot_user,wd.agent.usage.cost.snapshot user,model_wd_agent_usage_cost_snapshot,base.group_user,1,0,0,0
+access_wd_agent_usage_cost_line_user,wd.agent.usage.cost.line user,model_wd_agent_usage_cost_line,base.group_user,1,0,0,0
+access_wd_agent_usage_run_admin,wd.agent.usage.run admin,model_wd_agent_usage_run,base.group_system,1,0,0,0
+access_wd_agent_usage_response_admin,wd.agent.usage.response admin,model_wd_agent_usage_response,base.group_system,1,0,0,0
+access_wd_agent_usage_cost_snapshot_admin,wd.agent.usage.cost.snapshot admin,model_wd_agent_usage_cost_snapshot,base.group_system,1,0,0,0
+access_wd_agent_usage_cost_line_admin,wd.agent.usage.cost.line admin,model_wd_agent_usage_cost_line,base.group_system,1,0,0,0
+access_wd_agent_budget_user,wd.agent.budget user,model_wd_agent_budget,base.group_user,1,0,0,0
+access_wd_agent_budget_admin,wd.agent.budget admin,model_wd_agent_budget,base.group_system,1,1,1,0
+access_wd_agent_budget_adjustment_user,wd.agent.budget.adjustment user,model_wd_agent_budget_adjustment,base.group_user,1,0,0,0
+access_wd_agent_budget_adjustment_admin,wd.agent.budget.adjustment admin,model_wd_agent_budget_adjustment,base.group_system,1,1,1,0
+access_wd_agent_budget_alert_user,wd.agent.budget.alert user,model_wd_agent_budget_alert,base.group_user,1,0,0,0
+access_wd_agent_usage_ci_session_admin,wd.agent.usage.ci.session administrator,model_wd_agent_usage_ci_session,base.group_system,1,0,0,0
+access_wd_agent_result_set_user,wd.agent.result.set user,model_wd_agent_result_set,base.group_user,1,0,0,0
+access_wd_agent_result_row_user,wd.agent.result.row user,model_wd_agent_result_row,base.group_user,1,0,0,0
+access_wd_agent_knowledge_document_user,wd.agent.knowledge.document user,model_wd_agent_knowledge_document,base.group_user,1,1,1,1
+access_wd_agent_knowledge_document_admin,wd.agent.knowledge.document admin,model_wd_agent_knowledge_document,base.group_system,1,1,1,0
+access_wd_agent_knowledge_version_user,wd.agent.knowledge.version user,model_wd_agent_knowledge_version,base.group_user,1,1,1,1
+access_wd_agent_knowledge_version_admin,wd.agent.knowledge.version admin,model_wd_agent_knowledge_version,base.group_system,1,1,1,1
+access_wd_agent_knowledge_compare_admin,wd.agent.knowledge.compare admin,model_wd_agent_knowledge_compare,base.group_system,1,1,1,1
+access_wd_agent_knowledge_compare_user,wd.agent.knowledge.compare user,model_wd_agent_knowledge_compare,base.group_user,1,1,1,1
+access_wd_agent_knowledge_transfer_admin,wd.agent.knowledge.transfer administrator,model_wd_agent_knowledge_transfer_wizard,base.group_system,1,1,1,1
+access_wd_agent_knowledge_transfer_result_admin,wd.agent.knowledge.transfer.result administrator,model_wd_agent_knowledge_transfer_result,base.group_system,1,1,1,1
+access_wd_agent_access_admin,wd.agent.access administrator,model_wd_agent_access,base.group_system,1,1,1,1
+access_wd_agent_api_registry_admin,wd.agent.api.registry administrator,model_wd_agent_api_registry,base.group_system,1,1,1,0
+access_wd_agent_api_method_wizard_admin,wd.agent.api.method.wizard administrator,model_wd_agent_api_method_wizard,base.group_system,1,1,1,1
+access_wd_agent_api_analysis_wizard_admin,wd.agent.api.analysis.wizard administrator,model_wd_agent_api_analysis_wizard,base.group_system,1,1,1,1

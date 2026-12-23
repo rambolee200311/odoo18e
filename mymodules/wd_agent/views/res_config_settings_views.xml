@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 连接凭据和能力开关仅由系统管理员配置；运行时仍执行各自的服务端检查。 -->
+    <record id="res_config_settings_view_form_wd_agent" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.wd.agent</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="BeeSmart Agent" name="wd_agent">
+                    <block title="OpenAI">
+                        <setting string="API Key" help="Stored on the Odoo server and used only for OpenAI API requests.">
+                            <field name="wd_agent_openai_api_key" password="True" groups="base.group_system"/>
+                        </setting>
+                        <setting string="API Base URL" help="Trusted OpenAI-compatible API endpoint. Include the API path expected by the proxy, commonly /v1. The API key is sent to this address.">
+                            <field name="wd_agent_openai_base_url" groups="base.group_system" placeholder="https://api.openai.com/v1"/>
+                        </setting>
+                        <setting string="Model ID" help="Required. The Runtime sends this configured Model ID as-is and does not select or switch models automatically.">
+                            <field name="wd_agent_model" groups="base.group_system" placeholder="Enter the Model ID for your configured endpoint"/>
+                        </setting>
+                    </block>
+                    <block title="Runtime Capabilities">
+                        <setting string="Hosted Code Interpreter" help="Enable Hosted Code Interpreter requests and provider file transfer for Agent runs. Disabled by default.">
+                            <field name="wd_agent_hosted_ci_runtime_enabled" groups="base.group_system"/>
+                        </setting>
+                        <setting string="Local Data Workspace" help="Enable Agent temporary Datasets, local processing, and Dataset result views. Source authorization is still checked on every access.">
+                            <field name="wd_agent_local_data_workspace_enabled" groups="base.group_system"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

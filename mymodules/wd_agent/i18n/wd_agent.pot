@@ -1,0 +1,5141 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* wd_agent
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e-20250619\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 16:16+0000\n"
+"PO-Revision-Date: 2026-12-20 16:16+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "%s must be a valid decimal number."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "%s must be finite."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "/rows"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget_alert__threshold__100
+msgid "100%"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget_alert__threshold__80
+msgid "80%"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "A Business API Handler cannot change Registry state."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "A Business API Handler cannot migrate Registry definitions."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "A Dataset JSON Pointer through an array must identify a fixed index."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "A Dataset output schema reference cannot be resolved."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_usage_ci_session_wd_agent_ci_session_unique
+msgid "A Hosted CI container reference can be charged only once."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "A JSON Schema definition is required."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_usage_response_usage_response_run_seq_unique
+msgid "A Usage Run can only contain one row per Responses request sequence."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "A budget adjustment cannot make the monthly limit negative."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_knowledge_version_knowledge_version_hash_not_empty
+msgid "A knowledge content hash is required."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_knowledge_document_knowledge_document_code_not_empty
+msgid "A knowledge document code is required."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_knowledge_version_knowledge_version_number_positive
+msgid "A knowledge version number must be positive."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_knowledge_version_knowledge_version_number_unique
+msgid "A knowledge version number must be unique within its document."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "A nonzero adjustment and reason are required."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "A price revision already exists for this effective date."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "A valid budget is required."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "API Base URL"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "API Code is immutable and cannot be changed by import."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "API Code is immutable."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "API Code must use a stable dotted code such as `sales.invoice_lookup`."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "API Code, Function name, provider and status are server-managed."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "API Key"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__name
+msgid "API Name"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__action_url
+msgid "Action Url"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__active
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__active
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__active
+msgid "Active"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__actor_id
+msgid "Actor"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__adjustment_ids
+msgid "Adjustment"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Agent API selection wizards cannot be copied."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_chat
+msgid "Agent Chat"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_object_access_form
+msgid "Agent Global Operations"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_form
+msgid "Agent Monthly Budget"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_list
+msgid "Agent Monthly Budgets"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_price_form
+msgid "Agent Price Revision"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_price
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_price_list
+msgid "Agent Prices"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_usage_responses
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_response_list
+msgid "Agent Responses"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_security
+msgid "Agent Security"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_usage_runs
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_graph
+msgid "Agent Usage"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_pivot
+msgid "Agent Usage Pivot"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_form
+msgid "Agent Usage Run"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Agent Usage Runs"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Agent budget: %(threshold)s%%"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_access.py:0
+msgid "Agent capability configuration is unavailable."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__alert_ids
+msgid "Alert"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__aliases
+msgid "Aliases"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/chat_display_utils.js:0
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__knowledge_mode__all
+msgid "All"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "All Skills"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "All Usage states"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "All models"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "All statuses"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "All users"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__amount_usd
+msgid "Amount Usd"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__amount_usd_decimal
+msgid "Amount Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"An Agent Business API Handler cannot manage Registry definitions or analyze "
+"source."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_access_model_id_unique
+msgid "An Agent Object Access record already exists for this model."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "An item JSON Pointer is only used in Dataset mode."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__analysis_status
+msgid "Analysis Status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_analytics
+msgid "Analytics"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Analytics filters must be an object."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Analytics identifiers must be integers."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Analytics identifiers must be positive."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_analysis_wizard_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Analyze API with AI"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_api_analysis_wizard
+msgid "Analyze Business API Source with AI"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Analyze the method before applying its draft."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Another API Code maps to the same generated Function Name."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__api_code
+msgid "Api Code"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__api_name
+msgid "Api Name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Appended recalculation snapshots for %s Responses."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Apply"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_analysis_wizard_form
+msgid "Apply Draft to Registry"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Archive"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Ask Agent"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__role__assistant
+msgid "Assistant"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__associations_snapshotted
+msgid "Associations Snapshotted"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__assumptions
+msgid "Assumptions"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Attach files"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/attachment_preview_utils.js:0
+msgid "Attachment"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__attachment_ids
+msgid "Attachments"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_thread__title_state__attempted
+msgid "Attempted"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__authorization_manifest_json
+msgid "Authorization Manifest Json"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/chat_display_utils.js:0
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__knowledge_mode__auto
+msgid "Auto"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/chat_display_utils.js:0
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__knowledge_mode__auto_plus_manual
+msgid "Auto + Manual"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__available_methods
+msgid "Available Methods"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_method_wizard_form
+msgid "Available Trusted Adapter Methods"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Average Task time:"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Average complete Task cost:"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__based_on_version_id
+msgid "Based On Version"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.actions.client,name:wd_agent.action_wd_agent
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_root
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "BeeSmart Agent"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.actions.client,name:wd_agent.action_wd_agent_analytics
+msgid "BeeSmart Agent Analytics"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_analytics_service
+msgid "BeeSmart Agent Analytics aggregation service"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_budget_adjustment
+msgid "BeeSmart Agent Budget Adjustment"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_budget_alert
+msgid "BeeSmart Agent Budget Alert"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_api_registry
+msgid "BeeSmart Agent Business API Registry"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_ci_session
+msgid "BeeSmart Agent Hosted CI Session Claim"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_knowledge_document
+msgid "BeeSmart Agent Knowledge Document"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_knowledge_transfer_wizard
+msgid "BeeSmart Agent Knowledge Export and Import"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_knowledge_transfer_result
+msgid "BeeSmart Agent Knowledge Transfer Result"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_knowledge_version
+msgid "BeeSmart Agent Knowledge Version"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_local_script_executor
+msgid "BeeSmart Agent Local Python Script Executor"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_message
+msgid "BeeSmart Agent Message"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_budget
+msgid "BeeSmart Agent Monthly Budget"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_view_generator
+msgid "BeeSmart Agent Native View Generator"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_access
+msgid "BeeSmart Agent Object Access Rights"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_price
+msgid "BeeSmart Agent Price Revision"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_cost_line
+msgid "BeeSmart Agent Response Cost Component"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_cost_snapshot
+msgid "BeeSmart Agent Response Cost Snapshot"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_runtime
+msgid "BeeSmart Agent Runtime"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_result_row
+msgid "BeeSmart Agent Temporary Result Row"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_result_set
+msgid "BeeSmart Agent Temporary Result Set"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_thread
+msgid "BeeSmart Agent Thread"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_response
+msgid "BeeSmart Agent Usage Response"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_run
+msgid "BeeSmart Agent Usage Run"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_cost_service
+msgid "BeeSmart Agent Usage cost calculator"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_usage_ledger
+msgid "BeeSmart Agent transaction-independent Usage writer"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.server,name:wd_agent.ir_cron_wd_agent_view_cleanup_ir_actions_server
+msgid "BeeSmart Agent: clean expired result resources"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__body
+msgid "Body"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_01
+msgid "Boolean 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_02
+msgid "Boolean 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_03
+msgid "Boolean 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_04
+msgid "Boolean 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_05
+msgid "Boolean 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_06
+msgid "Boolean 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_07
+msgid "Boolean 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_08
+msgid "Boolean 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_09
+msgid "Boolean 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_10
+msgid "Boolean 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_11
+msgid "Boolean 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_12
+msgid "Boolean 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_13
+msgid "Boolean 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_14
+msgid "Boolean 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_15
+msgid "Boolean 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_16
+msgid "Boolean 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_17
+msgid "Boolean 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_18
+msgid "Boolean 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_19
+msgid "Boolean 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_20
+msgid "Boolean 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_21
+msgid "Boolean 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_22
+msgid "Boolean 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_23
+msgid "Boolean 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_24
+msgid "Boolean 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_25
+msgid "Boolean 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_26
+msgid "Boolean 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_27
+msgid "Boolean 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_28
+msgid "Boolean 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_29
+msgid "Boolean 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_30
+msgid "Boolean 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_31
+msgid "Boolean 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__boolean_32
+msgid "Boolean 32"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__budget_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__budget_id
+msgid "Budget"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_budget_adjustments
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_adjustment_list
+msgid "Budget Adjustment History"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_budget_adjustments
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_form
+msgid "Budget Adjustments"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_form
+msgid "Budget Alerts"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_budget_alert_list
+msgid "Budget Notifications"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget adjustment"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget adjustment history is append-only."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget adjustment history is retained and cannot be deleted."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget alert delivery state is system-managed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget alert history is retained and cannot be deleted."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget alerts are immutable audit records."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid ""
+"Budget and audit records are retained under the enterprise data policy."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget not found."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Budget period must start on the first day of an Amsterdam month."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Budgets"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Business API Registration"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_business_api_registry
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_business_api_registry
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_list
+msgid "Business API Registry"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Business API analysis drafts cannot be copied."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Business API definitions are retained and cannot be deleted or reused."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Business API definitions cannot be copied. Create a new API Code explicitly."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Business API handlers cannot inspect Registry definitions."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_document__kind__mapping
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__kind__mapping
+msgid "Business Mapping"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_document__kind__skill
+msgid "Business Skill"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Business Skills"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Business purpose and suitable scenarios"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__metric__cache_write
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__metric__cache_write
+msgid "Cache Write Input Token"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__cache_write_input_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cache_write_input_tokens
+msgid "Cache Write Input Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cache_write_input_tokens_complete
+msgid "Cache Write Input Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__cache_write_input_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cache_write_input_tokens_known
+msgid "Cache Write Input Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__metric__input_cached
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__metric__input_cached
+msgid "Cached Input Token"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__cached_input_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cached_input_tokens
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Cached Input Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cached_input_tokens_complete
+msgid "Cached Input Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__cached_input_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cached_input_tokens_known
+msgid "Cached Input Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Cached input"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Cached input tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__trigger__calculation_correction
+msgid "Calculation Correction"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_analysis_wizard_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_method_wizard_form
+msgid "Cancel"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__catalog_snapshot_json
+msgid "Catalog Snapshot Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__change_summary
+msgid "Change Summary"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Change summary"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_01
+msgid "Char 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_02
+msgid "Char 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_03
+msgid "Char 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_04
+msgid "Char 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_05
+msgid "Char 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_06
+msgid "Char 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_07
+msgid "Char 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_08
+msgid "Char 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_09
+msgid "Char 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_10
+msgid "Char 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_11
+msgid "Char 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_12
+msgid "Char 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_13
+msgid "Char 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_14
+msgid "Char 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_15
+msgid "Char 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_16
+msgid "Char 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_17
+msgid "Char 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_18
+msgid "Char 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_19
+msgid "Char 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_20
+msgid "Char 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_21
+msgid "Char 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_22
+msgid "Char 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_23
+msgid "Char 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_24
+msgid "Char 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_25
+msgid "Char 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_26
+msgid "Char 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_27
+msgid "Char 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_28
+msgid "Char 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_29
+msgid "Char 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_30
+msgid "Char 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_31
+msgid "Char 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__char_32
+msgid "Char 32"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Check again"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__checked_at
+msgid "Checked At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__checked_by
+msgid "Checked By"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_api_method_wizard
+msgid "Choose Trusted Business API Adapter Method"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Choose a method from an installed provider's _agent_api_* candidates."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Choose an available _agent_api_* method from the selected Model."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__ci_session_claim_id
+msgid "Ci Session Claim"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_compare_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Close"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__code
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__code
+msgid "Code"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__company_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__company_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__company_id
+msgid "Company"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__company_ids_json
+msgid "Company Ids Json"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_list
+msgid "Compare"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_wd_agent_knowledge_compare
+msgid "Compare BeeSmart Agent Knowledge Versions"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_compare_form
+msgid "Compare Knowledge Versions"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_analysis_wizard__analysis_status__complete
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget__cost_status__complete
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__state__done
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__status__complete
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__cost_status__complete
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__usage_status__complete
+msgid "Complete"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Complete the API name, description, Model, Method, and both schemas before "
+"enabling."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_response__response_status__completed
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__completed
+msgid "Completed"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__condition_key
+msgid "Condition Key"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_configuration
+msgid "Configuration"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Configure the existing Agent LLM provider before source analysis."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__configured_model
+msgid "Configured Model"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Confirm and Publish"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"Connection interrupted and the conversation check failed. Recheck the "
+"conversation before deciding whether to retry."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"Connection interrupted, but the user message was saved and the conversation "
+"was reconciled."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"Connection interrupted; message persistence is not yet confirmed. Check the "
+"conversation before deciding whether to retry."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Consumption is not limited for users without a monthly budget."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__container_ref_sha256
+msgid "Container Ref Sha256"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__content_sha256
+msgid "Content Sha256"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__context_snapshot
+msgid "Context Snapshot"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__registration_status__contract_invalid
+msgid "Contract Invalid"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_kind__conversation
+msgid "Conversation"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cost_known_subtotal_usd
+msgid "Cost Known Subtotal Usd"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cost_known_subtotal_usd_decimal
+msgid "Cost Known Subtotal Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__cost_status
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__cost_status
+msgid "Cost Status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Cost amount"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Cost lines are immutable; append a new calculation generation."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Cost lines are retained as historical calculation evidence."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_usage_cost_snapshot_wd_agent_cost_snapshot_generation_unique
+msgid "Cost snapshot generations must be unique per Response."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Cost snapshots are immutable; append a new calculation generation."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Cost snapshots are retained as historical calculation evidence."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__perm_create
+msgid "Create"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Create Draft"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Create Public Draft"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_kind__create_skill
+msgid "Create Skill"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid ""
+"Create Skill did not return a complete Draft. No knowledge record was "
+"created."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid ""
+"Create Skill did not return a complete, saveable Draft. No knowledge record "
+"was created."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Create Skill incomplete (%(exception_type)s)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Create Skill notice."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Create a Private Skill Draft from this Thread"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Create a new Public Skill Draft from this Thread"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__created_at
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__created_at
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__created_at
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__created_at
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__created_at
+msgid "Created At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__created_by
+msgid "Created By"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__create_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__create_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Creating Skill…"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__currency
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__currency
+msgid "Currency"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__current_limit_usd_decimal
+msgid "Current Limit Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Current Month Budget"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__current_published_markdown
+msgid "Current Published Markdown"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__current_published_version_id
+msgid "Current Published Version"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_list
+msgid "Current Version"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Current record:"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Daily active users"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Daily active users in range"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__result_items_pointer
+msgid "Dataset Items JSON Pointer"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset item pointer contains an invalid escape."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset item pointer does not exist in the Output Schema."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset item pointer must be an RFC 6901 JSON Pointer."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset item pointer must select an array of objects."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset item pointer must select an array."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,help:wd_agent.field_wd_agent_api_registry__result_delivery_mode
+msgid ""
+"Dataset mode keeps complete API rows in Odoo and returns only a local result"
+" reference and bounded metadata."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid ""
+"Dataset mode requires a trusted adapter authorization recheck. Complete API rows stay in Odoo;\n"
+"                            only a current-Run Dataset reference and bounded metadata are returned to the Agent."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Dataset mode requires the trusted adapter to implement its current-user "
+"Dataset authorization recheck."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset output fields must have non-empty names."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Dataset output fields must use string, integer, number, Boolean, date, or "
+"date-time values."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Dataset output rows must project between 1 and 32 supported scalar columns."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset output schema nodes must be objects."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset output schemas must declare exactly one non-null value type."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Dataset output unions must contain one value type and, optionally, null."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset output unions must have at least two valid alternatives."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Dataset rows cannot contain an empty object."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Dataset rows support scalar fields and nested objects; nested arrays or "
+"union values are not supported."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_01
+msgid "Date 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_02
+msgid "Date 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_03
+msgid "Date 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_04
+msgid "Date 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_05
+msgid "Date 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_06
+msgid "Date 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_07
+msgid "Date 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_08
+msgid "Date 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_09
+msgid "Date 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_10
+msgid "Date 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_11
+msgid "Date 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_12
+msgid "Date 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_13
+msgid "Date 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_14
+msgid "Date 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_15
+msgid "Date 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_16
+msgid "Date 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_17
+msgid "Date 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_18
+msgid "Date 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_19
+msgid "Date 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_20
+msgid "Date 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_21
+msgid "Date 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_22
+msgid "Date 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_23
+msgid "Date 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_24
+msgid "Date 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_25
+msgid "Date 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_26
+msgid "Date 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_27
+msgid "Date 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_28
+msgid "Date 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_29
+msgid "Date 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_30
+msgid "Date 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_31
+msgid "Date 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__date_32
+msgid "Date 32"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_01
+msgid "Datetime 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_02
+msgid "Datetime 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_03
+msgid "Datetime 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_04
+msgid "Datetime 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_05
+msgid "Datetime 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_06
+msgid "Datetime 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_07
+msgid "Datetime 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_08
+msgid "Datetime 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_09
+msgid "Datetime 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_10
+msgid "Datetime 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_11
+msgid "Datetime 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_12
+msgid "Datetime 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_13
+msgid "Datetime 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_14
+msgid "Datetime 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_15
+msgid "Datetime 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_16
+msgid "Datetime 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_17
+msgid "Datetime 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_18
+msgid "Datetime 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_19
+msgid "Datetime 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_20
+msgid "Datetime 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_21
+msgid "Datetime 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_22
+msgid "Datetime 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_23
+msgid "Datetime 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_24
+msgid "Datetime 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_25
+msgid "Datetime 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_26
+msgid "Datetime 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_27
+msgid "Datetime 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_28
+msgid "Datetime 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_29
+msgid "Datetime 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_30
+msgid "Datetime 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_31
+msgid "Datetime 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__datetime_32
+msgid "Datetime 32"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Day"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__delivery_status
+msgid "Delivery Status"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__delta_usd_decimal
+msgid "Delta Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Describe a business task…"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__description
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__description
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Description"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__diff_text
+msgid "Diff Text"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__result_delivery_mode__direct
+msgid "Direct to Agent"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Disable"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__disclosure
+msgid "Disclosure"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__display_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__document_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__document_id
+msgid "Document"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__download_filename
+msgid "Download Filename"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__download_file
+msgid "Download Package"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Download ZIP"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__registration_status__draft
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__draft
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_version__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__draft_aliases
+msgid "Draft Auto Aliases"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__draft_scope
+msgid "Draft Description"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__draft_model_hints
+msgid "Draft Model Hints"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__draft_name
+msgid "Draft Skill Name"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__state__drafts
+msgid "Drafts"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__status__duplicate_session
+msgid "Duplicate Session"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_budget_alert_wd_agent_budget_alert_threshold_unique
+msgid "Each user budget threshold can be notified at most once per month."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__effective_date
+msgid "Effective Date"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__elapsed_ms
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__elapsed_ms
+msgid "Elapsed Ms"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__elapsed_ms_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__elapsed_ms_known
+msgid "Elapsed Ms Known"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Enable"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid ""
+"Enable Agent temporary Datasets, local processing, and Dataset result views."
+" Source authorization is still checked on every access."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid ""
+"Enable Hosted Code Interpreter requests and provider file transfer for Agent"
+" runs. Disabled by default."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Enable one API definition at a time."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__enabled
+msgid "Enabled"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__ended_at
+msgid "Ended At"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_method_wizard_form
+msgid "Enter a method from the trusted list above"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Enter the Model ID for your configured endpoint"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Enter to send · Shift + Enter for new line"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Exact Known USD"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__expires_at
+msgid "Expires At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__operation__export
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Export"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.server,name:wd_agent.action_wd_agent_knowledge_export
+msgid "Export Knowledge Package"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget_alert__delivery_status__failed
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__failed
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_response__response_status__failed
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__failed
+msgid "Failed"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__failure_type
+msgid "Failure Type"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__upload_filename
+msgid "Filename"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__first_response_id
+msgid "First Response"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_01
+msgid "Float 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_02
+msgid "Float 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_03
+msgid "Float 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_04
+msgid "Float 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_05
+msgid "Float 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_06
+msgid "Float 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_07
+msgid "Float 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_08
+msgid "Float 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_09
+msgid "Float 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_10
+msgid "Float 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_11
+msgid "Float 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_12
+msgid "Float 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_13
+msgid "Float 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_14
+msgid "Float 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_15
+msgid "Float 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_16
+msgid "Float 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_17
+msgid "Float 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_18
+msgid "Float 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_19
+msgid "Float 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_20
+msgid "Float 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_21
+msgid "Float 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_22
+msgid "Float 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_23
+msgid "Float 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_24
+msgid "Float 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_25
+msgid "Float 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_26
+msgid "Float 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_27
+msgid "Float 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_28
+msgid "Float 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_29
+msgid "Float 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_30
+msgid "Float 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_31
+msgid "Float 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__float_32
+msgid "Float 32"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "From (Amsterdam)"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__function_call_count
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_count
+msgid "Function Call Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_count_complete
+msgid "Function Call Count Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__function_call_count_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_count_known
+msgid "Function Call Count Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_elapsed_complete
+msgid "Function Call Elapsed Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__function_call_elapsed_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_elapsed_known
+msgid "Function Call Elapsed Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__function_call_elapsed_ms
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__function_call_elapsed_ms
+msgid "Function Call Elapsed Ms"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Function Calls"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__function_elapsed_complete
+msgid "Function Elapsed Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__function_name
+msgid "Function Name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Function calls"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Function name, provider and status are server-managed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid ""
+"Generate a new Draft based on the selected current Public Skill version"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_thread__title_state__auto
+msgid "Generated"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_analysis_wizard_form
+msgid "Generated Draft"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__generation
+msgid "Generation"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Group by"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_version__state__history
+msgid "History"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__provider__hosted_ci
+msgid "Hosted CI"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Hosted CI Calls"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__metric__hosted_ci_session
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__metric__hosted_ci_session
+msgid "Hosted CI Session"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Hosted CI Sessions"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Hosted CI calls / sessions"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Hosted CI sessions"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__hosted_ci_call_count
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_call_count
+msgid "Hosted Ci Call Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_call_count_complete
+msgid "Hosted Ci Call Count Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__hosted_ci_call_count_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_call_count_known
+msgid "Hosted Ci Call Count Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__hosted_ci_container_refs_json
+msgid "Hosted Ci Container Refs Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_enabled
+msgid "Hosted Ci Enabled"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_session_count
+msgid "Hosted Ci Session Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_session_count_complete
+msgid "Hosted Ci Session Count Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__hosted_ci_session_count_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__hosted_ci_session_count_known
+msgid "Hosted Ci Session Count Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_res_config_settings__wd_agent_hosted_ci_runtime_enabled
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Hosted Code Interpreter"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_access.py:0
+msgid "Hosted Code Interpreter is disabled by the system administrator."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Human-readable API name"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__id
+msgid "ID"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__operation__import
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Import"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.server,name:wd_agent.action_wd_agent_knowledge_import
+msgid "Import Knowledge Package"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Import as Drafts"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_response__response_status__incomplete
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__incomplete
+msgid "Incomplete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__incomplete_reason
+msgid "Incomplete Reason"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__initial_limit_usd_decimal
+msgid "Initial Limit Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Initial USD budget"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__parameters_schema
+msgid "Input Parameters Schema"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Input Parameters Schema (Draft 2020-12)"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__input_schema
+msgid "Input Schema"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Input Schema must describe a JSON object."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__input_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__input_tokens
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Input Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__input_tokens_complete
+msgid "Input Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__input_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__input_tokens_known
+msgid "Input Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Input tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_01
+msgid "Integer 01"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_02
+msgid "Integer 02"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_03
+msgid "Integer 03"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_04
+msgid "Integer 04"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_05
+msgid "Integer 05"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_06
+msgid "Integer 06"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_07
+msgid "Integer 07"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_08
+msgid "Integer 08"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_09
+msgid "Integer 09"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_10
+msgid "Integer 10"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_11
+msgid "Integer 11"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_12
+msgid "Integer 12"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_13
+msgid "Integer 13"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_14
+msgid "Integer 14"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_15
+msgid "Integer 15"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_16
+msgid "Integer 16"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_17
+msgid "Integer 17"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_18
+msgid "Integer 18"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_19
+msgid "Integer 19"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_20
+msgid "Integer 20"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_21
+msgid "Integer 21"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_22
+msgid "Integer 22"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_23
+msgid "Integer 23"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_24
+msgid "Integer 24"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_25
+msgid "Integer 25"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_26
+msgid "Integer 26"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_27
+msgid "Integer 27"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_28
+msgid "Integer 28"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_29
+msgid "Integer 29"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_30
+msgid "Integer 30"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_31
+msgid "Integer 31"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__integer_32
+msgid "Integer 32"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__interrupted
+msgid "Interrupted"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Invalid %(label)s date."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Invalid Model filter."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Invalid Task ID filter."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "JSON Schema for the returned JSON value"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "JSON Schema object"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "JSON object containing source path, revision, or diff summary."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__kind
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__kind
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__document_kind
+msgid "Kind"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_knowledge_documents
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_knowledge_catalog
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_list
+msgid "Knowledge Catalog"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Knowledge Document"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/knowledge_transfer.py:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Knowledge Export and Import"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__knowledge_manifest_json
+msgid "Knowledge Manifest Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__knowledge_manifest_sha256
+msgid "Knowledge Manifest Sha256"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__knowledge_mode
+msgid "Knowledge Mode"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__upload_file
+msgid "Knowledge Package"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Knowledge Version"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_knowledge_versions
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_list
+msgid "Knowledge Versions"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_knowledge_document_knowledge_document_code_unique
+msgid "Knowledge document codes must be unique."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Knowledge title"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__document_ids
+msgid "Knowledge to Export"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Knowledge ·"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__known_consumed_usd_decimal
+msgid "Known Consumed Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__known_subtotal_usd
+msgid "Known Subtotal Usd"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__known_subtotal_usd_decimal
+msgid "Known Subtotal Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+#: code:addons/wd_agent/models/budget.py:0
+msgid "Known USD spend"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Known consumed"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Known spend (USD)"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Known subtotal"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__last_activated_at
+msgid "Last Activated At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__last_activated_by_id
+msgid "Last Activated By"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__last_known_event
+msgid "Last Known Event"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__last_known_event_at
+msgid "Last Known Event At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__write_uid
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__write_date
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__latest_cost_snapshot_id
+msgid "Latest Cost Snapshot"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Limit"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Loading Analytics…"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_res_config_settings__wd_agent_local_data_workspace_enabled
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Local Data Workspace"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__result_delivery_mode__dataset
+msgid "Local Data Workspace Dataset"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_access.py:0
+msgid "Local Data Workspace is disabled by the system administrator."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_form
+msgid "Local Estimate"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/chat_display_utils.js:0
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__knowledge_mode__manual
+msgid "Manual"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__knowledge_selection_ids
+msgid "Manually Selected Knowledge"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Markdown"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__markdown_body
+msgid "Markdown Body"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Markdown usage guidance for the Agent"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Me"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__message
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__message
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__message_id
+msgid "Message"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid ""
+"Message delivery is not yet confirmed. Check the conversation before "
+"deciding whether to retry."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__method_name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__method_name
+msgid "Method Name"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__registration_status__method_unavailable
+msgid "Method Unavailable"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__metric
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__metric
+msgid "Metric"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__trigger__missing_rate_recalculation
+msgid "Missing Rate Recalculation"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__model_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__model_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__model_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__model_id
+msgid "Model"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__model_hints
+msgid "Model Hints"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_res_config_settings__wd_agent_model
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Model ID"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__model_key
+msgid "Model Key"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__model_name
+msgid "Model Name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Model, billing condition and price source are required."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_budgets
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_budget
+msgid "Monthly Budgets"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid ""
+"Monthly budget identity and initial limits are immutable; use an adjustment."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_my_skills
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_my_skills
+msgid "My Skills"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "My data"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__name
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__name
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_list
+msgid "Name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Native Graph"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Native Pivot"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__new
+msgid "New"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "New Agent Thread"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "New conversation"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "No Skill"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "No active published Business Skill is available."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "No budget configured"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"No final Create Skill status was received. Check the Thread and My Skills "
+"before deciding whether to retry."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"No matching message was found in the current conversation. Resend only if "
+"appropriate."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "No published Markdown version yet."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "No records for these filters."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "No tasks in the selected range."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"No trusted _agent_api_* adapter methods are available for the selected "
+"Model."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__status__not_applicable
+msgid "Not Applicable"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"Nullable Boolean output fields cannot be stored in Local Data Workspace."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.actions.act_window,name:wd_agent.action_wd_agent_object_access_rights
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_object_access_rights
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_object_access_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_object_access_list
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_object_access_search
+msgid "Object Access Rights"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "One Auto Alias per line"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,help:wd_agent.field_wd_agent_knowledge_document__model_hints
+msgid "One Odoo model name per line."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "One Odoo model per line"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,help:wd_agent.field_wd_agent_knowledge_document__aliases
+msgid "One alias per line."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Only USD prices are supported in this release."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Only a system administrator can manage Business API definitions."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Only a system administrator may analyze a Business API."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Only integer fields may use false as an empty Dataset identifier."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Only local JSON Schema references are supported for Dataset delivery."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Only local JSON Schema references are supported."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_budget_wd_agent_budget_user_company_month_unique
+msgid "Only one Agent budget may exist for each user, company and month."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Only system administrators can filter Analytics by user."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Open Odoo List View"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Open budget records"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__provider__openai
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "OpenAI"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_res_config_settings__wd_agent_openai_base_url
+msgid "OpenAI API Base URL"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_res_config_settings__wd_agent_openai_api_key
+msgid "OpenAI API Key"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "OpenAI marked the response as incomplete (%(reason)s)."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__openai_conversation_id
+msgid "Openai Conversation"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__operation
+msgid "Operation"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Other"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__output_schema
+msgid "Output Parameters Schema"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Output Parameters Schema (Draft 2020-12)"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__output_schema
+msgid "Output Schema"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__metric__output
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__metric__output
+msgid "Output Token"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__output_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__output_tokens
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_list
+msgid "Output Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__output_tokens_complete
+msgid "Output Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__output_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__output_tokens_known
+msgid "Output Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Output tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__owner_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__document_owner_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__owner_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__owner_id
+msgid "Owner"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget__cost_status__partial
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__status__partial
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__cost_status__partial
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__usage_status__partial
+msgid "Partial"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Paste or edit the reviewed Markdown draft here."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_analysis_wizard__analysis_status__pending
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget_alert__delivery_status__pending
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_thread__title_state__pending
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__status__pending
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_response__response_status__pending
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__cost_status__pending
+msgid "Pending"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__pending_item_count
+msgid "Pending Item Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__status__pending_usage
+msgid "Pending Usage"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_response__response_status__pending_verification
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__usage_status__pending_verification
+msgid "Pending Verification"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Pending verification"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__period_start
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__period_start
+msgid "Period Start"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__state__preview
+msgid "Preview"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__price_id
+msgid "Price"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.ui.menu,name:wd_agent.menu_wd_agent_price
+msgid "Price Catalog"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__price_revision
+msgid "Price Revision"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_price_form
+msgid "Price Verification"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Price effective dates are invalid."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_price_wd_agent_price_revision_unique
+msgid "Price revision numbers must be unique for a pricing key."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Price revisions are retained as historical calculation evidence."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid ""
+"Price revisions cannot be edited. Create a new effective-dated revision."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__status__priced
+msgid "Priced"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_document__visibility__private
+msgid "Private"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Private Skill Draft"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Private Skill Sharing"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__provider
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_ci_session__provider
+msgid "Provider"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__provider_module
+msgid "Provider Module"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__provider_response_id
+msgid "Provider Response"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__registration_status__provider_unavailable
+msgid "Provider Unavailable"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_document__visibility__public
+msgid "Public"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__kind__skill
+msgid "Public Skill"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Public Skill Draft"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Public Skill Draft Catalog Metadata"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Public Skills"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Publish"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Publish this immutable knowledge version?"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__published
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_version__state__published
+msgid "Published"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__published_at
+msgid "Published At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__published_by_id
+msgid "Published By"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__mapping_ids
+msgid "Published Mapping Snapshot"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Published Markdown"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__public_skill_ids
+msgid "Published Public Skill References"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__quantity_known
+msgid "Quantity Known"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,help:wd_agent.field_wd_agent_api_registry__result_items_pointer
+msgid ""
+"RFC 6901 pointer to the array of row objects in the Output Schema, for "
+"example /rows."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__status__rate_missing
+msgid "Rate Missing"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__rate_missing_count
+msgid "Rate Missing Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__rate_usd_decimal
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__rate_usd_decimal
+msgid "Rate Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Ratio"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__perm_read
+msgid "Read"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_adjustment__reason
+msgid "Reason"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__reasoning_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__reasoning_tokens
+msgid "Reasoning Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__reasoning_tokens_complete
+msgid "Reasoning Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__reasoning_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__reasoning_tokens_known
+msgid "Reasoning Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_price_form
+msgid "Recalculate Missing Rates"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__public_skill_ids
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Referenced Public Skills"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Regenerate"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_api_registry__registration_status__registered
+msgid "Registered"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Registration"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__registration_status
+msgid "Registration Status"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__registry_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_method_wizard__registry_id
+msgid "Registry"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__mapping_ids
+msgid "Related Business Mappings"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+msgid "Related Public Business Mappings"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__remaining_usd_decimal
+msgid "Remaining Usd Decimal"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Remote JSON Schema identifiers are not supported."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Rename Thread"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__request_seq
+msgid "Request Seq"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__trigger__pending
+msgid "Request Started"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__request_started_at
+msgid "Request Started At"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Request incomplete (%(exception_type)s)."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__requested_model
+msgid "Requested Model"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid ""
+"Required. The Runtime sends this configured Model ID as-is and does not "
+"select or switch models automatically."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__resource_refs_json
+msgid "Resource Refs Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__response_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__response_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__response_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__response_ids
+msgid "Response"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__response_count
+msgid "Response Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_snapshot__trigger__response_finalized
+msgid "Response Finalized"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__response_received_at
+msgid "Response Received At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__response_status
+msgid "Response Status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_form
+msgid "Responses"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_list
+msgid "Restore"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_form
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_version_list
+msgid "Restore this version as the current published version?"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Result Delivery"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__result_delivery_mode
+msgid "Result Delivery Mode"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__result_ref
+msgid "Result Ref"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__result_set_id
+msgid "Result Set"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Result delivery mode must be Direct or Dataset."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_result_set_result_ref_unique
+msgid "Result references must be unique."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__result_line_ids
+msgid "Results"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__revision
+msgid "Revision"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__role
+msgid "Role"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__row_count
+msgid "Row Count"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__run_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__run_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__run_id
+msgid "Run"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__run_key
+msgid "Run Key"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__run_record_id
+msgid "Run Record"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__running
+msgid "Running"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Runtime Capabilities"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid ""
+"Saving the Create Skill Draft failed (%(exception_type)s). No incomplete "
+"record was retained."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_set__schema_json
+msgid "Schema Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__scope
+msgid "Scope"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Select Method"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_method_wizard_form
+msgid "Select Trusted Adapter Method"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Select a Model and Method before analyzing its source."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Select a published Public Skill to regenerate"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "Select an Odoo Model before creating a Business API."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Select existing Skill to regenerate"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Send"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget_alert__delivery_status__sent
+msgid "Sent"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__sent_at
+msgid "Sent At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_result_row__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Shared Skills"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__shared_user_ids
+msgid "Shared With"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Skill"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Skill / Version"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Skill associated cost is not additive."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid ""
+"Skill associated spend is non-additive when a task uses multiple Skills."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__skip
+msgid "Skipped"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__snapshot_id
+msgid "Snapshot"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid ""
+"Some Hosted CI calls have no observed container reference; sessions remain "
+"unknown."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Some sessions are unknown"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid ""
+"Some suggested references could not be linked. Review and edit them in the "
+"Skill form."
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_analysis_wizard_form
+msgid "Source Excerpts to be Sent"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__source_path
+msgid "Source Path"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__source_preview
+msgid "Source Preview"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__source_refs_json
+msgid "Source Refs Json"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__source_signature
+msgid "Source Signature"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__source_url
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__source_url
+msgid "Source Url"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__source_version_no
+msgid "Source Version No"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Spend"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Spend Recalculation"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Start date must not be after end date."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__started_at
+msgid "Started At"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__state
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__state
+msgid "State"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__status
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__status
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__status
+msgid "Status"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "Stored on the Odoo server and used only for OpenAI API requests."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_wizard__summary
+msgid "Summary"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Task ID"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__task_kind
+msgid "Task Kind"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__task_status
+msgid "Task Status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Task completed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Task known USD cost"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Task status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Tasks"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Tasks per active user"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__technical_name
+msgid "Technical Name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"The AI draft is incomplete or contains invalid JSON Schema; review the API "
+"manually."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "The Agent request failed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid ""
+"The Agent's known spend has reached this month's budget, so new task "
+"submissions are paused. An administrator can add budget; submissions resume "
+"when the remaining amount is greater than zero."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "The JSON Schema is not valid Draft 2020-12."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "The JSON Schema is not valid JSON."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "The JSON Schema root must be an object."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"The Private Skill Draft was created, but the conversation could not be "
+"refreshed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"The Public Skill Draft was created, but the conversation could not be "
+"refreshed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/create_skill_ui_utils.js:0
+msgid ""
+"The Skill Draft was created, but its form could not be opened. Find it in "
+"the Knowledge Catalog or My Skills."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "The available downloadable files have been retained."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "The available partial text has been retained."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "The conversation check is still incomplete. Try again later."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_access.py:0
+msgid "The current user is not authorized for this Agent capability."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "The file was created and attached to this message."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "The generated Function Name exceeds the supported 64-character limit."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "The initial USD budget cannot be negative."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "The message was found in the conversation; do not send it again."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid ""
+"The model or provider marked the response as reaching its output limit "
+"(%(reason)s)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid "The requested company is not available to this user."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "The response reached the Conversation message limit (%(reason)s)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "The response stopped at a safety output boundary (%(reason)s)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid ""
+"The response was not completed because of content filtering (%(reason)s)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"The selected Model and Method are no longer available from an installed "
+"addon."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"The selected Model and Method must resolve to an installed trusted "
+"_agent_api_* adapter."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid "The selected source is unavailable or outside its provider addon."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"The server reported that Create Skill completed, but no saved Draft was "
+"confirmed. Check My Skills."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid ""
+"The server reported that Create Skill completed, but no saved Draft was "
+"confirmed. Check the Knowledge Catalog."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/business_api_registry_model.py:0
+msgid ""
+"The source analysis request failed. The Registry definition has not been "
+"changed."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "The task is not complete."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "There is no partial text or file result to display."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_api_registry_api_code_unique
+msgid "This Business API Code already exists."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_api_registry_function_name_unique
+msgid "This Business API Function name already exists."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__thread_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__thread_id
+msgid "Thread"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Thread ID"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Thread company is not available to this user."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/wd_agent_action.xml:0
+msgid "Thread name"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Thread name cannot be empty."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Thread name updated."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/controllers/main.py:0
+msgid "Thread not found or not accessible."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__threshold
+msgid "Threshold"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__title_state
+msgid "Title State"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "To (Amsterdam)"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid ""
+"To continue, send 'Continue' in this conversation. It will be submitted as a"
+" new user message to the same Conversation."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__total_tokens
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__total_tokens
+msgid "Total Tokens"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__total_tokens_complete
+msgid "Total Tokens Complete"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__total_tokens_known
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__total_tokens_known
+msgid "Total Tokens Known"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Total:"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_snapshot__trigger
+msgid "Trigger"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_business_api_registry_form
+msgid "Trusted Execution Binding"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid ""
+"Trusted OpenAI-compatible API endpoint. Include the API path expected by the"
+" proxy, commonly /v1. The API key is sent to this address."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_budget__currency__usd
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__currency__usd
+msgid "USD"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "USD rate"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "USD rate must be nonnegative and unit divisor positive."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+msgid ""
+"Unable to load Agent Analytics. Check the current user's data access and "
+"filters."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Unable to load Agent conversations."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Unable to load available Business Skills."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Unable to update the Thread name."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__usage_status__unavailable
+msgid "Unavailable"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unavailable date"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_price__metric__input_uncached
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_cost_line__metric__input_uncached
+msgid "Uncached Input Token"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__unit_divisor_decimal
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__unit_divisor_decimal
+msgid "Unit Divisor Decimal"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__unit_label
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_cost_line__unit_label
+msgid "Unit Label"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/pricing.py:0
+msgid "Unit divisor"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/aubm_dashboard.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_usage_run__task_status__unknown
+msgid "Unknown"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unknown model"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unknown status"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__perm_unlink
+msgid "Unlink"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unsupported Analytics metric or grouping."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unsupported Task status filter."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "Unsupported Usage status filter."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_result__status__update
+msgid "Update"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_knowledge_transfer_wizard__state__upload
+msgid "Upload"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_usage_run_form
+msgid "Usage"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_analysis_wizard__usage_instructions
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_api_registry__usage_instructions
+msgid "Usage Instructions"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_message__usage_json
+msgid "Usage Json"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Usage List"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_response__usage_received
+msgid "Usage Received"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.constraint,message:wd_agent.constraint_wd_agent_usage_run_usage_run_id_unique
+msgid "Usage Run IDs must be unique."
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__usage_status
+msgid "Usage Status"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "Usage status"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_api_method_wizard_form
+msgid "Use Method"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget__user_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_budget_alert__user_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_thread__user_id
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_usage_run__user_id
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_message__role__user
+msgid "User"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields.selection,name:wd_agent.selection__wd_agent_thread__title_state__manual
+msgid "User maintained"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__valid_from
+msgid "Valid From"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_price__valid_to
+msgid "Valid To"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_transfer_form
+msgid "Validate and Preview"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__version_ids
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__version_id
+msgid "Version"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__left_version_id
+msgid "Version A"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_compare__right_version_id
+msgid "Version B"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__version_no
+msgid "Version No"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.view_wd_agent_knowledge_document_form
+msgid "Versions"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model,name:wd_agent.model_ir_ui_view
+msgid "View"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_document__visibility
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_version__document_visibility
+msgid "Visibility"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_knowledge_transfer_result__wizard_id
+msgid "Wizard"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/js/wd_agent_action.js:0
+msgid "Working…"
+msgstr ""
+
+#. module: wd_agent
+#: model:ir.model.fields,field_description:wd_agent.field_wd_agent_access__perm_write
+msgid "Write"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/budget.py:0
+msgid ""
+"Your known BeeSmart Agent spend has reached %(threshold)s%% of this month's "
+"budget (%(spent)s / %(limit)s USD)."
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "end"
+msgstr ""
+
+#. module: wd_agent
+#: model_terms:ir.ui.view,arch_db:wd_agent.res_config_settings_view_form_wd_agent
+msgid "https://api.openai.com/v1"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/agent_runtime.py:0
+msgid "no reason provided"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "pending ·"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "rate missing"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid ""
+"seconds\n"
+"                            · n="
+msgstr ""
+
+#. module: wd_agent
+#. odoo-python
+#: code:addons/wd_agent/models/analytics.py:0
+msgid "start"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "· Europe/Amsterdam · USD"
+msgstr ""
+
+#. module: wd_agent
+#. odoo-javascript
+#: code:addons/wd_agent/static/src/xml/aubm_dashboard.xml:0
+msgid "· amounts retain full decimal precision"
+msgstr ""

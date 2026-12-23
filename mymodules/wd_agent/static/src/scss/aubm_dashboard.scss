@@ -1,0 +1,104 @@
+.o_wd_aubm_dashboard {
+    min-height: 100%;
+    padding: 1.5rem clamp(1rem, 3vw, 3rem);
+    color: #192332;
+    background: #f5f7fa;
+
+    .o_wd_aubm_header,
+    .o_wd_aubm_chart_card > header,
+    .o_wd_aubm_chart_card > footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .o_wd_aubm_header h1 { margin: 0; font-size: 1.55rem; }
+    .o_wd_aubm_scope { color: #64748b; }
+    .o_wd_aubm_header_buttons,
+    .o_wd_aubm_chart_controls { display: flex; gap: .5rem; align-items: center; }
+
+    .o_wd_aubm_tabs {
+        display: flex;
+        gap: .4rem;
+        margin: 1.25rem 0;
+        border-bottom: 1px solid #dbe2eb;
+
+        button {
+            border: 0;
+            border-bottom: 2px solid transparent;
+            padding: .6rem .9rem;
+            color: #536276;
+            background: transparent;
+        }
+        button.active { color: #176b87; border-bottom-color: #176b87; font-weight: 600; }
+    }
+
+    .o_wd_aubm_filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: .8rem;
+        align-items: end;
+        padding: 1rem;
+        border: 1px solid #e1e7ef;
+        border-radius: .6rem;
+        background: #fff;
+
+        label { display: grid; gap: .3rem; color: #64748b; font-size: .78rem; }
+        input, select { min-width: 0; width: 100%; color: #192332; }
+    }
+
+    .o_wd_aubm_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: .8rem;
+        margin: 1rem 0;
+
+        article, .o_wd_aubm_summary_card, .o_wd_aubm_chart_card, .o_wd_aubm_status_card {
+            border: 1px solid #e1e7ef;
+            border-radius: .6rem;
+            background: #fff;
+            box-shadow: 0 1px 2px #1c2b3a0a;
+        }
+        article { display: grid; gap: .3rem; padding: .9rem; }
+        article > span, article small { color: #64748b; font-size: .78rem; }
+        article strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+    }
+
+    .o_wd_aubm_summary_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: .8rem;
+        margin-bottom: .8rem;
+    }
+
+    .o_wd_aubm_summary_card, .o_wd_aubm_chart_card, .o_wd_aubm_status_card { padding: 1rem; }
+    .o_wd_aubm_summary_card h2, .o_wd_aubm_chart_card h2, .o_wd_aubm_status_card h2 {
+        margin: 0 0 .65rem;
+        font-size: 1rem;
+    }
+    .o_wd_aubm_money { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .o_wd_aubm_summary_card p { margin: .4rem 0; color: #64748b; font-size: .83rem; }
+    .o_wd_aubm_state { display: inline-flex; margin-top: .45rem; padding: .2rem .55rem; border-radius: 2rem; font-size: .75rem; }
+    .o_wd_aubm_state.complete { color: #176246; background: #e5f5ec; }
+    .o_wd_aubm_state.partial { color: #8a5012; background: #fff1d6; }
+    .o_wd_aubm_chart_card { margin-bottom: .8rem; }
+    .o_wd_aubm_bars { display: grid; gap: .55rem; margin: 1rem 0; }
+    .o_wd_aubm_bar_row { display: grid; grid-template-columns: minmax(100px, 1fr) 3fr minmax(90px, auto); gap: .75rem; align-items: center; }
+    .o_wd_aubm_bar_label { overflow: hidden; color: #536276; text-overflow: ellipsis; white-space: nowrap; }
+    .o_wd_aubm_bar_track { height: .65rem; overflow: hidden; border-radius: 1rem; background: #e9eef4; }
+    .o_wd_aubm_bar { height: 100%; border-radius: inherit; background: #2386a5; }
+    .o_wd_aubm_bar_row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .o_wd_aubm_chart_note { margin: .75rem 0 0; color: #8a5012; font-size: .82rem; }
+    .o_wd_aubm_empty, .o_wd_aubm_loading { padding: 1.5rem; color: #64748b; text-align: center; }
+    .o_wd_aubm_chart_card footer { padding-top: .7rem; border-top: 1px solid #e8edf3; color: #64748b; font-size: .82rem; }
+    .o_wd_aubm_status_rows { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .o_wd_aubm_status_rows span { padding: .35rem .6rem; border-radius: .35rem; background: #f1f5f9; }
+
+    @media (max-width: 700px) {
+        .o_wd_aubm_header, .o_wd_aubm_chart_card > header { align-items: flex-start; flex-direction: column; }
+        .o_wd_aubm_header_buttons, .o_wd_aubm_chart_controls { flex-wrap: wrap; }
+        .o_wd_aubm_bar_row { grid-template-columns: 1fr auto; }
+        .o_wd_aubm_bar_track { grid-column: 1 / -1; grid-row: 2; }
+    }
+}

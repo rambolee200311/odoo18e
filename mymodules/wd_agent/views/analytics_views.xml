@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 用户身份和公司范围由服务端约束；系统级筛选字段只对管理员显示。 -->
+    <record id="view_wd_agent_usage_run_list" model="ir.ui.view">
+        <field name="name">wd.agent.usage.run.list</field>
+        <field name="model">wd.agent.usage.run</field>
+        <field name="arch" type="xml">
+            <list string="Agent Usage Runs" create="0" edit="0" delete="0">
+                <field name="started_at"/>
+                <field name="user_id" groups="base.group_system"/>
+                <field name="company_id" groups="base.group_system"/>
+                <field name="thread_id"/>
+                <field name="run_id"/>
+                <field name="task_kind"/>
+                <field name="model_id"/>
+                <field name="task_status"/>
+                <field name="usage_status"/>
+                <field name="elapsed_ms"/>
+                <field name="response_count"/>
+                <field name="input_tokens" sum="Input Tokens"/>
+                <field name="cached_input_tokens" sum="Cached Input Tokens"/>
+                <field name="output_tokens" sum="Output Tokens"/>
+                <field name="function_call_count" sum="Function Calls"/>
+                <field name="hosted_ci_call_count" sum="Hosted CI Calls"/>
+                <field name="hosted_ci_session_count" sum="Hosted CI Sessions"/>
+                <field name="cost_status"/>
+                <field name="cost_known_subtotal_usd_decimal" string="Exact Known USD"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_usage_run_graph" model="ir.ui.view">
+        <field name="name">wd.agent.usage.run.graph</field>
+        <field name="model">wd.agent.usage.run</field>
+        <field name="arch" type="xml">
+            <graph string="Agent Usage" type="bar">
+                <field name="started_at" type="row" interval="day"/>
+                <field name="cost_known_subtotal_usd" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_usage_run_pivot" model="ir.ui.view">
+        <field name="name">wd.agent.usage.run.pivot</field>
+        <field name="model">wd.agent.usage.run</field>
+        <field name="arch" type="xml">
+            <pivot string="Agent Usage Pivot">
+                <field name="started_at" type="row" interval="month"/>
+                <field name="model_id" type="col"/>
+                <field name="response_count" type="measure"/>
+                <field name="input_tokens" type="measure"/>
+                <field name="cached_input_tokens" type="measure"/>
+                <field name="output_tokens" type="measure"/>
+                <field name="function_call_count" type="measure"/>
+                <field name="hosted_ci_session_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_usage_run_form" model="ir.ui.view">
+        <field name="name">wd.agent.usage.run.form</field>
+        <field name="model">wd.agent.usage.run</field>
+        <field name="arch" type="xml">
+            <form string="Agent Usage Run" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id" groups="base.group_system"/>
+                            <field name="company_id" groups="base.group_system"/>
+                            <field name="thread_id"/>
+                            <field name="message_id" groups="base.group_system"/>
+                            <field name="task_kind"/>
+                        </group>
+                        <group>
+                            <field name="started_at"/>
+                            <field name="ended_at"/>
+                            <field name="elapsed_ms"/>
+                            <field name="task_status"/>
+                            <field name="usage_status"/>
+                            <field name="elapsed_ms"/>
+                            <field name="function_call_elapsed_ms"/>
+                            <field name="cost_status"/>
+                        </group>
+                    </group>
+                    <group string="Usage">
+                        <field name="configured_model"/>
+                        <field name="model_id"/>
+                        <field name="response_count"/>
+                        <field name="input_tokens"/>
+                        <field name="cached_input_tokens"/>
+                        <field name="output_tokens"/>
+                        <field name="function_call_count"/>
+                        <field name="hosted_ci_call_count"/>
+                        <field name="hosted_ci_session_count"/>
+                    </group>
+                    <group string="Local Estimate">
+                        <field name="cost_known_subtotal_usd_decimal"/>
+                        <field name="knowledge_manifest_sha256" groups="base.group_system"/>
+                    </group>
+                    <notebook>
+                        <page string="Responses">
+                            <field name="response_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="request_seq"/>
+                                    <field name="request_started_at"/>
+                                    <field name="response_received_at"/>
+                                    <field name="model_id"/>
+                                    <field name="response_id"/>
+                                    <field name="response_status"/>
+                                    <field name="usage_received"/>
+                                    <field name="elapsed_ms"/>
+                                    <field name="latest_cost_snapshot_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_usage_runs" model="ir.actions.act_window">
+        <field name="name">Agent Usage</field>
+        <field name="res_model">wd.agent.usage.run</field>
+        <field name="view_mode">list,graph,pivot,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_wd_agent_usage_run_list')}), (0, 0, {'view_mode': 'graph', 'view_id': ref('view_wd_agent_usage_run_graph')}), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_wd_agent_usage_run_pivot')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_wd_agent_usage_run_form')})]"/>
+        <field name="context">{'search_default_started_at': 1}</field>
+    </record>
+
+    <record id="view_wd_agent_usage_response_list" model="ir.ui.view">
+        <field name="name">wd.agent.usage.response.list</field>
+        <field name="model">wd.agent.usage.response</field>
+        <field name="arch" type="xml">
+            <list string="Agent Responses" create="0" edit="0" delete="0">
+                <field name="request_started_at"/>
+                <field name="run_record_id"/>
+                <field name="request_seq"/>
+                <field name="requested_model"/>
+                <field name="model_id"/>
+                <field name="response_id"/>
+                <field name="response_status"/>
+                <field name="usage_received"/>
+                <field name="input_tokens"/>
+                <field name="cached_input_tokens"/>
+                <field name="output_tokens"/>
+                <field name="function_call_count"/>
+                <field name="hosted_ci_call_count"/>
+                <field name="elapsed_ms"/>
+                <field name="latest_cost_snapshot_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_usage_responses" model="ir.actions.act_window">
+        <field name="name">Agent Responses</field>
+        <field name="res_model">wd.agent.usage.response</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_wd_agent_usage_response_list"/>
+    </record>
+
+    <record id="view_wd_agent_budget_list" model="ir.ui.view">
+        <field name="name">wd.agent.budget.list</field>
+        <field name="model">wd.agent.budget</field>
+        <field name="arch" type="xml">
+            <list string="Agent Monthly Budgets" create="1" edit="0" delete="0">
+                <field name="period_start"/>
+                <field name="user_id" groups="base.group_system"/>
+                <field name="company_id" groups="base.group_system"/>
+                <field name="currency"/>
+                <field name="initial_limit_usd_decimal"/>
+                <field name="current_limit_usd_decimal"/>
+                <field name="known_consumed_usd_decimal"/>
+                <field name="remaining_usd_decimal"/>
+                <field name="cost_status"/>
+                <field name="pending_item_count"/>
+                <field name="rate_missing_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_budget_form" model="ir.ui.view">
+        <field name="name">wd.agent.budget.form</field>
+        <field name="model">wd.agent.budget</field>
+        <field name="arch" type="xml">
+            <form string="Agent Monthly Budget" create="1" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id" groups="base.group_system" readonly="id"/>
+                            <field name="company_id" groups="base.group_system" readonly="id"/>
+                            <field name="period_start" readonly="id"/>
+                            <field name="currency" readonly="1"/>
+                            <field name="initial_limit_usd_decimal" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="current_limit_usd_decimal" readonly="1"/>
+                            <field name="known_consumed_usd_decimal" readonly="1"/>
+                            <field name="remaining_usd_decimal" readonly="1"/>
+                            <field name="cost_status" readonly="1"/>
+                            <field name="pending_item_count" readonly="1"/>
+                            <field name="rate_missing_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Budget Adjustments" groups="base.group_system">
+                        <field name="adjustment_ids" readonly="0">
+                            <list create="1" edit="0" delete="0">
+                                <field name="created_at"/>
+                                <field name="actor_id"/>
+                                <field name="delta_usd_decimal"/>
+                                <field name="reason"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Budget Alerts">
+                        <field name="alert_ids" readonly="1">
+                            <list create="0" edit="0" delete="0">
+                                <field name="threshold"/>
+                                <field name="created_at"/>
+                                <field name="delivery_status"/>
+                                <field name="sent_at"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_budgets" model="ir.actions.act_window">
+        <field name="name">Monthly Budgets</field>
+        <field name="res_model">wd.agent.budget</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_wd_agent_budget_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_wd_agent_budget_form')})]"/>
+    </record>
+
+    <record id="view_wd_agent_budget_adjustment_list" model="ir.ui.view">
+        <field name="name">wd.agent.budget.adjustment.list</field>
+        <field name="model">wd.agent.budget.adjustment</field>
+        <field name="arch" type="xml">
+            <list string="Budget Adjustment History" create="0" edit="0" delete="0">
+                <field name="created_at"/>
+                <field name="budget_id"/>
+                <field name="actor_id"/>
+                <field name="delta_usd_decimal"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_budget_adjustments" model="ir.actions.act_window">
+        <field name="name">Budget Adjustment History</field>
+        <field name="res_model">wd.agent.budget.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_wd_agent_budget_adjustment_list"/>
+    </record>
+
+    <record id="view_wd_agent_budget_alert_list" model="ir.ui.view">
+        <field name="name">wd.agent.budget.alert.list</field>
+        <field name="model">wd.agent.budget.alert</field>
+        <field name="arch" type="xml">
+            <list string="Budget Notifications" create="0" edit="0" delete="0">
+                <field name="created_at"/>
+                <field name="budget_id"/>
+                <field name="threshold"/>
+                <field name="message"/>
+                <field name="delivery_status"/>
+                <field name="sent_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_analytics" model="ir.actions.client">
+        <field name="name">BeeSmart Agent Analytics</field>
+        <field name="tag">wd_agent.analytics</field>
+    </record>
+
+    <menuitem id="menu_wd_agent_analytics" name="Analytics" parent="menu_wd_agent_root"
+              action="action_wd_agent_analytics" sequence="20" groups="base.group_user"/>
+    <menuitem id="menu_wd_agent_budget" name="Monthly Budgets" parent="menu_wd_agent_root"
+              action="action_wd_agent_budgets" sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_wd_agent_budget_adjustments" name="Budget Adjustments" parent="menu_wd_agent_root"
+              action="action_wd_agent_budget_adjustments" sequence="91" groups="base.group_system"/>
+</odoo>

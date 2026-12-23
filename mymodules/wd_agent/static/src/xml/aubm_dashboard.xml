@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- 所有指标由当前用户可见范围内的 Analytics 服务计算；此模板只负责呈现与筛选。 -->
+    <t t-name="wd_agent.WdAgentAnalyticsDashboard">
+        <main class="o_wd_aubm_dashboard">
+            <header class="o_wd_aubm_header">
+                <div>
+                    <h1>BeeSmart Agent Analytics</h1>
+                    <span class="o_wd_aubm_scope" t-if="state.dashboard">
+                        <t t-esc="state.dashboard.scope_label"/> · Europe/Amsterdam · USD
+                    </span>
+                </div>
+                <div class="o_wd_aubm_header_buttons">
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.openNative('list')">Usage List</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.openNative('graph')">Native Graph</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.openNative('pivot')">Native Pivot</button>
+                </div>
+            </header>
+
+            <nav class="o_wd_aubm_tabs">
+                <button type="button" t-att-class="activePanel === 'usage' ? 'active' : ''"
+                        t-on-click="() => this.selectPanel('usage')">Usage</button>
+                <button type="button" t-att-class="activePanel === 'spend' ? 'active' : ''"
+                        t-on-click="() => this.selectPanel('spend')">Spend</button>
+                <button type="button" t-on-click="openBudgets">Budgets</button>
+                <button type="button" t-on-click="openAdjustments" t-if="state.dashboard?.is_admin">Budget Adjustments</button>
+            </nav>
+
+            <form class="o_wd_aubm_filters" t-on-submit="applyFilters">
+                <label>
+                    <span>From (Amsterdam)</span>
+                    <input type="date" name="date_from" t-att-value="state.filters.date_from" t-on-input="onFilterInput"/>
+                </label>
+                <label>
+                    <span>To (Amsterdam)</span>
+                    <input type="date" name="date_to" t-att-value="state.filters.date_to" t-on-input="onFilterInput"/>
+                </label>
+                <label t-if="state.dashboard?.is_admin">
+                    <span>User</span>
+                    <select name="user_id" t-att-value="state.filters.user_id" t-on-change="onFilterInput">
+                        <option value="">All users</option>
+                        <option t-foreach="state.dashboard.options.users" t-as="item" t-key="item.id"
+                                t-att-value="item.id"><t t-esc="item.name"/></option>
+                    </select>
+                </label>
+                <label>
+                    <span>Model</span>
+                    <select name="model_id" t-att-value="state.filters.model_id" t-on-change="onFilterInput">
+                        <option value="">All models</option>
+                        <option t-foreach="state.dashboard.options.models" t-as="item" t-key="item"
+                                t-att-value="item"><t t-esc="item"/></option>
+                    </select>
+                </label>
+                <label>
+                    <span>Thread ID</span>
+                    <input type="number" min="1" name="thread_id" t-att-value="state.filters.thread_id" t-on-input="onFilterInput"/>
+                </label>
+                <label>
+                    <span>Task ID</span>
+                    <input type="text" name="run_id" t-att-value="state.filters.run_id" t-on-input="onFilterInput"/>
+                </label>
+                <label>
+                    <span>Task status</span>
+                    <select name="task_status" t-att-value="state.filters.task_status" t-on-change="onFilterInput">
+                        <option value="">All statuses</option>
+                        <option value="running">Running</option>
+                        <option value="completed">Completed</option>
+                        <option value="incomplete">Incomplete</option>
+                        <option value="failed">Failed</option>
+                        <option value="interrupted">Interrupted</option>
+                        <option value="unknown">Unknown</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Usage status</span>
+                    <select name="usage_status" t-att-value="state.filters.usage_status" t-on-change="onFilterInput">
+                        <option value="">All Usage states</option>
+                        <option value="complete">Complete</option>
+                        <option value="partial">Partial</option>
+                        <option value="pending_verification">Pending verification</option>
+                        <option value="unavailable">Unavailable</option>
+                    </select>
+                </label>
+                <label class="o_wd_aubm_skill_filter">
+                    <span>Skill / Version</span>
+                    <select t-on-change="onSkillChange">
+                        <option value="">All Skills</option>
+                        <option t-foreach="state.dashboard?.options.skills || []" t-as="item"
+                                t-key="item.document_id + ':' + item.version_id"
+                                t-att-value="item.document_id + ':' + item.version_id"
+                                t-att-selected="isSkillSelected(item)">
+                            <t t-esc="item.label"/>
+                        </option>
+                    </select>
+                </label>
+                <button type="submit" class="btn btn-primary" t-att-disabled="state.loading">Apply</button>
+            </form>
+
+            <div t-if="state.loading" class="o_wd_aubm_loading">Loading Analytics…</div>
+            <t t-elif="state.dashboard">
+                <section class="o_wd_aubm_kpis">
+                    <article><span>Tasks</span><strong t-esc="state.dashboard.kpis.task_count"/></article>
+                    <article><span>Daily active users in range</span><strong t-esc="state.dashboard.kpis.active_users"/></article>
+                    <article><span>Tasks per active user</span><strong t-esc="displayValue(state.dashboard.kpis.tasks_per_active_user_decimal)"/></article>
+                    <article><span>Responses</span><strong t-esc="state.dashboard.kpis.responses"/></article>
+                    <article><span>Input tokens</span><strong t-esc="state.dashboard.kpis.input_tokens"/>
+                        <small t-esc="`${state.dashboard.kpis.input_tokens_known_responses} responses with known values`"/></article>
+                    <article><span>Cached input</span><strong t-esc="state.dashboard.kpis.cached_input_tokens"/>
+                        <small>Ratio <t t-esc="displayValue(state.dashboard.kpis.cached_input_ratio_decimal)"/></small></article>
+                    <article><span>Output tokens</span><strong t-esc="state.dashboard.kpis.output_tokens"/></article>
+                    <article><span>Function calls</span><strong t-esc="state.dashboard.kpis.function_calls"/></article>
+                    <article><span>Hosted CI calls / sessions</span>
+                        <strong><t t-esc="state.dashboard.kpis.hosted_ci_calls"/> / <t t-esc="state.dashboard.kpis.hosted_ci_sessions"/></strong>
+                        <small t-if="!state.dashboard.kpis.hosted_ci_sessions_complete">Some sessions are unknown</small></article>
+                </section>
+
+                <section class="o_wd_aubm_summary_grid">
+                    <article class="o_wd_aubm_summary_card">
+                        <h2>Local Estimate</h2>
+                        <strong class="o_wd_aubm_money" t-esc="displayAmount(state.dashboard.kpis.known_cost_usd_decimal)"/>
+                        <span t-att-class="state.dashboard.kpis.cost_complete ? 'o_wd_aubm_state complete' : 'o_wd_aubm_state partial'">
+                            <t t-esc="state.dashboard.kpis.cost_complete ? 'Complete' : 'Partial / pending'"/>
+                        </span>
+                        <p><t t-esc="state.dashboard.kpis.pending_items"/> pending · <t t-esc="state.dashboard.kpis.rate_missing_items"/> rate missing</p>
+                        <p>Average complete Task cost: <t t-esc="displayAmount(state.dashboard.kpis.average_complete_task_cost_usd_decimal)"/>
+                            · n=<t t-esc="state.dashboard.kpis.average_complete_task_cost_denominator"/></p>
+                        <p>Average Task time: <t t-esc="displayValue(state.dashboard.kpis.average_task_seconds_decimal)"/> seconds
+                            · n=<t t-esc="state.dashboard.kpis.average_task_seconds_denominator"/></p>
+                    </article>
+                    <article class="o_wd_aubm_summary_card" id="o_wd_aubm_budget_summary">
+                        <h2>Current Month Budget</h2>
+                        <t t-if="state.dashboard.budget.configured">
+                            <strong class="o_wd_aubm_money" t-esc="displayAmount(state.dashboard.budget.remaining_usd_decimal)"/>
+                            <p>Limit <t t-esc="displayAmount(state.dashboard.budget.limit_usd_decimal)"/></p>
+                            <p>Known consumed <t t-esc="displayAmount(state.dashboard.budget.known_consumed_usd_decimal)"/></p>
+                            <p><t t-esc="state.dashboard.budget.pending_items"/> pending · <t t-esc="state.dashboard.budget.rate_missing_items"/> rate missing</p>
+                            <span t-att-class="isPositiveDecimal(state.dashboard.budget.remaining_usd_decimal) ? 'o_wd_aubm_state complete' : 'o_wd_aubm_state partial'">
+                                <t t-esc="isPositiveDecimal(state.dashboard.budget.remaining_usd_decimal) ? 'Available' : 'New task submissions paused'"/>
+                            </span>
+                        </t>
+                        <t t-else="">
+                            <strong class="o_wd_aubm_money">No budget configured</strong>
+                            <p>Consumption is not limited for users without a monthly budget.</p>
+                        </t>
+                        <button type="button" class="btn btn-link" t-on-click="openBudgets">Open budget records</button>
+                    </article>
+                </section>
+
+                <section class="o_wd_aubm_chart_card">
+                    <header>
+                        <div><h2>Analytics</h2><small><t t-esc="state.dashboard.scope_label"/> · amounts retain full decimal precision</small></div>
+                        <div class="o_wd_aubm_chart_controls">
+                            <label>Metric
+                                <select t-att-value="state.filters.metric" t-on-change="onMetricChange">
+                                    <option value="spend">Known spend (USD)</option>
+                                    <option value="responses">Responses</option>
+                                    <option value="input_tokens">Input tokens</option>
+                                    <option value="cached_input_tokens">Cached input tokens</option>
+                                    <option value="output_tokens">Output tokens</option>
+                                    <option value="function_calls">Function calls</option>
+                                    <option value="hosted_ci_sessions">Hosted CI sessions</option>
+                                    <option value="active_users">Daily active users</option>
+                                </select>
+                            </label>
+                            <label>Group by
+                                <select t-att-value="state.filters.group_by" t-on-change="onGroupChange"
+                                        t-att-disabled="state.filters.metric === 'active_users'">
+                                    <option value="day">Day</option>
+                                    <option value="model">Model</option>
+                                    <option value="user" t-if="state.dashboard.is_admin">User</option>
+                                    <option value="status">Task status</option>
+                                    <option value="skill">Skill</option>
+                                </select>
+                            </label>
+                        </div>
+                    </header>
+                    <p class="o_wd_aubm_chart_note" t-if="state.dashboard.chart.note" t-esc="state.dashboard.chart.note"/>
+                    <div t-if="state.dashboard.chart.groups.length" class="o_wd_aubm_bars">
+                        <div t-foreach="state.dashboard.chart.groups" t-as="group" t-key="group.key" class="o_wd_aubm_bar_row">
+                            <span class="o_wd_aubm_bar_label" t-esc="group.key"/>
+                            <div class="o_wd_aubm_bar_track"><div class="o_wd_aubm_bar" t-att-style="`width: ${barWidth(group)}%`"/></div>
+                            <strong t-esc="state.dashboard.chart.metric === 'spend' ? displayAmount(group.value) : group.value"/>
+                        </div>
+                    </div>
+                    <div t-else="" class="o_wd_aubm_empty">No records for these filters.</div>
+                    <footer>
+                        <span>Total: <strong t-esc="state.dashboard.chart.metric === 'spend' ? displayAmount(state.dashboard.chart.total) : state.dashboard.chart.total"/></span>
+                        <span t-if="state.dashboard.chart.group_by === 'skill' &amp;&amp; state.dashboard.chart.metric === 'spend'">Skill associated cost is not additive.</span>
+                    </footer>
+                </section>
+
+                <section class="o_wd_aubm_status_card">
+                    <h2>Task status</h2>
+                    <div t-if="taskStatusRows.length" class="o_wd_aubm_status_rows">
+                        <span t-foreach="taskStatusRows" t-as="row" t-key="row.status">
+                            <b t-esc="statusLabel(row.status)"/> <t t-esc="row.count"/>
+                        </span>
+                    </div>
+                    <p t-else="">No tasks in the selected range.</p>
+                </section>
+            </t>
+        </main>
+    </t>
+</templates>

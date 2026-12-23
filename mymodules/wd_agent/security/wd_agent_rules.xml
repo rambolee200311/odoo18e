@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 管理界面分组只控制入口可见性；实际读写范围仍由模型 ACL 与这些 Record Rules 服务端强制。 -->
+    <record id="wd_agent_thread_own_rule" model="ir.rule">
+        <field name="name">Agent threads: own threads</field>
+        <field name="model_id" ref="model_wd_agent_thread"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_message_own_rule" model="ir.rule">
+        <field name="name">Agent messages: own threads</field>
+        <field name="model_id" ref="model_wd_agent_message"/>
+        <field name="domain_force">[('thread_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_usage_run_own_rule" model="ir.rule">
+        <field name="name">Agent Usage Runs: own runs</field>
+        <field name="model_id" ref="model_wd_agent_usage_run"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_usage_run_admin_rule" model="ir.rule">
+        <field name="name">Agent Usage Runs: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_usage_run"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_usage_response_own_rule" model="ir.rule">
+        <field name="name">Agent Usage Responses: own runs</field>
+        <field name="model_id" ref="model_wd_agent_usage_response"/>
+        <field name="domain_force">[('run_record_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_usage_response_admin_rule" model="ir.rule">
+        <field name="name">Agent Usage Responses: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_usage_response"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_usage_cost_snapshot_own_rule" model="ir.rule">
+        <field name="name">Agent Usage cost snapshots: own Responses</field>
+        <field name="model_id" ref="model_wd_agent_usage_cost_snapshot"/>
+        <field name="domain_force">[('response_id.run_record_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_usage_cost_snapshot_admin_rule" model="ir.rule">
+        <field name="name">Agent Usage cost snapshots: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_usage_cost_snapshot"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_usage_cost_line_own_rule" model="ir.rule">
+        <field name="name">Agent Usage cost lines: own Responses</field>
+        <field name="model_id" ref="model_wd_agent_usage_cost_line"/>
+        <field name="domain_force">[('response_id.run_record_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_usage_cost_line_admin_rule" model="ir.rule">
+        <field name="name">Agent Usage cost lines: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_usage_cost_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_budget_own_rule" model="ir.rule">
+        <field name="name">Agent budgets: own budgets</field>
+        <field name="model_id" ref="model_wd_agent_budget"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_budget_admin_rule" model="ir.rule">
+        <field name="name">Agent budgets: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_budget"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_budget_adjustment_own_rule" model="ir.rule">
+        <field name="name">Agent budget adjustments: own budget</field>
+        <field name="model_id" ref="model_wd_agent_budget_adjustment"/>
+        <field name="domain_force">[('budget_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_budget_adjustment_admin_rule" model="ir.rule">
+        <field name="name">Agent budget adjustments: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_budget_adjustment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_budget_alert_own_rule" model="ir.rule">
+        <field name="name">Agent budget alerts: own budget</field>
+        <field name="model_id" ref="model_wd_agent_budget_alert"/>
+        <field name="domain_force">[('budget_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_budget_alert_admin_rule" model="ir.rule">
+        <field name="name">Agent budget alerts: system administrators</field>
+        <field name="model_id" ref="model_wd_agent_budget_alert"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_result_set_own_rule" model="ir.rule">
+        <field name="name">Agent result sets: owner only</field>
+        <field name="model_id" ref="model_wd_agent_result_set"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_result_row_own_rule" model="ir.rule">
+        <field name="name">Agent result rows: owner only</field>
+        <field name="model_id" ref="model_wd_agent_result_row"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_knowledge_document_active_rule" model="ir.rule">
+        <field name="name">Knowledge documents: public, owned or shared active documents</field>
+        <field name="model_id" ref="model_wd_agent_knowledge_document"/>
+        <field name="domain_force">['|', '&amp;', '&amp;', ('visibility', '=', 'public'), ('active', '=', True), ('current_published_version_id', '!=', False), '&amp;', ('visibility', '=', 'private'), '|', ('owner_id', '=', user.id), '&amp;', ('shared_user_ids', 'in', user.id), ('active', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_knowledge_document_admin_rule" model="ir.rule">
+        <field name="name">Knowledge documents: administrator access</field>
+        <field name="model_id" ref="model_wd_agent_knowledge_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="wd_agent_knowledge_version_published_rule" model="ir.rule">
+        <field name="name">Knowledge versions: current published versions of readable documents</field>
+        <field name="model_id" ref="model_wd_agent_knowledge_version"/>
+        <field name="domain_force">[('state', '=', 'published'), ('document_id.active', '=', True), '|', ('document_id.visibility', '=', 'public'), '|', ('document_id.owner_id', '=', user.id), ('document_id.shared_user_ids', 'in', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_knowledge_version_private_owner_rule" model="ir.rule">
+        <field name="name">Knowledge versions: owner can maintain own Private Skill history</field>
+        <field name="model_id" ref="model_wd_agent_knowledge_version"/>
+        <field name="domain_force">[('document_id.visibility', '=', 'private'), ('document_id.owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="wd_agent_knowledge_version_admin_rule" model="ir.rule">
+        <field name="name">Knowledge versions: administrator access</field>
+        <field name="model_id" ref="model_wd_agent_knowledge_version"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+ARG PYTHON_BASE_IMAGE=python:3.11-slim
+FROM ${PYTHON_BASE_IMAGE}
+
+WORKDIR /opt/wd_agent
+COPY local_python_worker.py /opt/wd_agent/local_python_worker.py
+RUN chmod 0444 /opt/wd_agent/local_python_worker.py
+
+USER 65532:65532
+ENTRYPOINT ["python3", "-I", "-B", "-u", "/opt/wd_agent/local_python_worker.py"]

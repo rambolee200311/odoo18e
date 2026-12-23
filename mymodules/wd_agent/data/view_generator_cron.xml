@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- 定时清理仅回收超过 TTL 的临时结果资源，不触碰业务来源记录。 -->
+    <record id="ir_cron_wd_agent_view_cleanup" model="ir.cron">
+        <field name="name">BeeSmart Agent: clean expired result resources</field>
+        <field name="model_id" ref="model_wd_agent_result_set"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_cleanup()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

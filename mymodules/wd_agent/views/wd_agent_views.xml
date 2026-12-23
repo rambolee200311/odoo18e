@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Chat 面向普通内部用户；系统管理菜单在各自 Action 上单独限制。 -->
+    <record id="action_wd_agent" model="ir.actions.client">
+        <field name="name">BeeSmart Agent</field>
+        <field name="tag">wd_agent.main</field>
+    </record>
+    <menuitem id="menu_wd_agent_root" name="BeeSmart Agent" sequence="10" groups="base.group_user"/>
+    <menuitem id="menu_wd_agent_chat" name="Agent Chat" parent="menu_wd_agent_root" action="action_wd_agent" sequence="10" groups="base.group_user"/>
+</odoo>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- 聊天界面展示已持久化的 Thread/Message 状态；SSE 事件只更新当前请求过程。 -->
+    <t t-name="wd_agent.WdAgentAction">
+        <div class="o_wd_agent">
+            <aside class="o_wd_agent_sidebar">
+                <div class="o_wd_agent_sidebar_header">
+                    <strong>BeeSmart Agent</strong>
+                    <button class="btn btn-primary btn-sm" t-on-click="createThread">New</button>
+                </div>
+                <div t-if="contextSnapshot.active_model" class="o_wd_agent_context">
+                    Current record: <t t-esc="contextSnapshot.active_model"/>
+                    <t t-if="contextSnapshot.active_id"> #<t t-esc="contextSnapshot.active_id"/></t>
+                </div>
+                <div t-if="state.loading" class="p-3">Loading…</div>
+                <button t-foreach="state.threads" t-as="thread" t-key="thread.id"
+                        t-att-class="state.activeThreadId === thread.id ? 'o_wd_agent_thread active' : 'o_wd_agent_thread'"
+                        t-on-click="() => this.selectThread(thread.id)">
+                    <span t-esc="thread.name"/>
+                    <span class="o_wd_agent_thread_archive" t-on-click.stop="() => archiveThread(thread.id)" title="Archive">×</span>
+                </button>
+            </aside>
+            <main class="o_wd_agent_main">
+                <header class="o_wd_agent_header">
+                    <div class="o_wd_agent_thread_title">
+                        <t t-if="state.editingThreadName">
+                            <input type="text" class="form-control form-control-sm"
+                                   t-att-value="state.threadNameDraft" t-on-input="onThreadNameInput"
+                                   t-on-keydown="onThreadNameKeydown" aria-label="Thread name"/>
+                            <button type="button" class="btn btn-primary btn-sm" t-on-click="saveThreadName">Save</button>
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                    t-on-click="() => this.state.editingThreadName = false">Cancel</button>
+                        </t>
+                        <t t-else="">
+                            <strong t-esc="activeThreadTitle"/>
+                            <button t-if="activeThread" type="button" class="btn btn-link btn-sm"
+                                    title="Rename Thread" aria-label="Rename Thread" t-on-click="startThreadRename">
+                                <i class="fa fa-pencil"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="o_wd_agent_header_actions">
+                        <button t-if="activeThread" type="button" class="btn btn-secondary btn-sm"
+                                t-on-click="() => this.createSkill('private')" t-att-disabled="state.busy"
+                                title="Create a Private Skill Draft from this Thread">
+                            <i class="fa fa-lightbulb-o me-1"/>Create Skill
+                        </button>
+                        <t t-if="activeThread &amp;&amp; state.canManagePublicSkills">
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    t-on-click="() => this.createSkill('public_draft', false)" t-att-disabled="state.busy"
+                                    title="Create a new Public Skill Draft from this Thread">
+                                <i class="fa fa-book me-1"/>Create Public Draft
+                            </button>
+                            <select class="form-select form-select-sm o_wd_agent_skill_regeneration_select"
+                                    t-model="state.regenerateSkillDocumentId" t-att-disabled="state.busy"
+                                    aria-label="Select a published Public Skill to regenerate">
+                                <option value="">Select existing Skill to regenerate</option>
+                                <option t-foreach="state.publicSkills" t-as="skill" t-key="skill.id"
+                                        t-att-value="skill.id"><t t-esc="skill.name"/></option>
+                            </select>
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                    t-on-click="() => this.createSkill('public_draft', state.regenerateSkillDocumentId)"
+                                    t-att-disabled="state.busy || !state.regenerateSkillDocumentId"
+                                    title="Generate a new Draft based on the selected current Public Skill version">
+                                <i class="fa fa-refresh me-1"/>Regenerate
+                            </button>
+                        </t>
+                        <span t-if="state.busy" class="text-muted">
+                            <t t-esc="operationLabel"/>
+                        </span>
+                    </div>
+                </header>
+                <section class="o_wd_agent_messages">
+                    <article t-foreach="state.messages" t-as="message" t-key="message.id"
+                             t-att-class="message.role === 'user' ? 'o_wd_agent_message user' : 'o_wd_agent_message assistant'">
+                        <div class="o_wd_agent_message_header">
+                            <div class="o_wd_agent_message_role">
+                                <t t-if="message.role === 'user'">
+                                    <img t-if="currentUserAvatarUrl &amp;&amp; !state.userAvatarFailed"
+                                         class="o_wd_agent_avatar" t-att-src="currentUserAvatarUrl"
+                                         t-att-alt="currentUser.name" t-on-error="onUserAvatarError"/>
+                                    <span t-else="" class="o_wd_agent_avatar o_wd_agent_avatar_initials"
+                                          aria-hidden="true" t-esc="currentUserInitials"/>
+                                    <span t-esc="currentUserDisplayName"/>
+                                </t>
+                                <t t-else="">
+                                    <img class="o_wd_agent_avatar"
+                                         src="/wd_agent/static/description/icon.png" alt="BeeSmart Agent"/>
+                                    <span>BeeSmart Agent</span>
+                                </t>
+                            </div>
+                            <div class="o_wd_agent_message_metadata">
+                                <time t-if="message.create_date" t-att-datetime="messageDateTime(message.create_date)"
+                                      t-esc="messageTimestamp(message.create_date)"/>
+                                <span t-if="message.role === 'user' &amp;&amp; message.knowledge_mode">
+                                    Knowledge · <t t-esc="knowledgeModeLabel(message.knowledge_mode)"/>
+                                </span>
+                            </div>
+                        </div>
+                        <div t-if="message.displayBody" class="o_wd_agent_message_body" t-esc="message.displayBody"/>
+                        <div t-if="message.action_url" class="o_wd_agent_attachments">
+                            <a t-att-href="message.action_url" target="_blank" rel="noopener noreferrer">
+                                <i class="fa fa-list"/> Open Odoo List View
+                            </a>
+                        </div>
+                        <AttachmentList t-if="message.attachments.length"
+                                        attachments="message.attachments"
+                                        unlinkAttachment="() => {}"
+                                        imagesHeight="75"
+                                        onlyofficeFormats="state.onlyofficeFormats"/>
+                    </article>
+                    <article t-if="state.busy" class="o_wd_agent_message assistant">
+                        <div class="o_wd_agent_message_role">
+                            <img class="o_wd_agent_avatar" src="/wd_agent/static/description/icon.png"
+                                 alt="BeeSmart Agent"/>
+                            <span>BeeSmart Agent</span>
+                        </div>
+                        <div t-if="state.liveText" class="o_wd_agent_message_body" t-esc="state.liveText"/>
+                        <div t-if="state.toolEvents.length" class="small text-muted">
+                            <span t-esc="state.toolEvents[state.toolEvents.length - 1].name"/> ·
+                            <span t-esc="state.toolEvents[state.toolEvents.length - 1].status"/>
+                        </div>
+                    </article>
+                </section>
+                <div t-if="state.deliveryUnconfirmed" class="alert alert-warning mx-3 mb-2">
+                    <span>Message delivery is not yet confirmed. Check the conversation before deciding whether to retry.</span>
+                    <button type="button" class="btn btn-link btn-sm" t-on-click="confirmDeliveryCheck"
+                            t-att-disabled="state.busy">Check again</button>
+                </div>
+                <form class="o_wd_agent_composer" t-on-submit="sendMessage">
+                    <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
+                              t-on-keydown="onComposerKeydown" t-att-disabled="state.busy" rows="3"/>
+                    <div class="o_wd_agent_knowledge_controls">
+                        <label for="o_wd_agent_knowledge_mode">Business Skills</label>
+                        <select id="o_wd_agent_knowledge_mode" class="form-select form-select-sm"
+                                t-att-value="state.knowledgeMode" t-on-change="onKnowledgeModeChange"
+                                t-att-disabled="state.busy">
+                            <option value="auto">Auto</option>
+                            <option value="manual">Manual</option>
+                            <option value="auto_plus_manual">Auto + Manual</option>
+                            <option value="all">All</option>
+                        </select>
+                        <div t-if="showsManualKnowledgeSelection" class="o_wd_agent_knowledge_choices">
+                            <section t-if="mySkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">My Skills</strong>
+                                <label t-foreach="mySkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
+                            <section t-if="sharedSkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">Shared Skills</strong>
+                                <label t-foreach="sharedSkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
+                            <section t-if="publicSkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">Public Skills</strong>
+                                <label t-foreach="publicSkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
+                            <div t-if="!state.knowledgeDocuments.length" class="text-muted small">
+                                No active published Business Skill is available.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_wd_agent_composer_footer">
+                        <div>
+                            <label class="btn btn-secondary btn-sm">
+                                Attach files <input type="file" multiple="multiple" class="d-none" t-on-change="onFileChange"/>
+                            </label>
+                            <span t-foreach="state.files" t-as="file" t-key="file.name + file.size" class="o_wd_agent_file_chip">
+                                <t t-esc="file.name"/>
+                                <button type="button" class="btn btn-link btn-sm" t-on-click="() => removeFile(file_index)">×</button>
+                            </span>
+                            <small class="o_wd_agent_composer_hint">Enter to send · Shift + Enter for new line</small>
+                        </div>
+                        <button class="btn btn-primary" type="submit"
+                                t-att-disabled="state.busy || state.deliveryUnconfirmed || (!state.text.trim() &amp;&amp; !state.files.length)">Send</button>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </t>
+    <t t-name="wd_agent.FormViewExtension" t-inherit="web.FormView" t-inherit-mode="extension">
+        <xpath expr="//Layout" position="inside">
+            <t t-set-slot="control-panel-always-buttons">
+                <button t-if="showWdAgentButton" type="button" class="btn btn-secondary" t-on-click="openWdAgent">Ask Agent</button>
+            </t>
+        </xpath>
+    </t>
+</templates>
