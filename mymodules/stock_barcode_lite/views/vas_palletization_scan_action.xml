@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_vas_palletization_scan" model="ir.actions.client">
+        <field name="name">Scan to View Palletization</field>
+        <field name="tag">stock_barcode_lite.vas_palletization_scan</field>
+    </record>
+</odoo>

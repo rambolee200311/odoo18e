@@ -1,0 +1,17 @@
+.o_sbl_vas_palletization_scan {
+    .o_sbl_vas_palletization_scan_empty {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 32px 24px;
+        color: #495057;
+        text-align: center;
+    }
+
+    .o_sbl_header_mode {
+        flex-shrink: 0;
+    }
+}
