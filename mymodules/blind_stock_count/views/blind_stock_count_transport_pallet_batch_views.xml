@@ -57,5 +57,5 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_blind_stock_count_transport_pallet_batch" name="Transport Pallet Batches" parent="menu_blind_stock_count_root" action="action_blind_stock_count_transport_pallet_batch" sequence="11" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+    <menuitem id="menu_blind_stock_count_transport_pallet_batch" name="Inventory Review Pallets" parent="menu_blind_stock_count_root" action="action_blind_stock_count_transport_pallet_batch" sequence="11" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
 </odoo>
