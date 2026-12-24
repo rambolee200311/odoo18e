@@ -390,7 +390,8 @@ class BlindStockCountVarianceAllocation(models.Model):
         for rec in self:
             if not rec.package_id:
                 continue
-            if rec.package_id.blind_stock_count_project_id != rec.variance_review_id.project_id:
+            pallet_project = rec.package_id.blind_stock_count_project_id
+            if pallet_project and pallet_project != rec.variance_review_id.project_id:
                 raise ValidationError(_("The allocation pallet must belong to the selected project."))
             quants = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)])
             scoped_products = product_model.sudo().search([("id", "in", quants.mapped("product_id").ids), ("categ_id", "child_of", rec.variance_review_id.work_package_id.category_id.id)])
