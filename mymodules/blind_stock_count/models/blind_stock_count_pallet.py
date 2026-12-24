@@ -33,10 +33,12 @@ class BlindStockCountPallet(models.Model):
                 raise UserError(message % (rec.package_id.display_name, used_pallet.blind_stock_count_id.display_name))
             stock_quants = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)])
             if work_package.inventory_method == "variance_review":
-                if rec.package_id.blind_stock_count_project_id != work_package.project_id:
+                pallet_project = rec.package_id.blind_stock_count_project_id
+                if pallet_project and pallet_project != work_package.project_id:
                     raise UserError(_("Pallet %s does not belong to the selected project.") % rec.package_id.display_name)
-                if stock_quants.filtered(lambda quant: quant.location_id != rec.location_id):
-                    raise UserError(_("Pallet %s has stock outside the current count location.") % rec.package_id.display_name)
+                other_locations = stock_quants.filtered(lambda quant: quant.location_id != rec.location_id).mapped("location_id").sorted("complete_name")
+                if other_locations:
+                    raise UserError(_("Pallet %s has stock in %s, not in current count location %s.") % (rec.package_id.display_name, ", ".join(other_locations.mapped("display_name")), rec.location_id.display_name))
                 scoped_products = self.env["product.product"].sudo().search([("id", "in", stock_quants.mapped("product_id").ids), ("categ_id", "child_of", work_package.category_id.id)])
                 if stock_quants.filtered(lambda quant: quant.product_id not in scoped_products):
                     raise UserError(_("Pallet %s contains stock outside the selected project category.") % rec.package_id.display_name)
