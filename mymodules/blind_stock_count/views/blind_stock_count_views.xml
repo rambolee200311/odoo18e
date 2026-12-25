@@ -243,7 +243,7 @@
                 <field name="date"/>
                 <field name="inventory_method" column_invisible="True"/>
                 <field name="work_package_id" options="{'no_create': True, 'no_open': True}"/>
-                <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="location_id" invisible="comparison_dimension == 'pallet'" options="{'no_create': True, 'no_open': True}"/>
                 <field name="recount_round"/>
                 <field name="recounted_from_id" optional="hide" options="{'no_create': True, 'no_open': True}"/>
                 <field name="is_replaced"/>
@@ -640,23 +640,35 @@
         <field name="name">blind.stock.count.variance.line.list</field>
         <field name="model">blind.stock.count.variance.line</field>
         <field name="arch" type="xml">
-            <list string="Difference Lines" default_group_by="package_id" create="false" delete="false" editable="bottom">
+            <list string="Difference Lines" create="false" delete="false" editable="bottom">
                 <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="location_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                <field name="count_location_id" string="System / Count Location" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                <field name="current_stock_location_id" string="Current Stock Location" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                <field name="is_count_location" column_invisible="True" readonly="1"/>
                 <field name="comparison_dimension" column_invisible="True" readonly="1"/>
                 <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="lot_name" readonly="1"/>
                 <field name="package_id" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
-                <field name="snapshot_quantity" readonly="1"/>
-                <field name="movement_quantity" readonly="1"/>
-                <field name="system_quantity" readonly="1"/>
-                <field name="counted_quantity" readonly="1"/>
-                <field name="difference_quantity" readonly="1"/>
-                <field name="resolution"/>
-                <field name="adjusted_quantity" invisible="resolution != 'manual_adjust'"/>
-                <field name="final_quantity" readonly="1"/>
-                <field name="reason"/>
+                <field name="snapshot_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="Start Stock"/>
+                <field name="movement_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="Movement"/>
+                <field name="system_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="System"/>
+                <field name="observed_quantity" readonly="1" invisible="comparison_dimension != 'pallet' or not is_count_location" sum="Counted at Scan"/>
+                <field name="post_count_movement_quantity" readonly="1" invisible="comparison_dimension != 'pallet' or not is_count_location" sum="Moves After Count"/>
+                <field name="counted_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="Counted"/>
+                <field name="difference_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="Difference"/>
+                <field name="source_quantity" string="Available Source Stock" readonly="1" invisible="comparison_dimension != 'pallet'" sum="Available Source"/>
+                <field name="transfer_available_quantity" readonly="1" invisible="comparison_dimension != 'pallet'"/>
+                <field name="source_candidate_line_ids" column_invisible="True"/>
+                <field name="source_line_id" string="Confirmed Source" domain="[('id', 'in', source_candidate_line_ids)]" invisible="comparison_dimension != 'pallet' or not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                <field name="source_location_id" invisible="comparison_dimension != 'pallet' or not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                <field name="source_package_id" invisible="comparison_dimension != 'pallet' or not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                <field name="transfer_quantity" invisible="comparison_dimension != 'pallet' or not is_count_location"/>
+                <field name="resolution" invisible="comparison_dimension == 'pallet' and not is_count_location"/>
+                <field name="adjusted_quantity" invisible="(comparison_dimension == 'pallet' and not is_count_location) or resolution != 'manual_adjust'"/>
+                <field name="final_quantity" readonly="1" invisible="comparison_dimension == 'pallet' and not is_count_location" sum="Final Quantity"/>
+                <field name="reason" invisible="comparison_dimension == 'pallet' and not is_count_location"/>
             </list>
         </field>
     </record>
@@ -669,19 +681,22 @@
                 <header>
                     <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <button name="action_reject" type="object" string="Reject and Create Recount" class="btn-secondary" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
+                    <button name="action_refresh_variance_balances" type="object" string="Refresh Balances" class="btn-secondary" invisible="state != 'pending_review' or comparison_dimension != 'pallet'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                     <field name="state" widget="statusbar" statusbar_visible="pending_review,approved,rejected,cancel"/>
                 </header>
                 <sheet>
-                       <div class="oe_button_box" name="button_box">
+                    <div class="text-center mb-3">
                         <button name="action_open_count_detail_lines" type="object" string="Open Difference Lines" class="btn-secondary"/>
                     </div>
                     <group>
                         <group>
                             <field name="name" required="1" readonly="1"/>
                             <field name="work_package_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="blind_stock_count_id" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="blind_stock_count_id" required="1" readonly="1" invisible="comparison_dimension == 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="blind_stock_count_ids" widget="many2many_tags" readonly="1" invisible="comparison_dimension != 'pallet'" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="recount_count_id" string="Location to Recount" required="comparison_dimension == 'pallet' and state == 'pending_review'" readonly="state != 'pending_review'" invisible="comparison_dimension != 'pallet' or state != 'pending_review'" domain="[('id', 'in', blind_stock_count_ids)]" options="{'no_create': True, 'no_open': True}"/>
                             <field name="project_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="location_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="location_id" readonly="1" invisible="comparison_dimension == 'pallet'" options="{'no_create': True, 'no_open': True}"/>
                             <field name="comparison_dimension" readonly="1"/>
                         </group>
                         <group>
@@ -696,7 +711,44 @@
                         <page string="Differences">
                             <button name="action_bulk_set_resolution" type="object" string="Keep System for All Differences" context="{'bulk_resolution': 'keep_system'}" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
                             <button name="action_bulk_set_resolution" type="object" string="Keep Count for All Differences" context="{'bulk_resolution': 'keep_count'}" invisible="state != 'pending_review'" groups="blind_stock_count.group_blind_stock_count_administrator,base.group_system"/>
-                            <field name="line_ids" readonly="state != 'pending_review'">
+                            <field name="line_ids" readonly="state != 'pending_review'" invisible="comparison_dimension != 'pallet'">
+                                <list editable="bottom" create="false" delete="false" default_group_by="product_id">
+                                    <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="location_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="comparison_dimension" column_invisible="True" readonly="1"/>
+                                    <field name="is_count_location" column_invisible="True" readonly="1"/>
+                                    <field name="blind_stock_count_id" column_invisible="True" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="count_location_id" string="System / Count Location" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="current_stock_location_id" string="Current Stock Location" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_name" string="SN / Lot" readonly="1"/>
+                                    <field name="package_id" string="Pallet" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="snapshot_quantity" string="Work Package Start Stock" readonly="1" invisible="not is_count_location" sum="Start Stock"/>
+                                    <field name="movement_quantity" string="Moves Since Work Package Start" readonly="1" invisible="not is_count_location" sum="Moves"/>
+                                    <field name="movement_in_quantity" string="Inbound Since Snapshot" readonly="1" invisible="not is_count_location" sum="Inbound Since Snapshot"/>
+                                    <field name="movement_out_quantity" string="Outbound Since Snapshot" readonly="1" invisible="not is_count_location" sum="Outbound Since Snapshot"/>
+                                    <field name="system_quantity" string="System Expected" readonly="1" invisible="not is_count_location" sum="System"/>
+                                    <field name="observed_quantity" string="Counted at Scan" readonly="1" invisible="not is_count_location" sum="Counted at Scan"/>
+                                    <field name="post_count_movement_quantity" string="Moves After Count" readonly="1" invisible="not is_count_location" sum="After Count"/>
+                                    <field name="post_count_in_quantity" string="Inbound After Count" readonly="1" invisible="not is_count_location" sum="Inbound After Count"/>
+                                    <field name="post_count_out_quantity" string="Outbound After Count" readonly="1" invisible="not is_count_location" sum="Outbound After Count"/>
+                                    <field name="counted_quantity" string="Counted Now" readonly="1" invisible="not is_count_location" sum="Counted Now"/>
+                                    <field name="difference_quantity" string="Difference" readonly="1" invisible="not is_count_location" sum="Difference"/>
+                                    <field name="source_quantity" string="Available Source Stock" readonly="1" sum="Available Source"/>
+                                    <field name="transfer_available_quantity" string="Transfer Available" readonly="1"/>
+                                    <field name="source_candidate_line_ids" column_invisible="True"/>
+                                    <field name="source_line_id" string="Confirmed Source" domain="[('id', 'in', source_candidate_line_ids)]" invisible="not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_location_id" string="Source Location" invisible="not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_package_id" string="Source Pallet" invisible="not is_count_location" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="transfer_quantity" invisible="not is_count_location"/>
+                                    <field name="resolution" invisible="not is_count_location"/>
+                                    <field name="adjusted_quantity" invisible="not is_count_location or resolution != 'manual_adjust'"/>
+                                    <field name="final_quantity" string="Approved Final Quantity" readonly="1" invisible="not is_count_location" sum="Final Quantity"/>
+                                    <field name="reason" invisible="not is_count_location"/>
+                                </list>
+                            </field>
+                            <field name="line_ids" readonly="state != 'pending_review'" invisible="comparison_dimension == 'pallet'">
                                 <list editable="bottom" create="false" delete="false" default_group_by="package_id">
                                     <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="location_id" column_invisible="True" readonly="1" options="{'no_create': True, 'no_open': True}"/>
@@ -718,6 +770,36 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Pallet Scan and Movement Details" invisible="comparison_dimension != 'pallet'">
+                            <field name="line_ids" readonly="1">
+                                <list create="false" edit="false" delete="false" default_group_by="product_id">
+                                    <field name="variance_review_id" column_invisible="True" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="comparison_dimension" column_invisible="True" readonly="1"/>
+                                    <field name="is_count_location" column_invisible="True" readonly="1"/>
+                                    <field name="count_location_id" string="System / Count Location" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="current_stock_location_id" string="Current Stock Location" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="product_id" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="lot_name" string="SN / Lot" readonly="1"/>
+                                    <field name="package_id" string="Pallet" readonly="1" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="pallet_scan_start_quantity" string="Pallet Scan Start Snapshot" readonly="1" sum="Scan Start"/>
+                                    <field name="pallet_scan_started_at" string="Scan Started At" readonly="1"/>
+                                    <field name="pallet_scan_end_quantity" string="Pallet Scan End Snapshot" readonly="1" sum="Scan End"/>
+                                    <field name="pallet_scan_ended_at" string="Scan Ended At" readonly="1"/>
+                                    <field name="pallet_scan_in_quantity" string="Inbound During Scan" readonly="1" sum="During Scan In"/>
+                                    <field name="pallet_scan_out_quantity" string="Outbound During Scan" readonly="1" sum="During Scan Out"/>
+                                    <field name="pallet_after_scan_in_quantity" string="Inbound After Scan" readonly="1" sum="After Scan In"/>
+                                    <field name="pallet_after_scan_out_quantity" string="Outbound After Scan" readonly="1" sum="After Scan Out"/>
+                                    <field name="snapshot_quantity" string="Work Package Start Stock" readonly="1" invisible="not is_count_location" sum="Start Stock"/>
+                                    <field name="movement_quantity" string="Moves Since Work Package Start" readonly="1" invisible="not is_count_location" sum="Moves"/>
+                                    <field name="system_quantity" string="System Expected" readonly="1" invisible="not is_count_location" sum="System"/>
+                                    <field name="observed_quantity" string="Counted at Scan" readonly="1" invisible="not is_count_location" sum="Counted at Scan"/>
+                                    <field name="post_count_movement_quantity" string="Moves After Count" readonly="1" invisible="not is_count_location" sum="After Count"/>
+                                    <field name="counted_quantity" string="Counted Now" readonly="1" invisible="not is_count_location" sum="Counted Now"/>
+                                    <field name="difference_quantity" string="Difference" readonly="1" invisible="not is_count_location" sum="Difference"/>
+                                    <field name="source_quantity" string="Available Source Stock" readonly="1" sum="Available Source"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Product Total Allocations" invisible="comparison_dimension != 'product'">
                             <field name="allocation_ids" readonly="state != 'pending_review'">
                                 <list editable="bottom">
@@ -732,14 +814,18 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Posted Inventory Adjustments">
+                        <page string="Posted Inventory Operations">
                             <field name="adjustment_ids" readonly="1">
                                 <list create="false" edit="false" delete="false">
+                                    <field name="operation_type"/>
                                     <field name="variance_line_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_location_id" invisible="operation_type != 'internal_transfer'" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="source_package_id" invisible="operation_type != 'internal_transfer'" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="location_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="lot_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="package_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="stock_picking_id" invisible="not stock_picking_id" options="{'no_create': True, 'no_open': True}"/>
                                     <field name="quantity"/>
                                     <field name="target_quantity"/>
                                     <button name="action_open_inventory_moves" type="object" string="Open Inventory Moves" class="btn-secondary"/>

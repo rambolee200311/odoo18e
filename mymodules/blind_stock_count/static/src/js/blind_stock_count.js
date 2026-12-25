@@ -595,7 +595,12 @@ export class BlindStockCountScan extends Component {
         if (!this.state.count || this.state.count.state === "done") {
             return;
         }
-        const result = await this.call("action_done", [[this.state.count.id]]);
+        const hasCountedLines = (this.state.pallets || []).some((pallet) => (pallet.product_lines || []).length) || (this.state.looseLines || []).length;
+        const confirmEmpty = this.state.count.inventory_method === "variance_review" && this.state.count.comparison_dimension === "pallet" && !hasCountedLines;
+        if (confirmEmpty && !window.confirm(_t("No products are recorded. Confirm that you fully checked this location and it is empty?"))) {
+            return;
+        }
+        const result = await this.call("action_done", [[this.state.count.id], confirmEmpty]);
         if (result) {
             this.state.count = null;
             this.state.locationVerified = false;
