@@ -37,6 +37,7 @@ class OperationOrderClearance(models.Model):
     eu_eori_no = fields.Char(string="EORI No", related="waybill_id.consignee.eu_eori_no", store=True, readonly=True)
     vat_tax_no = fields.Char(string="VAT No", related="waybill_id.consignee.vat", store=True, readonly=True)
     clearance_receipt_no = fields.Char(string="Customs Clearance Receipt No.", index=True, copy=False, tracking=True)
+    reference = fields.Char(string="Reference", copy=False)
 
     customs_declaration_datetime = fields.Datetime(string="Customs Declaration Date",default=fields.Datetime.now, tracking=True)
 
@@ -744,7 +745,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
         [("draft", "Draft"), ("paying", "Paying"), ("paid", "Paid")],
         string="Payment State", default="draft", required=True, index=True)
     vendor_invoice_num = fields.Char(string="Vendor Invoice No")
-    reference = fields.Char(string="Reference")
+    reference = fields.Char(string="Reference", default=lambda self: self.env["operation.order.clearance"].sudo().browse(self.env.context.get("default_clearance_id")).reference or False)
     vendor_invoice_attachment_ids = fields.Many2many(
         "ir.attachment", "clearance_invoice_vendor_attachment_rel",
         "invoice_line_id", "attachment_id",

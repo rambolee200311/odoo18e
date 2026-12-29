@@ -71,6 +71,7 @@
                             <!--                            <field name="eu_eori_no" readonly="1"/>-->
                             <!--                            <field name="vat_tax_no" readonly="1"/>-->
                             <field name="clearance_receipt_no" readonly="state == 'close'"/>
+                            <field name="reference" readonly="state == 'close'" invisible="not is_bonded_clearance"/>
                             <!--                            <field name="customs_declaration_datetime"-->
                             <!--                                   readonly="state in ('clearancing','clearanced','close')"/>-->
 
