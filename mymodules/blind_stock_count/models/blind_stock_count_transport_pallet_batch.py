@@ -33,7 +33,7 @@ class BlindStockCountTransportPalletBatch(models.Model):
                 sequence_number = sequence_model.next_by_code("blind.stock.count.transport.pallet")
                 if not sequence_number:
                     raise UserError(_("Transport pallet sequence is not configured."))
-                pallet_name = "%s-%s-%s" % (rec.project_id.name, fields.Date.context_today(rec).year, sequence_number)
+                pallet_name = "%s-blind-%s-%s" % (rec.project_id.name, fields.Date.context_today(rec).year, sequence_number)
                 pallet_values.append({"name": pallet_name, "package_use": "disposable", "blind_stock_count_generation_type": "batch_generated", "blind_stock_count_transport_pallet_batch_id": rec.id})
             package_model.create(pallet_values)
         return records

@@ -15,6 +15,16 @@ class BlindStockCount(models.Model):
             active_count = self.sudo().search([("id", "=", rec.id), ("state", "=", "counting")], limit=1)
             if not active_count:
                 raise UserError(_("A pallet can only be scanned during an active blind stock count."))
+            package = self.env["stock.quant.package"].sudo().browse(package.id)
+            if rec.work_package_id.inventory_method == "variance_review":
+                self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", [8342, package.id])
+                package_project = package.blind_stock_count_project_id
+                if package_project and package_project != rec.work_package_id.project_id:
+                    raise UserError(_("Pallet %s belongs to another project.") % package.display_name)
+                foreign_claim = pallet_model.sudo().search([("package_id", "=", package.id), ("blind_stock_count_id.work_package_id.project_id", "!=", False), ("blind_stock_count_id.work_package_id.project_id", "!=", rec.work_package_id.project_id.id)], limit=1)
+                if foreign_claim:
+                    foreign_project = foreign_claim.blind_stock_count_id.work_package_id.project_id
+                    raise UserError(_("Pallet %s is already associated with project %s.") % (package.display_name, foreign_project.display_name))
             pallet = pallet_model.sudo().search([("blind_stock_count_id", "=", rec.id), ("package_id", "=", package.id)], limit=1)
             pallet = pallet_model.browse(pallet.id) if pallet else pallet_model.create({"blind_stock_count_id": rec.id, "package_id": package.id})
             if rec.work_package_id.inventory_method == "variance_review":
@@ -61,29 +71,33 @@ class BlindStockCountPallet(models.Model):
         for rec in self:
             if not rec.blind_stock_count_id or not rec.package_id:
                 continue
+            package = rec.package_id.sudo()
+            self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", [8342, package.id])
             work_package = rec.blind_stock_count_id.work_package_id
-            used_pallet_domain = [("package_id", "=", rec.package_id.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "in", ["draft", "counting"])] if work_package.inventory_method == "variance_review" else [("package_id", "=", rec.package_id.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "!=", "cancel")]
+            used_pallet_domain = [("package_id", "=", package.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "in", ["draft", "counting"])] if work_package.inventory_method == "variance_review" else [("package_id", "=", package.id), ("blind_stock_count_id", "!=", rec.blind_stock_count_id.id), ("blind_stock_count_id.state", "!=", "cancel")]
             used_pallet = pallet_model.sudo().search(used_pallet_domain, limit=1)
             if used_pallet:
                 message = _("Pallet %s is already recorded on active blind stock count %s.") if work_package.inventory_method == "variance_review" else _("Pallet %s is already recorded on blind stock count %s.")
-                raise UserError(message % (rec.package_id.display_name, used_pallet.blind_stock_count_id.display_name))
-            stock_quants = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)])
+                raise UserError(message % (package.display_name, used_pallet.blind_stock_count_id.display_name))
+            stock_quants = quant_model.sudo().search([("package_id", "=", package.id), ("quantity", "!=", 0)])
             if work_package.inventory_method == "variance_review":
-                pallet_project = rec.package_id.blind_stock_count_project_id
+                pallet_project = package.blind_stock_count_project_id
                 if pallet_project and pallet_project != work_package.project_id:
-                    raise UserError(_("Pallet %s does not belong to the selected project.") % rec.package_id.display_name)
+                    raise UserError(_("Pallet %s does not belong to the selected project.") % package.display_name)
+                foreign_claim = pallet_model.sudo().search([("package_id", "=", package.id), ("blind_stock_count_id.work_package_id.project_id", "!=", False), ("blind_stock_count_id.work_package_id.project_id", "!=", work_package.project_id.id)], limit=1)
+                if foreign_claim:
+                    foreign_project = foreign_claim.blind_stock_count_id.work_package_id.project_id
+                    raise UserError(_("Pallet %s is already associated with project %s.") % (package.display_name, foreign_project.display_name))
                 scoped_products = self.env["product.product"].sudo().search([("id", "in", stock_quants.mapped("product_id").ids), ("categ_id", "child_of", work_package.category_id.id)])
                 if stock_quants.filtered(lambda quant: quant.product_id not in scoped_products):
-                    raise UserError(_("Pallet %s contains stock outside the selected project category.") % rec.package_id.display_name)
-                if not stock_quants and rec.package_id.blind_stock_count_transport_pallet_batch_id.project_id != work_package.project_id:
-                    raise UserError(_("New pallets must be generated for the selected project before scanning."))
+                    raise UserError(_("Pallet %s contains stock outside the selected project category.") % package.display_name)
                 continue
             stock_quant = stock_quants[:1]
             if stock_quant:
-                raise UserError(_("Pallet %s already has stock in %s.") % (rec.package_id.display_name, stock_quant.location_id.display_name))
-            inbound_move_line = move_line_model.sudo().search([("result_package_id", "=", rec.package_id.id), ("picking_id.picking_type_id.code", "=", "incoming"), ("picking_id.state", "!=", "cancel")], limit=1)
+                raise UserError(_("Pallet %s already has stock in %s.") % (package.display_name, stock_quant.location_id.display_name))
+            inbound_move_line = move_line_model.sudo().search([("result_package_id", "=", package.id), ("picking_id.picking_type_id.code", "=", "incoming"), ("picking_id.state", "!=", "cancel")], limit=1)
             if inbound_move_line:
-                raise UserError(_("Pallet %s was already used by inbound picking %s.") % (rec.package_id.display_name, inbound_move_line.picking_id.display_name))
+                raise UserError(_("Pallet %s was already used by inbound picking %s.") % (package.display_name, inbound_move_line.picking_id.display_name))
 
     def get_scan_data(self):
         line_model = self.env["blind.stock.count.line"]
@@ -97,22 +111,13 @@ class BlindStockCountPallet(models.Model):
             result.append({"id": rec.id, "name": rec.package_id.name, "barcode": rec.package_id.barcode or "", "line_count": len(product_lines), "product_summaries": list(product_summaries.values()), "product_lines": [{"id": line.id, "product_id": line.product_id.id, "name": line.product_id.display_name, "barcode": line.product_barcode or "", "tracking": line.product_tracking, "lot_name": line.lot_name or "", "counted_qty": line.counted_qty} for line in product_lines]})
         return result[0] if len(result) == 1 else result
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        count_model = self.env["blind.stock.count"]
-        for vals in vals_list:
-            count = count_model.sudo().search([("id", "=", vals.get("blind_stock_count_id")), ("state", "=", "counting")], limit=1)
-            if not count:
-                raise UserError(_("Pallets can only be added to an active blind stock count."))
-            if count.work_package_id.comparison_dimension != "pallet":
-                raise UserError(_("Pallets can only be recorded for a By Pallet work package."))
-        return super().create(vals_list)
-
     def write(self, vals):
         snapshot_fields = {"is_scan_active", "snapshot_started_at", "snapshot_ended_at"}
         if snapshot_fields.intersection(vals) and not self.env.context.get("blind_stock_count_pallet_scan_action"):
             raise UserError(_("Pallet scan snapshots are managed by the scan workflow."))
         for rec in self:
+            if "package_id" in vals and rec.package_id and vals["package_id"] != rec.package_id.id and rec.blind_stock_count_id.work_package_id.inventory_method == "variance_review" and not rec.package_id.blind_stock_count_project_id:
+                raise UserError(_("The pallet cannot be changed after it has been associated with a variance review project."))
             if rec.state != "counting":
                 raise UserError(_("Pallets can only be changed while blind stock counting is active."))
         return super().write(vals)
@@ -161,6 +166,8 @@ class BlindStockCountPallet(models.Model):
 
     def unlink(self):
         for rec in self:
+            if rec.blind_stock_count_id.work_package_id.inventory_method == "variance_review" and not rec.package_id.blind_stock_count_project_id:
+                raise UserError(_("A projectless pallet recorded in variance review cannot be deleted because this record identifies its project."))
             if rec.state != "counting":
                 raise UserError(_("Pallets can only be deleted while blind stock counting is active."))
         return super().unlink()

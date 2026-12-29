@@ -278,11 +278,17 @@ class BlindStockCountVarianceReview(models.Model):
                         lot_ids[(movement.product_id.id, movement.lot_id.name)] = movement.lot_id.id
                 product_lot_keys = {(key[0], key[1]) for key in set(system_values) | set(counted_values) | set(pallet_trace_values)}
                 source_quants = self.env["stock.quant"].sudo()._read_group([("product_id", "in", list({key[0] for key in product_lot_keys})), ("location_id.usage", "=", "internal"), ("quantity", ">", 0)], ["product_id", "location_id", "lot_id", "package_id", "owner_id"], ["quantity:sum", "reserved_quantity:sum"]) if product_lot_keys else []
+                package_ids = [package.id for product, location, lot, package, owner, quantity, reserved_quantity in source_quants if package]
+                claim_lines = pallet_model.sudo().search([("package_id", "in", package_ids), ("blind_stock_count_id.work_package_id.project_id", "!=", False)], order="id desc")
+                claimed_projects_by_package = {}
+                for claim_line in claim_lines:
+                    claimed_projects_by_package.setdefault(claim_line.package_id.id, set()).add(claim_line.blind_stock_count_id.work_package_id.project_id.id)
                 source_location_ids = {}
                 for product, location, lot, package, owner, quantity, reserved_quantity in source_quants:
                     lot_name = lot.name if lot else False
                     key = (product.id, lot_name, location.id, package.id)
-                    if (product.id, lot_name) in product_lot_keys and (not package or not package.blind_stock_count_project_id or package.blind_stock_count_project_id == rec.project_id):
+                    claimed_project_ids = claimed_projects_by_package.get(package.id, set()) if package else set()
+                    if (product.id, lot_name) in product_lot_keys and (not package or (not package.blind_stock_count_project_id or package.blind_stock_count_project_id == rec.project_id) and not any(project_id != rec.project_id.id for project_id in claimed_project_ids)):
                         source_values[key]["quantity"] += max(quantity - reserved_quantity, 0.0)
                         source_location_ids[key] = location.id
                         if lot:
@@ -424,10 +430,16 @@ class BlindStockCountVarianceReview(models.Model):
             source_values = defaultdict(float)
             source_location_ids = {}
             source_quants = quant_model.sudo()._read_group([("product_id", "in", list({key[0] for key in product_lot_keys})), ("location_id.usage", "=", "internal"), ("quantity", ">", 0)], ["product_id", "location_id", "lot_id", "package_id", "owner_id"], ["quantity:sum", "reserved_quantity:sum"]) if product_lot_keys else []
+            package_ids = [package.id for product, location, lot, package, owner, quantity, reserved_quantity in source_quants if package]
+            claim_lines = self.env["blind.stock.count.pallet"].sudo().search([("package_id", "in", package_ids), ("blind_stock_count_id.work_package_id.project_id", "!=", False)], order="id desc")
+            claimed_projects_by_package = {}
+            for claim_line in claim_lines:
+                claimed_projects_by_package.setdefault(claim_line.package_id.id, set()).add(claim_line.blind_stock_count_id.work_package_id.project_id.id)
             for product, location, lot, package, owner, quantity, reserved_quantity in source_quants:
                 lot_name = lot.name if lot else False
                 key = (product.id, lot_name, location.id, package.id)
-                if (product.id, lot_name) in product_lot_keys and (not package or not package.blind_stock_count_project_id or package.blind_stock_count_project_id == rec.project_id):
+                claimed_project_ids = claimed_projects_by_package.get(package.id, set()) if package else set()
+                if (product.id, lot_name) in product_lot_keys and (not package or (not package.blind_stock_count_project_id or package.blind_stock_count_project_id == rec.project_id) and not any(project_id != rec.project_id.id for project_id in claimed_project_ids)):
                     source_values[key] += max(quantity - reserved_quantity, 0.0)
                     source_location_ids[key] = location.id
                     if lot:
@@ -597,6 +609,11 @@ class BlindStockCountVarianceReview(models.Model):
                 rec.action_refresh_variance_balances()
                 pallet_lines = rec.line_ids.filtered("is_count_location")
                 transfer_lines = rec.line_ids.filtered(lambda line: line.transfer_quantity > 0)
+                source_package_ids = transfer_lines.mapped("source_line_id.package_id").ids
+                claim_lines = self.env["blind.stock.count.pallet"].sudo().search([("package_id", "in", source_package_ids), ("blind_stock_count_id.work_package_id.project_id", "!=", False)], order="id desc")
+                claimed_projects_by_package = {}
+                for claim_line in claim_lines:
+                    claimed_projects_by_package.setdefault(claim_line.package_id.id, set()).add(claim_line.blind_stock_count_id.work_package_id.project_id.id)
                 transfer_totals = defaultdict(float)
                 for line in transfer_lines:
                     rounding = line.product_id.uom_id.rounding
@@ -604,8 +621,10 @@ class BlindStockCountVarianceReview(models.Model):
                         raise UserError(_("Select Keep Count and a confirmed source for every internal transfer."))
                     if float_compare(line.counted_quantity - line.system_quantity, line.transfer_quantity, precision_rounding=rounding) < 0:
                         raise UserError(_("The transfer quantity cannot exceed the product difference on the destination line."))
-                    source_project = line.source_line_id.package_id.blind_stock_count_project_id if line.source_line_id.package_id else False
-                    if line.source_line_id.variance_review_id != rec or line.source_line_id.product_id != line.product_id or line.source_line_id.lot_name != line.lot_name or source_project and source_project != rec.project_id:
+                    source_package = line.source_line_id.package_id
+                    claimed_project_ids = claimed_projects_by_package.get(source_package.id, set()) if source_package else set()
+                    source_project_mismatch = source_package and ((source_package.blind_stock_count_project_id and source_package.blind_stock_count_project_id != rec.project_id) or any(project_id != rec.project_id.id for project_id in claimed_project_ids))
+                    if line.source_line_id.variance_review_id != rec or line.source_line_id.product_id != line.product_id or line.source_line_id.lot_name != line.lot_name or source_project_mismatch:
                         raise UserError(_("The source line must match the destination product and lot/serial number."))
                     if line.source_line_id.is_count_location and line.source_line_id.resolution != "keep_count":
                         raise UserError(_("Select Keep Count on the counted source line before transferring its stock."))
@@ -797,11 +816,17 @@ class BlindStockCountVarianceAllocation(models.Model):
     def check_package_scope(self):
         quant_model = self.env["stock.quant"]
         product_model = self.env["product.product"]
+        package_ids = self.mapped("package_id").ids
+        claim_lines = self.env["blind.stock.count.pallet"].sudo().search([("package_id", "in", package_ids), ("blind_stock_count_id.work_package_id.project_id", "!=", False)], order="id desc")
+        claimed_projects_by_package = {}
+        for claim_line in claim_lines:
+            claimed_projects_by_package.setdefault(claim_line.package_id.id, set()).add(claim_line.blind_stock_count_id.work_package_id.project_id.id)
         for rec in self:
             if not rec.package_id:
                 continue
             pallet_project = rec.package_id.blind_stock_count_project_id
-            if pallet_project and pallet_project != rec.variance_review_id.project_id:
+            claimed_project_ids = claimed_projects_by_package.get(rec.package_id.id, set())
+            if (pallet_project and pallet_project != rec.variance_review_id.project_id) or any(project_id != rec.variance_review_id.project_id.id for project_id in claimed_project_ids):
                 raise ValidationError(_("The allocation pallet must belong to the selected project."))
             quants = quant_model.sudo().search([("package_id", "=", rec.package_id.id), ("quantity", ">", 0)])
             scoped_products = product_model.sudo().search([("id", "in", quants.mapped("product_id").ids), ("categ_id", "child_of", rec.variance_review_id.work_package_id.category_id.id)])
