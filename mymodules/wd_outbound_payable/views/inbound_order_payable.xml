@@ -26,19 +26,27 @@
             <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='charge_item_id']" position="attributes">
                 <attribute name="domain">[('operation_type', '=', 'inbound')]</attribute>
                 <attribute name="options">{'no_create': True, 'no_open': True}</attribute>
-                <attribute name="width">260px</attribute>
+                <attribute name="width">500px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='quantity']" position="attributes">
+                <attribute name="width">80px</attribute>
+            </xpath>
+            <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='unit_price']" position="attributes">
+                <attribute name="width">100px</attribute>
             </xpath>
             <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='quantity']" position="before">
-                <field name="charge_billing_object" readonly="1" optional="show"/>
+                <field name="charge_billing_object" readonly="1" optional="show" width="90px"/>
             </xpath>
             <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='currency_id']" position="attributes">
                 <attribute name="optional">show</attribute>
+                <attribute name="width">80px</attribute>
             </xpath>
             <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='amount']" position="attributes">
                 <attribute name="optional">show</attribute>
+                <attribute name="width">100px</attribute>
             </xpath>
             <xpath expr="//field[@name='inbound_order_charge_ids']/list/field[@name='amount']" position="after">
-                <field name="manual_amount_total"/>
+                <field name="manual_amount_total" width="120px"/>
                 <field name="quotation_id" column_invisible="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="quotation_line_id" column_invisible="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                 <field name="is_import_quotation_charge" column_invisible="1" readonly="1"/>
@@ -59,13 +67,13 @@
                     <field name="warehouse_operation_charge_lines" context="{'default_is_warehouse_operation_charge': True}" readonly="state == 'cancel' or receivable_state == 'confirmed'">
                         <list editable="bottom">
                             <field name="inbound_order_id" column_invisible="1" required="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="charge_item_id" required="1" width="260px" options="{'no_create': True, 'no_open': True}" domain="[('operation_type', '=', 'warehouse_operation')]"/>
-                            <field name="quantity" required="1" sum="Total Quantity"/>
-                            <field name="currency_id" required="1" optional="show" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="unit_price" required="1"/>
-                            <field name="amount" readonly="1" sum="Total Amount" optional="show"/>
-                            <field name="manual_amount_total"/>
-                            <field name="description" optional="show"/>
+                            <field name="charge_item_id" required="1" width="500px" options="{'no_create': True, 'no_open': True}" domain="[('operation_type', '=', 'warehouse_operation')]"/>
+                            <field name="quantity" required="1" sum="Total Quantity" width="80px"/>
+                            <field name="currency_id" required="1" optional="show" width="80px" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="unit_price" required="1" width="100px"/>
+                            <field name="amount" readonly="1" sum="Total Amount" optional="show" width="100px"/>
+                            <field name="manual_amount_total" width="120px"/>
+                            <field name="description" optional="show" width="140px"/>
                             <field name="quotation_id" column_invisible="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="quotation_line_id" column_invisible="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
                             <field name="vas_order_id" column_invisible="1" readonly="1" options="{'no_create': True, 'no_open': True}"/>
@@ -73,6 +81,18 @@
                         </list>
                     </field>
                 </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_inbound_order_tree_payable" model="ir.ui.view">
+        <field name="name">world.depot.inbound.order.tree.payable</field>
+        <field name="model">world.depot.inbound.order</field>
+        <field name="inherit_id" ref="worlddepot.view_inbound_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_add_charges" type="object" string="Add Charges" class="btn-secondary"/>
+                </header>
             </xpath>
         </field>
     </record>

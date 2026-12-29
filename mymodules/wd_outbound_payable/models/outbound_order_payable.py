@@ -123,18 +123,22 @@ class OutboundOrder(models.Model):
                     if charge_item.is_weight_tier:
                         missing_pallet_quantity = sum(pack_quantity for pack_quantity, gross_weight in pallet_weight_data if not gross_weight or not math.isfinite(gross_weight) or gross_weight <= 0)
                         if missing_pallet_quantity:
-                            remarks.append(_("Gross and net weight are both missing for %s pallets, so their weight-tier charges were not generated.") % missing_pallet_quantity)
+                            missing_pallet_remark = _("%s 个托盘的毛重和净重均缺失，未生成对应的重量分档费用。") % missing_pallet_quantity
+                            if missing_pallet_remark not in remarks:
+                                remarks.append(missing_pallet_remark)
                         quantity = sum(pack_quantity for pack_quantity, gross_weight in pallet_weight_data if gross_weight and math.isfinite(gross_weight) and gross_weight > charge_item.minimum_gross_weight and (not charge_item.maximum_gross_weight or gross_weight <= charge_item.maximum_gross_weight))
                     else:
                         if not palletizations:
-                            remarks.append(_("No validated outbound palletization is available for %s.") % charge_item.display_name)
+                            remarks.append(_("费用项目“%s”没有已验证的出库组托单或工单，未生成该按托费用。") % charge_item.display_name)
                             continue
                         quantity = pallet_quantity_by_source[quotation_line.outbound_pallet_quantity_source]
                 elif charge_item.charge_billing_object == "carton":
                     if charge_item.is_weight_tier:
                         missing_carton_quantity = sum(pack_quantity for pack_quantity, gross_weight in carton_weight_data if not gross_weight or not math.isfinite(gross_weight) or gross_weight <= 0)
                         if missing_carton_quantity:
-                            remarks.append(_("Gross and net weight are both missing for %s cartons, so their weight-tier charges were not generated.") % missing_carton_quantity)
+                            missing_carton_remark = _("%s 个箱的毛重和净重均缺失，未生成对应的重量分档费用。") % missing_carton_quantity
+                            if missing_carton_remark not in remarks:
+                                remarks.append(missing_carton_remark)
                         quantity = sum(pack_quantity for pack_quantity, gross_weight in carton_weight_data if gross_weight and math.isfinite(gross_weight) and gross_weight > charge_item.minimum_gross_weight and (not charge_item.maximum_gross_weight or gross_weight <= charge_item.maximum_gross_weight))
                     else:
                         quantity = carton_quantity
@@ -211,6 +215,11 @@ class OutboundOrder(models.Model):
             rec.apply_outbound_charge_values(rec.prepare_outbound_charge_values())
             rec.apply_outbound_carton_weight_charges()
             rec.apply_outbound_picking_charges()
+        return True
+
+    def action_add_charges(self):
+        self.action_add_quotation_charges()
+        self.action_add_warehouse_operation_charges()
         return True
 
     def action_add_warehouse_operation_charges(self):

@@ -116,6 +116,8 @@ class BlindStockCountLine(models.Model):
             raise UserError(_("The matched serial number is managed automatically."))
         if "lot_name" in vals and len(self) > 1:
             raise UserError(_("Update serial numbers one line at a time."))
+        if "counted_qty" in vals:
+            vals = dict(vals, counted_at=fields.Datetime.now(), counted_by_id=self.env.user.id)
         for rec in self:
             if rec.state != "counting":
                 raise UserError(_("Blind stock count lines can only be changed while counting is active."))
