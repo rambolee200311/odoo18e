@@ -28,9 +28,9 @@ class InboundOrder(models.Model):
     billno = fields.Char(string='Bill No', readonly=True, tracking=True)
     date = fields.Date(string='Order Date', required=True, tracking=True, default=fields.Date.today,
                        help='Planned date')
-    a_date = fields.Date(string='Arrival Date', tracking=True, help='Planned date for inbound operation')
+    a_date = fields.Date(string='Arrival Date', tracking=True, store=True, help='Planned date for inbound operation')
     i_date = fields.Date(string='Inbound Date', tracking=True, readonly=True, help='Real date for inbound operation')
-    i_datetime = fields.Datetime(string='Inbound Date', tracking=True, readonly=True)
+    i_datetime = fields.Datetime(string='Inbound Time', tracking=True, readonly=True)
     project = fields.Many2one('project.project', string='Project', required=True)
     project_name = fields.Char(string='Project Name', related='project.name', stored=True, tracking=True)
     project_category_id = fields.Many2one(
@@ -41,7 +41,7 @@ class InboundOrder(models.Model):
     )
     pick_type = fields.Many2one('stock.picking.type', string='Picking Type', tracking=True,
                                 domain=[('code', '=', 'incoming')])
-    owner = fields.Many2one('res.partner', string='Owner', related='project.owner', tracking=True)
+    owner = fields.Many2one('res.partner', string='Owner', related='project.owner', store=True,tracking=True)
     # terminal = fields.Many2one('res.partner', string='Terminal', tracking=True)
     # from_partner = fields.Many2one('res.partner', string='From', tracking=True)
     # other_warehouse = fields.Many2one('res.partner', string='Other Warehouse', tracking=True)

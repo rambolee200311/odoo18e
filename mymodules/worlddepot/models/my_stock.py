@@ -92,6 +92,11 @@ class StockPicking(models.Model):
         readonly=True
     )
     load_ref = fields.Char(string='Loading Reference', required=False, help='Reference for the Delivery')
+    picking_type_code = fields.Selection(
+        related='picking_type_id.code',
+        store=True,
+        readonly=True,
+    )
 
     # Override button_validate to add post-validation processing
     def button_validate(self):
@@ -289,3 +294,17 @@ class StockPicking(models.Model):
                 'actual_qty': done_qty,
                 'operation_type': picking_type.name
             })
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    nine_digit_linglong_code = fields.Char(string="9-Digit Linglong Code")
+
+    dashboard_categ_id = fields.Many2one(
+        'product.category',
+        string='Dashboard Product Category',
+        related='product_tmpl_id.categ_id',
+        store=True,
+        readonly=True,
+        index=True,
+    )
