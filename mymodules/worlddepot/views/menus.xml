@@ -2,7 +2,7 @@
 <odoo>
     <data>
         <!-- menu -->
-        <menuitem id="world_depot_logi_menu" name="WD EUROPE" sequence="10" action="action_world_depot_dashboard"/>
+        <menuitem id="world_depot_logi_menu" name="Beesmart WMS" sequence="10" action="action_world_depot_dashboard"/>
 
         <menuitem id="inbound_logi_menu" name="Inbound" parent="world_depot_logi_menu" sequence="200" />
         <menuitem id="inbound_order_menu" name="Orders" parent="inbound_logi_menu" sequence="201" action="action_inbound_order"/>
@@ -14,13 +14,13 @@
         <menuitem id="outbound_order_menu" name="Orders" parent="outbound_logi_menu" sequence="301" action="action_outbound_order"/>
         <menuitem id="outbound_order_summary_menu" name="Orders Summary" parent="outbound_logi_menu" sequence="303" action="action_outbound_order_summary"/>
         <menuitem id="outbound_order_sn_detail_menu" name="Orders SN Detail" parent="outbound_logi_menu" sequence="304" action="action_outbound_order_sn_detail"/>
-
+        
         <menuitem id="transfer_order_logi_menu" name="Transfer" parent="world_depot_logi_menu" sequence="400" />
         <menuitem id="transfer_order_menu" name="Orders" parent="transfer_order_logi_menu" sequence="401" action="action_transfer_order"/>
 
         <menuitem id="stock_report_menu" name="Stock Report" parent="world_depot_logi_menu" sequence="500" />
         <menuitem id="stock_report_linglong_menu" name="Stock Report for Linglong" parent="stock_report_menu" sequence="501" action="action_world_depot_linglong_report"/>
-<!--        <menuitem id="stock_report_hoymiles_menu" name="Stock Report for Hoymiles" parent="stock_report_menu" sequence="502" action="action_world_depot_hoymiles_report"/>-->
+        <!--<menuitem id="stock_report_hoymiles_menu" name="Stock Report for Hoymiles" parent="stock_report_menu" sequence="502" action="action_world_depot_hoymiles_report"/>-->
 
 
         <menuitem id="charge_management_logi_menu" name="Charge Management" parent="world_depot_logi_menu" sequence="600" />
@@ -51,6 +51,6 @@
         <menuitem id="menu_world_depot_api_user" name="API Users" parent="menu_hoymiles_api_configuration" action="action_world_depot_api_user" sequence="1102"/>
         <menuitem id="menu_hoymiles_api_urls" name="Hoymiles API URLs" parent="menu_hoymiles_api_configuration" action="action_hoymiles_api_urls" sequence="1103"/>
         <menuitem id="menu_hoymiles_api_logs" name="Hoymiles API Logs" parent="menu_hoymiles_api_configuration" action="action_hoymiles_api_logs" sequence="1104"/>
-        
+
     </data>
 </odoo>
