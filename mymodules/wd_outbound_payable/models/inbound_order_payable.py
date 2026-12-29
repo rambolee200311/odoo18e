@@ -65,8 +65,14 @@ class InboundOrder(models.Model):
                                 product_gross_weight = float(getattr(product_line, "gross_weight", False))
                             except (TypeError, ValueError):
                                 product_gross_weight = False
-                            product_net_weight = product_line.product_id.weight or 0.0
-                            product_weight = product_gross_weight if product_gross_weight and math.isfinite(product_gross_weight) and product_gross_weight > 0 else product_net_weight
+                            product_archive_gross_weight = getattr(product_line.product_id, "gross_weight", 0.0) or 0.0
+                            product_net_weight = getattr(product_line, "stock_operation_net_weight", 0.0) or getattr(product_line, "weight", 0.0) or product_line.product_id.weight or 0.0
+                            if product_gross_weight and math.isfinite(product_gross_weight) and product_gross_weight > 0:
+                                product_weight = product_gross_weight
+                            elif product_archive_gross_weight and math.isfinite(product_archive_gross_weight) and product_archive_gross_weight > 0:
+                                product_weight = product_archive_gross_weight
+                            else:
+                                product_weight = product_net_weight
                             if not product_weight or not math.isfinite(product_weight) or product_weight <= 0:
                                 is_weight_complete = False
                             else:
@@ -82,8 +88,14 @@ class InboundOrder(models.Model):
                             product_gross_weight = float(getattr(product_line, "gross_weight", False))
                         except (TypeError, ValueError):
                             product_gross_weight = False
-                        product_net_weight = product_line.product_id.weight or 0.0
-                        product_weight = product_gross_weight if product_gross_weight and math.isfinite(product_gross_weight) and product_gross_weight > 0 else product_net_weight
+                        product_archive_gross_weight = getattr(product_line.product_id, "gross_weight", 0.0) or 0.0
+                        product_net_weight = getattr(product_line, "stock_operation_net_weight", 0.0) or getattr(product_line, "weight", 0.0) or product_line.product_id.weight or 0.0
+                        if product_gross_weight and math.isfinite(product_gross_weight) and product_gross_weight > 0:
+                            product_weight = product_gross_weight
+                        elif product_archive_gross_weight and math.isfinite(product_archive_gross_weight) and product_archive_gross_weight > 0:
+                            product_weight = product_archive_gross_weight
+                        else:
+                            product_weight = product_net_weight
                         if not product_weight or not math.isfinite(product_weight) or product_weight <= 0:
                             product_weight = False
                         if carton_quantity > 0:
@@ -91,9 +103,9 @@ class InboundOrder(models.Model):
             missing_pallet_quantity = sum(quantity for quantity, gross_weight in pallet_charge_data if not gross_weight)
             missing_carton_quantity = sum(quantity for quantity, gross_weight in carton_charge_data if not gross_weight)
             if has_pallet_weight_tier and missing_pallet_quantity:
-                remarks.append(_("Gross and net weight are both missing for %s pallets, so their weight-tier charges were not generated.") % missing_pallet_quantity)
+                remarks.append(_("%s 个托盘的毛重和净重均缺失，未生成对应的重量分档费用。") % missing_pallet_quantity)
             if has_carton_weight_tier and missing_carton_quantity:
-                remarks.append(_("Gross and net weight are both missing for %s cartons, so their weight-tier charges were not generated.") % missing_carton_quantity)
+                remarks.append(_("%s 个箱的毛重和净重均缺失，未生成对应的重量分档费用。") % missing_carton_quantity)
             for quotation_line in quotation_lines:
                 charge_item = quotation_line.charge_item_id
                 quantity = 0.0
@@ -168,6 +180,11 @@ class InboundOrder(models.Model):
             if rec.statement_period_id and rec.statement_period_id.state != "draft":
                 raise ValidationError(_("Charge lines cannot be changed after the statement period is confirmed."))
         self.apply_inbound_charge_values(self.prepare_inbound_charge_values())
+        return True
+
+    def action_add_charges(self):
+        self.action_add_quotation_charges()
+        self.action_add_warehouse_operation_charges()
         return True
 
     def action_add_warehouse_operation_charges(self):
