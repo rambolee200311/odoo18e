@@ -38,6 +38,7 @@ Chenyang Chemical warehouse customizations.
         'views/product_views.xml',
         "views/vas_order_views.xml",
         "views/sunrise_product_batch_specification_import_views.xml",
+        "views/hoymiles_product_data_import_views.xml",
 
         "wizard/inbound_product_import_wizard_views.xml",
         "wizard/inbound_actual_inbound_confirmation_wizard_views.xml",
