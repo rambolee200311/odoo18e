@@ -6,6 +6,8 @@ class ProductProduct(models.Model):
     _inherit = 'product.product'
 
     is_dg = fields.Boolean(string='Dangerous Goods')
+    gross_weight = fields.Float(string='Gross Weight (kg)', copy=False)
+    product_dimensions = fields.Char(string='Product Dimensions', copy=False)
     un_code = fields.Char(string='UN Code')
     pcs_per_pallet = fields.Integer(string='Pcs/Pallet', store=True, readonly=True)
     duty_rate = fields.Float(string='Duty Rate (%)', default=0.0)

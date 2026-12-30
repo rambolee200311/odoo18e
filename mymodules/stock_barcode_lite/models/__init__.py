@@ -10,6 +10,7 @@ from . import outbound_order_sunrise_status
 from . import sunrise_api
 from . import sunrise_product_master_import
 from . import sunrise_product_batch_specification_import
+from . import hoymiles_product_data_import
 from . import sunrise_order_import
 from . import stock_quant_package
 from . import inbound_unknown_pallet

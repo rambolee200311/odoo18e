@@ -68,11 +68,10 @@ class AccountMoveInherit(models.Model):
             if not handover_lines and not clearance_lines:
                 raise ValidationError(_("No related handover/clearance invoice line found."))
 
-            now = fields.Datetime.now()
-
+            payment_dates = move._get_reconciled_payments().mapped("date")
+            paid_time = fields.Datetime.to_datetime(max(payment_dates)) if payment_dates else fields.Datetime.now()
             for line in handover_lines:
-                if line.payment_state != "paid":
-                    line.write({"payment_state": "paid", "paid_user_id": self.env.user.id, "paid_time": now})
+                line.write({"payment_state": "paid", "paid_user_id": self.env.user.id, "paid_time": paid_time})
                 new_attach_ids = []
                 for att in move.bank_proof_attachment_ids:
                     new_att = att.copy({"res_model": "operation.order.handover.invoice.line", "res_id": line.id})
@@ -81,8 +80,7 @@ class AccountMoveInherit(models.Model):
                     line.write({"bank_proof_attachment_ids": [(4, att_id) for att_id in new_attach_ids]})
 
             for line in clearance_lines:
-                if line.payment_state != "paid":
-                    line.write({"payment_state": "paid", "paid_user_id": self.env.user.id, "paid_time": now})
+                line.write({"payment_state": "paid", "paid_user_id": self.env.user.id, "paid_time": paid_time})
                 new_attach_ids = []
                 for att in move.bank_proof_attachment_ids:
                     new_att = att.copy({"res_model": "operation.order.clearance.invoice.line", "res_id": line.id})
@@ -123,14 +121,14 @@ class AccountMoveInherit(models.Model):
                 "[Handover Sync] Found handover invoice line %s for bill %s",
                 invoice_line.id, move.id
             )
-            now = fields.Datetime.now()
+            payment_dates = move._get_reconciled_payments().mapped("date")
+            paid_time = fields.Datetime.to_datetime(max(payment_dates)) if payment_dates else fields.Datetime.now()
 
-            if invoice_line.payment_state != "paid":
-                invoice_line.write({
-                    "payment_state": "paid",
-                    "paid_user_id": self.env.user.id,
-                    "paid_time": now,
-                })
+            invoice_line.write({
+                "payment_state": "paid",
+                "paid_user_id": self.env.user.id,
+                "paid_time": paid_time,
+            })
 
             new_attach_ids = []
             for att in move.bank_proof_attachment_ids:
@@ -161,3 +159,22 @@ class AccountMoveInherit(models.Model):
                 "sticky": False,
             },
         }
+
+    def action_reset_operation_payment_sync(self):
+        for move in self:
+            if move.move_type != "in_invoice" or move.payment_state == "paid" or not move.payment_info_synced:
+                continue
+            handover_lines = move.handover_id.invoice_line_ids.filtered(lambda line: line.vendor_invoice_id == move)
+            clearance_lines = move.clearance_id.invoice_line_ids.filtered(lambda line: line.vendor_invoice_id == move)
+            for line in handover_lines:
+                line_attachments = line.bank_proof_attachment_ids
+                line.write({"payment_state": "paying", "paid_user_id": False, "paid_time": False, "bank_proof_attachment_ids": [(5, 0, 0)]})
+                line_attachments.unlink()
+            for line in clearance_lines:
+                line_attachments = line.bank_proof_attachment_ids
+                line.write({"payment_state": "paying", "paid_user_id": False, "paid_time": False, "bank_proof_attachment_ids": [(5, 0, 0)]})
+                line_attachments.unlink()
+            move.write({"payment_info_synced": False})
+            handover_lines.mapped("handover_id").action_recompute_state()
+            clearance_lines.mapped("clearance_id").action_recompute_state()
+        return True
