@@ -13,6 +13,7 @@ OUTBOUND_PALLET_QUANTITY_SOURCE = [
     ("palletizing_count", "Palletizing Count"),
     ("new_transport_pallet_usage_count", "Transport Pallet Usage Count"),
     ("total_outbound_pallet_count", "Total Outbound Pallet Count"),
+    ("source_pallet_count", "Source Pallet Count"),
 ]
 
 STORAGE_CHARGE_ROLE = [("reserved_capacity", "Reserved Capacity Base Fee"), ("excess", "Excess Fee"), ("direct_pallet", "Direct Pallet Fee")]
