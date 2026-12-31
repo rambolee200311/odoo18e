@@ -156,19 +156,25 @@ class HoymilesProductDataImportLine(models.Model):
 
             product_values = {}
             weight_field_map = {"gross_weight": "gross_weight", "net_weight": "weight"}
+            provided_weight_fields = set()
             for field_name, product_field_name in weight_field_map.items():
                 raw_value = (getattr(rec, field_name) or "").strip()
+                if raw_value == "/":
+                    raw_value = ""
+                if raw_value:
+                    provided_weight_fields.add(field_name)
                 if not raw_value:
-                    raise UserError(_("Row %(row)s: %(field)s is required in Excel.") % {"row": rec.row_number, "field": field_name.replace("_", " ")})
-                try:
-                    weight = float(raw_value.replace(",", ""))
-                except ValueError as error:
-                    raise UserError(_("Row %(row)s: %(field)s must be a number.") % {"row": rec.row_number, "field": field_name.replace("_", " ")}) from error
+                    weight = 0.0
+                else:
+                    try:
+                        weight = float(raw_value.replace(",", ""))
+                    except ValueError as error:
+                        raise UserError(_("Row %(row)s: %(field)s must be a number.") % {"row": rec.row_number, "field": field_name.replace("_", " ")}) from error
                 if not math.isfinite(weight) or weight < 0:
                     raise UserError(_("Row %(row)s: %(field)s must be a non-negative number.") % {"row": rec.row_number, "field": field_name.replace("_", " ")})
                 product_values[product_field_name] = weight
-            if product_values["gross_weight"] <= product_values["weight"]:
-                raise UserError(_("Row %s: Gross Weight must be greater than Net Weight.") % rec.row_number)
+            if len(provided_weight_fields) == len(weight_field_map) and product_values["gross_weight"] < product_values["weight"]:
+                raise UserError(_("Row %s: Gross Weight must be greater than or equal to Net Weight.") % rec.row_number)
             if rec.hs_code:
                 product_values["hs_code"] = rec.hs_code.strip()
             if rec.description:
