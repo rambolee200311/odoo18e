@@ -942,6 +942,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
                     invoice_lines.append((0, 0, {
                         "name": name,
                         "charge_item_id": cost.charge_item_id.id,
+                        "remark": "；".join(value for value in (rec.remark, cost.remark) if value),
                         "quantity": 1.0 if manual_amount else (cost.qty or 1.0),
                         "price_unit": manual_amount or cost.unit_price or 0.0,
                         "account_id": expense_account.id,
@@ -956,6 +957,7 @@ class OperationOrderClearanceInvoiceLine(models.Model):
                 "currency_id": rec.currency_id.id,
                 "journal_id": journal.id,
                 "ref": f"{rec.clearance_id.name}/{rec.id}",
+                "remark": rec.remark,
                 "clearance_invoice_reference": rec.reference,
                 "waybill_bill_number": waybill_bill_number,
                 "project_id": rec.clearance_id.project_id.id,
