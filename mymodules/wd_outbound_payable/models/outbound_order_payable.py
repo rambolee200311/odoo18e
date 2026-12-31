@@ -4,6 +4,7 @@ import math
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.float_utils import float_compare
 
 
 class OutboundOrder(models.Model):
@@ -54,6 +55,8 @@ class OutboundOrder(models.Model):
         env_move_line = self.env["stock.move.line"]
         env_vas_order = self.env["wd.vas.order"]
         env_outbound_product_line = self.env["world.depot.outbound.order.product"].sudo()
+        env_inbound_pallet = self.env["world.depot.inbound.order.product"].sudo()
+        env_actual_pallet = self.env["world.depot.inbound.order.actual.pallet"].sudo()
         charge_data_by_order_id = {}
         for rec in self:
             quotation = getattr(rec.project, "quotation_id", False)
@@ -67,11 +70,71 @@ class OutboundOrder(models.Model):
             carton_quantity = sum(product_line.quantity or 0.0 for product_line in rec.outbound_order_product_ids)
             carton_weight_data = []
             palletizations = self.env["wd.vas.outbound.palletization"]
-            pallet_quantity_by_source = {"palletizing_count": 0, "new_transport_pallet_usage_count": 0, "total_outbound_pallet_count": 0, "transport_pallet": 0, "direct_outbound_pallet": 0, "whole_and_loose_transport_pallet": 0}
+            pallet_quantity_by_source = {"palletizing_count": 0, "new_transport_pallet_usage_count": 0, "total_outbound_pallet_count": 0, "transport_pallet": 0, "direct_outbound_pallet": 0, "whole_and_loose_transport_pallet": 0, "source_pallet_count": 0}
             pallet_weight_data = []
+            outbound_move_lines = env_move_line.browse()
+            source_pallet_data_by_id = {}
+            full_source_pallet_ids = set()
+            missing_source_pallet_count = 0
+            if charge_scope in ("carton_weight", "pallet"):
+                move_line_state_operator = "=" if charge_scope == "pallet" else "!="
+                move_line_state = "done" if charge_scope == "pallet" else "cancel"
+                outbound_move_lines = env_move_line.sudo().search([("picking_id.outbound_order_id", "=", rec.id), ("picking_id.picking_type_id.code", "=", "outgoing"), ("state", move_line_state_operator, move_line_state), ("quantity", ">", 0)])
+                for move_line in outbound_move_lines.filtered(lambda line: line.package_id):
+                    source_pallet_data = source_pallet_data_by_id.setdefault(move_line.package_id.id, {"package": move_line.package_id, "quantity_by_product_id": {}})
+                    product_id = move_line.product_id.id
+                    outbound_quantity = move_line.outbound_scanned_quantity or move_line.quantity
+                    product_quantity = (move_line.product_uom_id or move_line.product_id.uom_id)._compute_quantity(outbound_quantity, move_line.product_id.uom_id)
+                    source_pallet_data["quantity_by_product_id"][product_id] = source_pallet_data["quantity_by_product_id"].get(product_id, 0.0) + product_quantity
+                source_package_ids = list(source_pallet_data_by_id)
+                actual_pallets = env_actual_pallet.search([("package_id", "in", source_package_ids), ("state", "!=", "void")])
+                actual_pallet_by_package_id = {pallet.package_id.id: pallet for pallet in actual_pallets}
+                known_pallets = env_inbound_pallet.search([("package_id", "in", source_package_ids), ("inbound_order_id.state", "=", "confirm")], order="id asc")
+                known_pallets_by_package_id = {}
+                for pallet in known_pallets:
+                    known_pallets_by_package_id.setdefault(pallet.package_id.id, []).append(pallet)
+                for source_package_id, source_pallet_data in source_pallet_data_by_id.items():
+                    original_quantity_by_product_id = {}
+                    original_product_by_id = {}
+                    actual_pallet = source_pallet_data["package"].actual_inbound_pallet_id
+                    if not actual_pallet or actual_pallet.state == "void":
+                        actual_pallet = actual_pallet_by_package_id.get(source_package_id)
+                    if actual_pallet:
+                        for product_line in actual_pallet.product_lines:
+                            product_id = product_line.product_id.id
+                            original_quantity_by_product_id[product_id] = original_quantity_by_product_id.get(product_id, 0.0) + product_line.quantity
+                            original_product_by_id[product_id] = product_line.product_id
+                    else:
+                        known_pallet_candidates = known_pallets_by_package_id.get(source_package_id, [])
+                        original_inbound_order = source_pallet_data["package"].inbound_order_id
+                        if original_inbound_order:
+                            known_pallet_candidates = [pallet for pallet in known_pallet_candidates if pallet.inbound_order_id == original_inbound_order]
+                        else:
+                            known_pallet_candidates = known_pallet_candidates[:1]
+                        if len(known_pallet_candidates) == 1:
+                            inbound_pallet = known_pallet_candidates[0]
+                            for product_line in inbound_pallet.inbound_order_product_pallet_ids:
+                                product_id = product_line.product_id.id
+                                original_quantity_by_product_id[product_id] = original_quantity_by_product_id.get(product_id, 0.0) + product_line.quantity * (inbound_pallet.pallets or 0.0)
+                                original_product_by_id[product_id] = product_line.product_id
+                    if not original_quantity_by_product_id:
+                        missing_source_pallet_count += 1
+                        continue
+                    is_full_source_pallet = set(original_quantity_by_product_id) == set(source_pallet_data["quantity_by_product_id"])
+                    if is_full_source_pallet:
+                        for product_id, original_quantity in original_quantity_by_product_id.items():
+                            product = original_product_by_id[product_id]
+                            if float_compare(source_pallet_data["quantity_by_product_id"][product_id], original_quantity, precision_rounding=product.uom_id.rounding):
+                                is_full_source_pallet = False
+                                break
+                    if is_full_source_pallet:
+                        full_source_pallet_ids.add(source_package_id)
+                if missing_source_pallet_count:
+                    remarks.append(_("%s 个来源托缺少入库原始产品明细，按可计费托处理。") % missing_source_pallet_count)
             if charge_scope == "carton_weight":
-                carton_move_lines = env_move_line.sudo().search([("picking_id.outbound_order_id", "=", rec.id), ("picking_id.picking_type_id.code", "=", "outgoing"), ("state", "!=", "cancel"), ("outbound_charge_billing_object", "=", "carton")])
-                for move_line in carton_move_lines:
+                for move_line in outbound_move_lines:
+                    if move_line.package_id and move_line.package_id.id in full_source_pallet_ids:
+                        continue
                     outbound_product_line = env_outbound_product_line.browse(move_line.move_id.outbound_order_product_id).exists()
                     try:
                         product_gross_weight = float(outbound_product_line.gross_weight or move_line.product_id.gross_weight or 0.0)
@@ -84,9 +147,8 @@ class OutboundOrder(models.Model):
                         carton_weight_data.append((quantity, product_weight if math.isfinite(product_weight) and product_weight > 0 else 0.0))
             elif charge_scope == "pallet":
                 palletizations = env_vas_order.sudo().search([("outbound_order_id", "=", rec.id), ("outbound_palletization_id.state", "=", "validated")]).mapped("outbound_palletization_id")
-                pallet_quantity_by_source = {"palletizing_count": sum(palletizations.mapped("used_transport_pallet_count")), "new_transport_pallet_usage_count": sum(palletizations.mapped("new_transport_pallet_usage_count")), "total_outbound_pallet_count": sum(palletizations.mapped("total_outbound_pallet_count")), "transport_pallet": sum(palletizations.mapped("used_transport_pallet_count")), "direct_outbound_pallet": sum(palletizations.mapped("direct_outbound_pallet_count")), "whole_and_loose_transport_pallet": sum(palletizations.mapped("whole_and_loose_transport_pallet_count"))}
+                pallet_quantity_by_source = {"palletizing_count": sum(palletizations.mapped("used_transport_pallet_count")), "new_transport_pallet_usage_count": sum(palletizations.mapped("new_transport_pallet_usage_count")), "total_outbound_pallet_count": sum(palletizations.mapped("total_outbound_pallet_count")), "transport_pallet": sum(palletizations.mapped("used_transport_pallet_count")), "direct_outbound_pallet": sum(palletizations.mapped("direct_outbound_pallet_count")), "whole_and_loose_transport_pallet": sum(palletizations.mapped("whole_and_loose_transport_pallet_count")), "source_pallet_count": len(source_pallet_data_by_id) - len(full_source_pallet_ids)}
                 pallet_move_lines_by_destination_id = {}
-                outbound_move_lines = env_move_line.sudo().search([("picking_id.outbound_order_id", "=", rec.id), ("picking_id.picking_type_id.code", "=", "outgoing"), ("state", "=", "done")])
                 for move_line in outbound_move_lines:
                     destination_package = move_line.result_package_id or (move_line.package_id if move_line.outbound_charge_billing_object == "pallet" else self.env["stock.quant.package"])
                     if destination_package:
@@ -128,7 +190,7 @@ class OutboundOrder(models.Model):
                                 remarks.append(missing_pallet_remark)
                         quantity = sum(pack_quantity for pack_quantity, gross_weight in pallet_weight_data if gross_weight and math.isfinite(gross_weight) and gross_weight > charge_item.minimum_gross_weight and (not charge_item.maximum_gross_weight or gross_weight <= charge_item.maximum_gross_weight))
                     else:
-                        if not palletizations:
+                        if not palletizations and quotation_line.outbound_pallet_quantity_source != "source_pallet_count":
                             remarks.append(_("费用项目“%s”没有已验证的出库组托单或工单，未生成该按托费用。") % charge_item.display_name)
                             continue
                         quantity = pallet_quantity_by_source[quotation_line.outbound_pallet_quantity_source]
@@ -174,7 +236,17 @@ class OutboundOrder(models.Model):
                 else:
                     env_charge.create({**charge_values, "outbound_order_id": rec.id})
             existing_charge_lines.filtered(lambda line: line.quotation_line_id.id not in quotation_line_ids).unlink()
-            if charge_data["remark"] or charge_scope == "pallet":
+            if charge_scope in ("carton_weight", "pallet"):
+                if charge_scope == "carton_weight":
+                    remark_markers = ("个箱的毛重和净重均缺失", "Gross and net weight are both missing for cartons", "来源托缺少入库原始产品明细")
+                else:
+                    remark_markers = ("个托盘的毛重和净重均缺失", "Gross and net weight are both missing for pallets", "没有已验证的出库组托单或工单", "No validated outbound palletization is available for", "来源托缺少入库原始产品明细")
+                updated_remarks = [remark for remark in (rec.charge_calculation_remark or "").splitlines() if not any(marker in remark for marker in remark_markers)]
+                for remark in (charge_data["remark"] or "").splitlines():
+                    if remark not in updated_remarks:
+                        updated_remarks.append(remark)
+                values["charge_calculation_remark"] = "\n".join(updated_remarks) or False
+            elif charge_data["remark"]:
                 values["charge_calculation_remark"] = charge_data["remark"]
             if values:
                 rec.write(values)
@@ -473,7 +545,7 @@ class OutboundOrderCharge(models.Model):
     manual_amount_total = fields.Monetary(string="Manual Amount", currency_field="currency_id", default=0.0)
     charge_billing_object = fields.Selection([("fixed", "Fixed Fee"), ("document", "Document"), ("carton", "Carton"), ("pallet", "Pallet"), ("operation_quantity", "Operation Quantity")], string="Billing Object", copy=False)
     quotation_id = fields.Many2one("charge.quotation", string="Quotation", readonly=True, index=True, copy=False, ondelete="restrict")
-    quotation_line_id = fields.Many2one("charge.quotation.line", string="Quotation Line", readonly=True, index=True, copy=False, ondelete="restrict")
+    quotation_line_id = fields.Many2one("charge.quotation.line", string="Quotation Line", readonly=True, index=True, copy=False, ondelete="set null")
     is_import_quotation_charge = fields.Boolean(string="Imported Quotation Charge", default=False, readonly=True, copy=False, index=True)
     is_warehouse_operation_charge = fields.Boolean(string="Warehouse Operation Charge", default=False, index=True, copy=False)
     vas_order_id = fields.Many2one("wd.vas.order", string="Warehouse Work Order", readonly=True, index=True, copy=False, ondelete="restrict")

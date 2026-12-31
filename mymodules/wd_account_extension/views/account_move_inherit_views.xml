@@ -18,6 +18,7 @@
                 <field name="eta" readonly="1" invisible="move_type != 'in_invoice'"/>
 <!--                <field name="invoice_request_user_id" readonly="1" invisible="not invoice_request_user_id" options="{'no_create': True, 'no_open': True}"/>-->
                 <field name="bank_proof_attachment_ids" widget="attachment_preview" string="Bank Proof (Water Slip)" readonly="payment_info_synced" invisible="move_type != 'in_invoice'"/>
+                <field name="remark" readonly="state != 'draft'" invisible="move_type != 'in_invoice'"/>
             </xpath>
         </field>
     </record>
@@ -46,6 +47,9 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
                 <field name="charge_item_id" optional="show" readonly="parent.state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='name']" position="after">
+                <field name="remark" optional="show" readonly="parent.state != 'draft'"/>
             </xpath>
         </field>
     </record>
@@ -92,6 +96,7 @@
                     <field name="currency_id" string="Bill Currency"/>
                     <field name="amount_total_in_currency_signed" string="Amount（欧元金额）" sum="Total"/>
                     <field name="status_in_payment" string="Status" widget="badge" decoration-info="state == 'draft'" decoration-danger="payment_state == 'not_paid' and invoice_date_due &lt; context_today().strftime('%Y-%m-%d')" decoration-warning="payment_state in ('partial', 'in_payment')" decoration-success="payment_state in ('paid', 'reversed')" invisible="payment_state == 'invoicing_legacy' or move_type == 'entry'"/>
+                    <field name="remark" optional="show"/>
                     <field name="state" column_invisible="1"/>
                     <field name="payment_state" column_invisible="1"/>
                     <field name="invoice_date_due" column_invisible="1"/>
@@ -136,6 +141,7 @@
                 <field name="currency_id" string="Bill Currency"/>
                 <field name="price_subtotal" string="Amount（欧元金额）" sum="Total"/>
                 <field name="move_status_in_payment" string="Status" widget="badge" decoration-info="move_status_in_payment == 'draft'" decoration-danger="move_status_in_payment == 'not_paid' and move_invoice_date_due &lt; context_today().strftime('%Y-%m-%d')" decoration-warning="move_status_in_payment in ('partial', 'in_payment')" decoration-success="move_status_in_payment in ('paid', 'reversed')"/>
+                <field name="remark" optional="show"/>
                 <field name="move_invoice_date_due" column_invisible="1"/>
             </list>
         </field>
@@ -156,6 +162,7 @@
                         <field name="eta" string="ETA" readonly="1"/>
                         <field name="currency_id" string="Bill Currency" readonly="1"/>
                         <field name="price_subtotal" string="Amount（欧元金额）" readonly="1"/>
+                        <field name="remark" string="Remark" readonly="1"/>
                         <field name="parent_state" string="State" readonly="1"/>
                     </group>
                 </sheet>
