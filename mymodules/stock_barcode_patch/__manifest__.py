@@ -15,6 +15,7 @@ This module adds a check to prevent duplicate serial number scanning during the 
             "stock_barcode_patch/static/src/js/barcode_kanban_patch.js",
             "stock_barcode_patch/static/src/js/grouped_line_patch.js",
             "stock_barcode_patch/static/src/js/barcode_picking_model_patch.js",
+            "stock_barcode_patch/static/src/js/barcode_location_validation_patch.js",
             "stock_barcode_patch/static/src/js/pytes_aggregate_serial_patch.js",
             "stock_barcode_patch/static/src/js/chatter_bottom.js",
             # "stock_barcode_patch/static/src/js/sn_duplicate_check_patch.js",
